@@ -352,7 +352,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 setWorkerUrl(workerUrl);
 
 import api from '../../axios';
-import ThoiTietWidget from '../thoitiet/index.vue';
+import ThoiTietWidget from '../ThoiTiet/index.vue';
 import GeoapifySearch from './GeoapifySearch/index.vue';
 
 export default {
