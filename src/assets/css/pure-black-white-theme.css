@@ -1,0 +1,183 @@
+/**
+ * Pure Black (#242424) & Pure White (#E7E9EB) Theme System
+ * SmartTrip AI Travel Portal
+ */
+
+:root {
+    --pure-black: #242424;
+    --pure-black-hover: #383838;
+    --pure-black-dark: #1a1a1a;
+    --pure-black-light: #4A4A4A;
+    --pure-white: #E7E9EB;
+    --pure-white-soft: #F4F5F7;
+    --pure-white-pure: #FFFFFF;
+    --pure-border: rgba(36, 36, 36, 0.12);
+    --pure-border-subtle: #E2E8F0;
+}
+
+/* Backgrounds & Text */
+body {
+    background-color: var(--pure-white-soft);
+    color: var(--pure-black);
+}
+
+/* Common text & brand overrides */
+.text-pure-black {
+    color: var(--pure-black) !important;
+}
+
+.text-pure-white {
+    color: var(--pure-white) !important;
+}
+
+.bg-pure-black {
+    background-color: var(--pure-black) !important;
+    color: var(--pure-white) !important;
+}
+
+.bg-pure-white {
+    background-color: var(--pure-white) !important;
+    color: var(--pure-black) !important;
+}
+
+/* Primary Action Buttons */
+.btn-pure-black,
+.btn-pink-gradient,
+.btn-gradient-pink,
+.btn-theme-primary {
+    background: var(--pure-black) !important;
+    color: var(--pure-white) !important;
+    border: 1px solid var(--pure-black) !important;
+    box-shadow: 0 2px 8px rgba(36, 36, 36, 0.22) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-pure-black:hover,
+.btn-pink-gradient:hover,
+.btn-gradient-pink:hover,
+.btn-theme-primary:hover {
+    background: var(--pure-black-hover) !important;
+    color: #FFFFFF !important;
+    border-color: var(--pure-black-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(36, 36, 36, 0.32) !important;
+}
+
+.btn-pure-black:active,
+.btn-pink-gradient:active {
+    background: var(--pure-black-dark) !important;
+    transform: translateY(0);
+}
+
+.btn-outline-pure-black {
+    background: transparent !important;
+    color: var(--pure-black) !important;
+    border: 1.5px solid var(--pure-black) !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-outline-pure-black:hover {
+    background: var(--pure-black) !important;
+    color: var(--pure-white) !important;
+}
+
+/* Pink / Crimson Theme Overrides to Pure Black / White */
+.text-pink,
+.text-primary-pink {
+    color: var(--pure-black) !important;
+}
+
+.bg-pink {
+    background-color: var(--pure-black) !important;
+    color: var(--pure-white) !important;
+}
+
+.bg-pink-light,
+.bg-pink-subtle,
+.bg-pink-subtle-soft,
+.bg-danger-subtle {
+    background-color: #f1f3f5 !important;
+    color: var(--pure-black) !important;
+    border: 1px solid var(--pure-border) !important;
+}
+
+.border-pink-subtle {
+    border-color: var(--pure-border) !important;
+}
+
+.border-pink {
+    border-color: var(--pure-black) !important;
+}
+
+/* Active Nav pills & Tabs */
+.nav-pills .nav-link.active,
+.nav-tabs .nav-link.active {
+    background-color: var(--pure-black) !important;
+    color: var(--pure-white) !important;
+    border-color: var(--pure-black) !important;
+}
+
+/* Pagination: Active state */
+.page-item.active .page-link {
+    background-color: var(--pure-black) !important;
+    border-color: var(--pure-black) !important;
+    color: var(--pure-white) !important;
+}
+
+.page-link {
+    color: var(--pure-black);
+}
+
+.page-link:hover {
+    color: var(--pure-black-hover);
+    background-color: #f1f3f5;
+}
+
+/* Form Controls Focus */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--pure-black) !important;
+    box-shadow: 0 0 0 0.2rem rgba(36, 36, 36, 0.15) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--pure-black) !important;
+    border-color: var(--pure-black) !important;
+}
+
+/* Pulse dot animation in Pure Black */
+.pulse-dot-pink,
+.pulse-dot-black {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--pure-black) !important;
+    display: inline-block;
+    box-shadow: 0 0 0 0 rgba(36, 36, 36, 0.7) !important;
+    animation: pulsePureBlack 2s infinite !important;
+}
+
+@keyframes pulsePureBlack {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(36, 36, 36, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(36, 36, 36, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(36, 36, 36, 0); }
+}
+
+/* Global scrollbar styling in pure black & white */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--pure-white-soft);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(36, 36, 36, 0.25);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--pure-black);
+}

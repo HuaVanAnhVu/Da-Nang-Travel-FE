@@ -1,0 +1,459 @@
+/**
+ * Coastal Da Nang Smart Trip Planner Theme System (Client Portal Only)
+ * Palette:
+ *   --ct-primary:   #126782 (Ocean Teal Blue)
+ *   --ct-turquoise: #17BEBB (Tropical Turquoise)
+ *   --ct-gold:      #FFB454 (Warm Sunset Gold)
+ *   --ct-surface:   #F5FAFC (Seafoam Ice Background)
+ *   --ct-navy:      #17324D (Deep Harbor Navy)
+ *
+ * Scoped to .client-layout-container and .client-landing-page so Admin & DoiTac
+ * themes remain completely isolated.
+ */
+
+:root {
+    --ct-primary: #126782;
+    --ct-primary-hover: #0E5369;
+    --ct-primary-dark: #0A4052;
+    --ct-turquoise: #17BEBB;
+    --ct-turquoise-hover: #13A7A4;
+    --ct-gold: #FFB454;
+    --ct-gold-hover: #F5A33B;
+    --ct-surface: #F5FAFC;
+    --ct-surface-alt: #E9F4F8;
+    --ct-white: #FFFFFF;
+    --ct-navy: #17324D;
+    --ct-slate: #3C5972;
+    --ct-muted: #5F7A91;
+    --ct-border: #D2E5EE;
+    --ct-border-strong: rgba(18, 103, 130, 0.28);
+}
+
+.client-layout-container,
+.client-landing-page {
+    background-color: var(--ct-surface);
+    color: var(--ct-navy);
+}
+
+/* Text colors */
+.client-layout-container .text-dark,
+.client-landing-page .text-dark,
+.client-layout-container .text-pure-black,
+.client-landing-page .text-pure-black {
+    color: var(--ct-navy) !important;
+}
+
+.client-layout-container .text-pure-white,
+.client-landing-page .text-pure-white {
+    color: var(--ct-surface) !important;
+}
+
+.client-layout-container .text-muted,
+.client-landing-page .text-muted {
+    color: var(--ct-muted) !important;
+}
+
+.client-layout-container .text-pink,
+.client-landing-page .text-pink,
+.client-layout-container .text-primary-pink,
+.client-landing-page .text-primary-pink,
+.client-layout-container .text-primary,
+.client-landing-page .text-primary {
+    color: var(--ct-primary) !important;
+}
+
+.client-layout-container .text-purple,
+.client-landing-page .text-purple,
+.client-layout-container .text-cyan,
+.client-landing-page .text-cyan,
+.client-layout-container .text-teal,
+.client-landing-page .text-teal {
+    color: #0E8F96 !important;
+}
+
+.client-layout-container .text-gold,
+.client-landing-page .text-gold {
+    color: var(--ct-gold) !important;
+}
+
+/* Background colors */
+.client-layout-container .bg-pure-black,
+.client-landing-page .bg-pure-black {
+    background-color: var(--ct-navy) !important;
+    color: var(--ct-surface) !important;
+}
+
+.client-layout-container .bg-pure-white,
+.client-landing-page .bg-pure-white {
+    background-color: var(--ct-surface) !important;
+    color: var(--ct-navy) !important;
+}
+
+.client-layout-container .bg-light,
+.client-landing-page .bg-light {
+    background-color: var(--ct-surface) !important;
+}
+
+.client-layout-container .bg-pink,
+.client-landing-page .bg-pink,
+.client-layout-container .bg-primary,
+.client-landing-page .bg-primary {
+    background-color: var(--ct-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.client-layout-container .bg-purple,
+.client-landing-page .bg-purple {
+    background-color: var(--ct-navy) !important;
+    color: var(--ct-surface) !important;
+}
+
+.client-layout-container .bg-pink-light,
+.client-landing-page .bg-pink-light,
+.client-layout-container .bg-pink-subtle,
+.client-landing-page .bg-pink-subtle,
+.client-layout-container .bg-pink-subtle-soft,
+.client-landing-page .bg-pink-subtle-soft,
+.client-layout-container .bg-pink-50,
+.client-landing-page .bg-pink-50 {
+    background-color: #E7F5F9 !important;
+    color: var(--ct-primary) !important;
+    border-color: var(--ct-border-strong) !important;
+}
+
+.client-layout-container .bg-purple-subtle,
+.client-landing-page .bg-purple-subtle {
+    background-color: #E3F7F6 !important;
+    color: #0E7D82 !important;
+    border-color: rgba(23, 190, 187, 0.35) !important;
+}
+
+.client-layout-container .bg-gold-subtle,
+.client-landing-page .bg-gold-subtle {
+    background-color: rgba(255, 180, 84, 0.18) !important;
+    color: var(--ct-navy) !important;
+    border-color: rgba(255, 180, 84, 0.45) !important;
+}
+
+.client-layout-container .border-pink,
+.client-landing-page .border-pink {
+    border-color: var(--ct-primary) !important;
+}
+
+.client-layout-container .border-pink-subtle,
+.client-landing-page .border-pink-subtle {
+    border-color: var(--ct-border-strong) !important;
+}
+
+/* Primary Buttons inside Client Portal */
+.client-layout-container .btn-primary,
+.client-landing-page .btn-primary,
+.client-layout-container .btn-pure-black,
+.client-landing-page .btn-pure-black,
+.client-layout-container .btn-pink-gradient,
+.client-landing-page .btn-pink-gradient,
+.client-layout-container .btn-gradient-pink,
+.client-landing-page .btn-gradient-pink,
+.client-layout-container .btn-theme-primary,
+.client-landing-page .btn-theme-primary,
+.client-layout-container .btn-pink,
+.client-landing-page .btn-pink,
+.client-layout-container .btn-pink-solid,
+.client-landing-page .btn-pink-solid {
+    background: linear-gradient(135deg, var(--ct-primary) 0%, var(--ct-turquoise) 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid transparent !important;
+    box-shadow: 0 4px 12px rgba(18, 103, 130, 0.24) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.client-layout-container .btn-primary:hover,
+.client-landing-page .btn-primary:hover,
+.client-layout-container .btn-pure-black:hover,
+.client-landing-page .btn-pure-black:hover,
+.client-layout-container .btn-pink-gradient:hover,
+.client-landing-page .btn-pink-gradient:hover,
+.client-layout-container .btn-gradient-pink:hover,
+.client-landing-page .btn-gradient-pink:hover,
+.client-layout-container .btn-theme-primary:hover,
+.client-landing-page .btn-theme-primary:hover,
+.client-layout-container .btn-pink:hover,
+.client-landing-page .btn-pink:hover,
+.client-layout-container .btn-pink-solid:hover,
+.client-landing-page .btn-pink-solid:hover {
+    background: linear-gradient(135deg, var(--ct-navy) 0%, var(--ct-primary) 100%) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(18, 103, 130, 0.34) !important;
+}
+
+.client-layout-container .btn-purple,
+.client-landing-page .btn-purple,
+.client-layout-container .btn-purple-gradient,
+.client-landing-page .btn-purple-gradient {
+    background: var(--ct-navy) !important;
+    color: var(--ct-surface) !important;
+    border: 1px solid rgba(23, 190, 187, 0.35) !important;
+    box-shadow: 0 4px 12px rgba(23, 50, 77, 0.22) !important;
+    transition: all 0.2s ease !important;
+}
+
+.client-layout-container .btn-purple:hover,
+.client-landing-page .btn-purple:hover,
+.client-layout-container .btn-purple-gradient:hover,
+.client-landing-page .btn-purple-gradient:hover {
+    background: linear-gradient(135deg, var(--ct-navy) 0%, var(--ct-primary) 100%) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(23, 50, 77, 0.3) !important;
+}
+
+.client-layout-container .btn-outline-pure-black,
+.client-landing-page .btn-outline-pure-black,
+.client-layout-container .btn-outline-primary,
+.client-landing-page .btn-outline-primary,
+.client-layout-container .btn-outline-pink,
+.client-landing-page .btn-outline-pink {
+    background: transparent !important;
+    color: var(--ct-primary) !important;
+    border: 1.5px solid var(--ct-primary) !important;
+    transition: all 0.2s ease !important;
+}
+
+.client-layout-container .btn-outline-pure-black:hover,
+.client-landing-page .btn-outline-pure-black:hover,
+.client-layout-container .btn-outline-primary:hover,
+.client-landing-page .btn-outline-primary:hover,
+.client-layout-container .btn-outline-pink:hover,
+.client-landing-page .btn-outline-pink:hover {
+    background: var(--ct-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.client-layout-container .bg-dark,
+.client-landing-page .bg-dark {
+    background-color: var(--ct-navy) !important;
+    color: var(--ct-surface) !important;
+}
+
+.client-layout-container .bg-success-subtle,
+.client-landing-page .bg-success-subtle {
+    background-color: #E3F7F6 !important;
+    color: #0E7D82 !important;
+}
+
+.client-layout-container .border-success-subtle,
+.client-landing-page .border-success-subtle {
+    border-color: rgba(23, 190, 187, 0.42) !important;
+}
+
+/* Secondary Buttons inside Client Portal */
+.client-layout-container .btn-secondary,
+.client-landing-page .btn-secondary {
+    background-color: var(--ct-surface) !important;
+    color: var(--ct-navy) !important;
+    border: 1px solid var(--ct-border) !important;
+    transition: all 0.2s ease !important;
+}
+
+.client-layout-container .btn-secondary:hover,
+.client-landing-page .btn-secondary:hover {
+    background-color: var(--ct-border) !important;
+    color: var(--ct-navy) !important;
+}
+
+.client-layout-container .btn-outline-secondary,
+.client-landing-page .btn-outline-secondary {
+    background-color: #FFFFFF !important;
+    color: var(--ct-slate) !important;
+    border: 1px solid var(--ct-border) !important;
+    transition: all 0.2s ease !important;
+}
+
+.client-layout-container .btn-outline-secondary:hover,
+.client-landing-page .btn-outline-secondary:hover {
+    background-color: var(--ct-surface) !important;
+    color: var(--ct-primary) !important;
+    border-color: var(--ct-primary) !important;
+}
+
+/* Warm Sunset Gold Accent Button */
+.client-layout-container .btn-coastal-gold,
+.client-landing-page .btn-coastal-gold {
+    background-color: var(--ct-gold) !important;
+    color: var(--ct-navy) !important;
+    border: 1px solid var(--ct-gold) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(255, 180, 84, 0.32) !important;
+    transition: all 0.2s ease !important;
+}
+
+.client-layout-container .btn-coastal-gold:hover,
+.client-landing-page .btn-coastal-gold:hover {
+    background-color: var(--ct-gold-hover) !important;
+    color: var(--ct-navy) !important;
+    transform: translateY(-1px);
+}
+
+/* Active Nav Pills, Tabs & Pagination */
+.client-layout-container .nav-pills .nav-link.active,
+.client-landing-page .nav-pills .nav-link.active,
+.client-layout-container .nav-tabs .nav-link.active,
+.client-landing-page .nav-tabs .nav-link.active,
+.client-layout-container .page-item.active .page-link,
+.client-landing-page .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--ct-primary) 0%, var(--ct-turquoise) 100%) !important;
+    border-color: var(--ct-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.client-layout-container .nav-pills .nav-link,
+.client-layout-container .page-link {
+    color: var(--ct-navy);
+}
+
+.client-layout-container .page-link:hover {
+    color: var(--ct-primary);
+    background-color: var(--ct-surface-alt);
+}
+
+/* Form Controls Focus & Checkboxes */
+.client-layout-container .form-control:focus,
+.client-layout-container .form-select:focus,
+.client-landing-page .form-control:focus,
+.client-landing-page .form-select:focus {
+    border-color: var(--ct-primary) !important;
+    box-shadow: 0 0 0 0.22rem rgba(23, 190, 187, 0.22) !important;
+}
+
+.client-layout-container .form-check-input:checked,
+.client-landing-page .form-check-input:checked {
+    background-color: var(--ct-primary) !important;
+    border-color: var(--ct-primary) !important;
+}
+
+/* Pulse Dots */
+.client-layout-container .pulse-dot-pink,
+.client-landing-page .pulse-dot-pink,
+.client-layout-container .pulse-dot-black,
+.client-landing-page .pulse-dot-black {
+    background-color: var(--ct-turquoise) !important;
+    box-shadow: 0 0 0 0 rgba(23, 190, 187, 0.7) !important;
+    animation: pulseCoastalTeal 2s infinite !important;
+}
+
+@keyframes pulseCoastalTeal {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(23, 190, 187, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 7px rgba(23, 190, 187, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(23, 190, 187, 0); }
+}
+
+/* Scrollbar inside Client Portal */
+.client-layout-container ::-webkit-scrollbar-track,
+.client-landing-page ::-webkit-scrollbar-track {
+    background: var(--ct-surface);
+}
+
+.client-layout-container ::-webkit-scrollbar-thumb,
+.client-landing-page ::-webkit-scrollbar-thumb {
+    background: rgba(18, 103, 130, 0.28);
+    border-radius: 4px;
+}
+
+.client-layout-container ::-webkit-scrollbar-thumb:hover,
+.client-landing-page ::-webkit-scrollbar-thumb:hover {
+    background: var(--ct-primary);
+}
+
+/* Concentric Border-Radius Scale: 24px Outer / 16px Inner */
+.client-layout-container .card,
+.client-landing-page .card {
+    --bs-card-border-radius: 24px;
+    --bs-card-inner-border-radius: 23px;
+}
+
+.client-layout-container .modal-content,
+.client-landing-page .modal-content {
+    --bs-modal-border-radius: 24px;
+}
+
+.client-layout-container .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-landing-page .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-layout-container .modal-content:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-landing-page .modal-content:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-layout-container .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-landing-page .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle) {
+    border-radius: 24px !important;
+}
+
+.client-layout-container .rounded-top-4,
+.client-landing-page .rounded-top-4 {
+    border-top-left-radius: 24px !important;
+    border-top-right-radius: 24px !important;
+}
+
+.client-layout-container .rounded-bottom-4,
+.client-landing-page .rounded-bottom-4 {
+    border-bottom-left-radius: 24px !important;
+    border-bottom-right-radius: 24px !important;
+}
+
+.client-layout-container .modal-header,
+.client-landing-page .modal-header {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+}
+
+.client-layout-container .modal-footer,
+.client-landing-page .modal-footer {
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+}
+
+.client-layout-container .card .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-landing-page .card .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-layout-container .card .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-landing-page .card .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-layout-container .card .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-landing-page .card .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-layout-container .modal-content .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-landing-page .modal-content .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-layout-container .modal-content .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-landing-page .modal-content .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-layout-container .modal-content .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-landing-page .modal-content .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-layout-container .rounded-4 .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-landing-page .rounded-4 .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.client-layout-container .rounded-4 .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-landing-page .rounded-4 .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-layout-container .rounded-4 .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.client-landing-page .rounded-4 .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle) {
+    border-radius: 16px !important;
+}
+
+/* Fix căn giữa tuyệt đối cho icon bên trong các nút tròn / icon-only buttons */
+.client-layout-container .btn.rounded-circle,
+.client-landing-page .btn.rounded-circle,
+.btn-select-poi,
+.btn-media-round {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.client-layout-container .btn.rounded-circle i,
+.client-landing-page .btn.rounded-circle i,
+.btn-select-poi i,
+.btn-media-round i,
+.btn.rounded-circle > i {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+

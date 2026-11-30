@@ -1,0 +1,368 @@
+/**
+ * Partner Portal Coastal Emerald Theme System (DoiTac Only)
+ * Palette specification:
+ *   --dt-sidebar:       #134E4A (Deep Teal Sidebar)
+ *   --dt-primary:       #0F766E (Ocean Emerald - Active menu, primary CTAs)
+ *   --dt-primary-hover: #115E59 / #134E4A
+ *   --dt-accent:        #14B8A6 (Bright Turquoise Teal - Secondary CTAs, icons, highlights)
+ *   --dt-bg:            #F0FDFA (Mint Foam Canvas - Dashboard background)
+ *   --dt-card:          #FFFFFF (White - Cards, data tables, modals)
+ *   --dt-text:          #1F2937 (Charcoal Slate - Primary headings & text)
+ *   --dt-muted:         #64748B (Muted Slate - Secondary captions)
+ *   --dt-border:        #E2E8F0 (Soft Cool Border - Table dividers & card outlines)
+ *
+ * Strictly scoped to .doitac-layout-container so Client & Admin stay isolated.
+ */
+
+:root {
+    --dt-sidebar: #134E4A;
+    --dt-sidebar-deep: #0D3B38;
+    --dt-primary: #0F766E;
+    --dt-primary-hover: #115E59;
+    --dt-accent: #14B8A6;
+    --dt-accent-hover: #0D9488;
+    --dt-bg: #F0FDFA;
+    --dt-tint: #CCFBF1;
+    --dt-card: #FFFFFF;
+    --dt-text: #1F2937;
+    --dt-muted: #64748B;
+    --dt-border: #E2E8F0;
+}
+
+.doitac-layout-container {
+    background-color: var(--dt-bg);
+    color: var(--dt-text);
+}
+
+/* Headings & Text */
+.doitac-layout-container h1,
+.doitac-layout-container h2,
+.doitac-layout-container h3,
+.doitac-layout-container h4,
+.doitac-layout-container h5,
+.doitac-layout-container h6,
+.doitac-layout-container .text-dark,
+.doitac-layout-container .text-pure-black {
+    color: var(--dt-text) !important;
+}
+
+.doitac-layout-container .text-muted,
+.doitac-layout-container .text-secondary {
+    color: var(--dt-muted) !important;
+}
+
+.doitac-layout-container .text-pure-white {
+    color: #FFFFFF !important;
+}
+
+.doitac-layout-container .text-pink,
+.doitac-layout-container .text-primary-pink,
+.doitac-layout-container .text-primary {
+    color: var(--dt-primary) !important;
+}
+
+.doitac-layout-container .text-purple,
+.doitac-layout-container .text-indigo,
+.doitac-layout-container .text-teal,
+.doitac-layout-container .text-info {
+    color: var(--dt-primary) !important;
+}
+
+/* Cards, Dividers & Tables */
+.doitac-layout-container .card {
+    background-color: var(--dt-card);
+    border-color: var(--dt-border);
+}
+
+.doitac-layout-container .border,
+.doitac-layout-container .border-top,
+.doitac-layout-container .border-bottom,
+.doitac-layout-container .border-start,
+.doitac-layout-container .border-end {
+    border-color: var(--dt-border) !important;
+}
+
+.doitac-layout-container .border-pink,
+.doitac-layout-container .border-primary,
+.doitac-layout-container .border-purple {
+    border-color: var(--dt-primary) !important;
+}
+
+.doitac-layout-container .border-pink-subtle {
+    border-color: rgba(20, 184, 166, 0.35) !important;
+}
+
+.doitac-layout-container .bg-light,
+.doitac-layout-container .bg-pure-white {
+    background-color: var(--dt-bg) !important;
+    color: var(--dt-text) !important;
+}
+
+.doitac-layout-container .bg-pure-black,
+.doitac-layout-container .bg-dark {
+    background-color: var(--dt-sidebar) !important;
+    color: #FFFFFF !important;
+}
+
+.doitac-layout-container .bg-pink,
+.doitac-layout-container .bg-primary {
+    background-color: var(--dt-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.doitac-layout-container .bg-purple,
+.doitac-layout-container .bg-info {
+    background-color: var(--dt-accent) !important;
+    color: var(--dt-sidebar) !important;
+}
+
+.doitac-layout-container .bg-pink-light,
+.doitac-layout-container .bg-pink-subtle,
+.doitac-layout-container .bg-pink-subtle-soft,
+.doitac-layout-container .bg-pink-50 {
+    background-color: var(--dt-bg) !important;
+    color: var(--dt-primary) !important;
+    border-color: rgba(20, 184, 166, 0.35) !important;
+}
+
+/* Primary Buttons (#0F766E) */
+.doitac-layout-container .btn-primary,
+.doitac-layout-container .btn-pure-black,
+.doitac-layout-container .btn-pink,
+.doitac-layout-container .btn-pink-solid,
+.doitac-layout-container .btn-pink-gradient,
+.doitac-layout-container .btn-gradient-pink,
+.doitac-layout-container .btn-theme-primary {
+    background: var(--dt-primary) !important;
+    background-color: var(--dt-primary) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--dt-primary) !important;
+    box-shadow: 0 2px 8px rgba(15, 118, 110, 0.24) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.doitac-layout-container .btn-primary:hover,
+.doitac-layout-container .btn-pure-black:hover,
+.doitac-layout-container .btn-pink:hover,
+.doitac-layout-container .btn-pink-solid:hover,
+.doitac-layout-container .btn-pink-gradient:hover,
+.doitac-layout-container .btn-gradient-pink:hover,
+.doitac-layout-container .btn-theme-primary:hover {
+    background: var(--dt-sidebar) !important;
+    background-color: var(--dt-sidebar) !important;
+    color: #FFFFFF !important;
+    border-color: var(--dt-sidebar) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(19, 78, 74, 0.3) !important;
+}
+
+/* Secondary / Teal Accent Buttons (#14B8A6) */
+.doitac-layout-container .btn-purple,
+.doitac-layout-container .btn-purple-gradient,
+.doitac-layout-container .btn-teal-accent {
+    background: var(--dt-accent) !important;
+    background-color: var(--dt-accent) !important;
+    color: var(--dt-sidebar) !important;
+    border: 1px solid var(--dt-accent) !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+}
+
+.doitac-layout-container .btn-purple:hover,
+.doitac-layout-container .btn-purple-gradient:hover,
+.doitac-layout-container .btn-teal-accent:hover {
+    background: var(--dt-primary) !important;
+    background-color: var(--dt-primary) !important;
+    border-color: var(--dt-primary) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+}
+
+.doitac-layout-container .btn-outline-pure-black,
+.doitac-layout-container .btn-outline-primary,
+.doitac-layout-container .btn-outline-pink {
+    background: transparent !important;
+    color: var(--dt-primary) !important;
+    border: 1.5px solid var(--dt-primary) !important;
+    transition: all 0.2s ease !important;
+}
+
+.doitac-layout-container .btn-outline-pure-black:hover,
+.doitac-layout-container .btn-outline-primary:hover,
+.doitac-layout-container .btn-outline-pink:hover {
+    background: var(--dt-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.doitac-layout-container .btn-secondary {
+    background-color: var(--dt-bg) !important;
+    color: var(--dt-text) !important;
+    border: 1px solid var(--dt-border) !important;
+    transition: all 0.2s ease !important;
+}
+
+.doitac-layout-container .btn-secondary:hover {
+    background-color: var(--dt-border) !important;
+    color: var(--dt-text) !important;
+}
+
+.doitac-layout-container .btn-outline-secondary {
+    background-color: #FFFFFF !important;
+    color: var(--dt-text) !important;
+    border: 1px solid var(--dt-border) !important;
+    transition: all 0.2s ease !important;
+}
+
+.doitac-layout-container .btn-outline-secondary:hover {
+    background-color: var(--dt-bg) !important;
+    color: var(--dt-primary) !important;
+    border-color: var(--dt-accent) !important;
+}
+
+/* Nav Pills, Tabs & Pagination */
+.doitac-layout-container .nav-pills .nav-link.active,
+.doitac-layout-container .nav-tabs .nav-link.active,
+.doitac-layout-container .page-item.active .page-link {
+    background-color: var(--dt-primary) !important;
+    border-color: var(--dt-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.doitac-layout-container .page-link {
+    color: var(--dt-text);
+    border-color: var(--dt-border);
+}
+
+.doitac-layout-container .page-link:hover {
+    color: var(--dt-primary);
+    background-color: var(--dt-bg);
+}
+
+/* Form Controls Focus & Checkboxes */
+.doitac-layout-container .form-control,
+.doitac-layout-container .form-select {
+    border-color: var(--dt-border);
+    color: var(--dt-text);
+}
+
+.doitac-layout-container .form-control:focus,
+.doitac-layout-container .form-select:focus {
+    border-color: var(--dt-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.22) !important;
+}
+
+.doitac-layout-container .form-check-input:checked {
+    background-color: var(--dt-primary) !important;
+    border-color: var(--dt-primary) !important;
+}
+
+/* Tables */
+.doitac-layout-container .table {
+    color: var(--dt-text);
+    --bs-table-border-color: var(--dt-border);
+}
+
+.doitac-layout-container .table thead th {
+    background-color: var(--dt-bg);
+    color: var(--dt-text);
+    border-bottom-color: var(--dt-border);
+}
+
+/* Pulse dot */
+.doitac-layout-container .pulse-dot-pink,
+.doitac-layout-container .pulse-dot-black {
+    background-color: var(--dt-accent) !important;
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7) !important;
+    animation: pulsePartnerTeal 2s infinite !important;
+}
+
+@keyframes pulsePartnerTeal {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(20, 184, 166, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+}
+
+/* Scrollbar inside DoiTac Portal */
+.doitac-layout-container ::-webkit-scrollbar-track {
+    background: var(--dt-bg);
+}
+
+.doitac-layout-container ::-webkit-scrollbar-thumb {
+    background: rgba(19, 78, 74, 0.24);
+    border-radius: 4px;
+}
+
+.doitac-layout-container ::-webkit-scrollbar-thumb:hover {
+    background: var(--dt-primary);
+}
+
+/* Concentric Border-Radius Scale: 24px Outer / 16px Inner */
+.doitac-layout-container .card {
+    --bs-card-border-radius: 24px;
+    --bs-card-inner-border-radius: 23px;
+}
+
+.doitac-layout-container .modal-content {
+    --bs-modal-border-radius: 24px;
+}
+
+.doitac-layout-container .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.doitac-layout-container .modal-content:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.doitac-layout-container .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle) {
+    border-radius: 24px !important;
+}
+
+.doitac-layout-container .rounded-top-4 {
+    border-top-left-radius: 24px !important;
+    border-top-right-radius: 24px !important;
+}
+
+.doitac-layout-container .rounded-bottom-4 {
+    border-bottom-left-radius: 24px !important;
+    border-bottom-right-radius: 24px !important;
+}
+
+.doitac-layout-container .modal-header {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+}
+
+.doitac-layout-container .modal-footer {
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+}
+
+.doitac-layout-container .card .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.doitac-layout-container .card .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.doitac-layout-container .card .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.doitac-layout-container .modal-content .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.doitac-layout-container .modal-content .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.doitac-layout-container .modal-content .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.doitac-layout-container .rounded-4 .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.doitac-layout-container .rounded-4 .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.doitac-layout-container .rounded-4 .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle) {
+    border-radius: 16px !important;
+}
+
+/* Fix căn giữa tuyệt đối cho icon bên trong các nút tròn / icon-only buttons */
+.doitac-layout-container .btn.rounded-circle,
+.doitac-layout-container .btn-icon-round {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.doitac-layout-container .btn.rounded-circle i,
+.doitac-layout-container .btn-icon-round i,
+.doitac-layout-container .btn.rounded-circle > i {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+

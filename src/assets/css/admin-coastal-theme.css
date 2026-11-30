@@ -1,0 +1,410 @@
+/**
+ * Admin Coastal Palette Theme System (Admin Portal Only)
+ * Mapped strictly from Admin specification + Coastal Da Nang Palette:
+ *   --adm-sidebar:      #102A43 (Xanh navy - Sidebar)
+ *   --adm-primary:      #126782 (Xanh biển - Menu đang chọn, Nút chính)
+ *   --adm-turquoise:    #17BEBB (Xanh ngọc - Nút phụ, điểm nhấn phụ)
+ *   --adm-gold:         #FFB454 (Warm Sunset Gold - Đánh giá / nhấn nổi bật)
+ *   --adm-bg:           #F5F7FA (Xám xanh nhạt - Nền tổng thể)
+ *   --adm-card:         #FFFFFF (Trắng - Thẻ thống kê, card, modal)
+ *   --adm-heading:      #172B4D (Xanh đen - Tiêu đề)
+ *   --adm-muted:        #64748B (Xám - Nội dung phụ)
+ *   --adm-border:       #E2E8F0 (Xám nhạt - Đường phân cách)
+ *   Business Status Pills:
+ *     - Đã duyệt (Approved):     bg #DCFCE7 / text #15803D / border #BBF7D0
+ *     - Chờ duyệt (Pending):     bg #FEF3C7 / text #B45309 / border #FDE68A
+ *     - Từ chối (Rejected):      bg #FEE2E2 / text #B91C1C / border #FECACA
+ *     - Đang xử lý (Processing): bg #DBEAFE / text #1D4ED8 / border #BFDBFE
+ *
+ * Strictly scoped to .admin-layout-container so DoiTac & Client stay isolated.
+ */
+
+:root {
+    --adm-sidebar: #102A43;
+    --adm-sidebar-deep: #0B1F33;
+    --adm-primary: #126782;
+    --adm-primary-hover: #0E5369;
+    --adm-turquoise: #17BEBB;
+    --adm-turquoise-hover: #13A7A4;
+    --adm-gold: #FFB454;
+    --adm-bg: #F5F7FA;
+    --adm-bg-soft: #F5FAFC;
+    --adm-card: #FFFFFF;
+    --adm-heading: #172B4D;
+    --adm-muted: #64748B;
+    --adm-border: #E2E8F0;
+}
+
+.admin-layout-container {
+    background-color: var(--adm-bg);
+    color: var(--adm-heading);
+}
+
+/* Headings & Text Hierarchy */
+.admin-layout-container h1,
+.admin-layout-container h2,
+.admin-layout-container h3,
+.admin-layout-container h4,
+.admin-layout-container h5,
+.admin-layout-container h6,
+.admin-layout-container .text-dark,
+.admin-layout-container .text-pure-black {
+    color: var(--adm-heading) !important;
+}
+
+.admin-layout-container .text-muted,
+.admin-layout-container .text-secondary {
+    color: var(--adm-muted) !important;
+}
+
+.admin-layout-container .text-pure-white {
+    color: #FFFFFF !important;
+}
+
+.admin-layout-container .text-pink,
+.admin-layout-container .text-primary-pink,
+.admin-layout-container .text-primary {
+    color: var(--adm-primary) !important;
+}
+
+.admin-layout-container .text-purple,
+.admin-layout-container .text-teal,
+.admin-layout-container .text-cyan {
+    color: #0E8F96 !important;
+}
+
+.admin-layout-container .text-gold {
+    color: var(--adm-gold) !important;
+}
+
+/* Cards, Dividers & Borders */
+.admin-layout-container .card {
+    background-color: var(--adm-card);
+    border-color: var(--adm-border);
+}
+
+.admin-layout-container .border,
+.admin-layout-container .border-top,
+.admin-layout-container .border-bottom,
+.admin-layout-container .border-start,
+.admin-layout-container .border-end {
+    border-color: var(--adm-border) !important;
+}
+
+.admin-layout-container .border-pink,
+.admin-layout-container .border-primary {
+    border-color: var(--adm-primary) !important;
+}
+
+.admin-layout-container .border-pink-subtle {
+    border-color: rgba(18, 103, 130, 0.25) !important;
+}
+
+.admin-layout-container .bg-light,
+.admin-layout-container .bg-pure-white {
+    background-color: var(--adm-bg) !important;
+    color: var(--adm-heading) !important;
+}
+
+.admin-layout-container .bg-pure-black,
+.admin-layout-container .bg-dark {
+    background-color: var(--adm-sidebar) !important;
+    color: #FFFFFF !important;
+}
+
+.admin-layout-container .bg-pink,
+.admin-layout-container .bg-primary {
+    background-color: var(--adm-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.admin-layout-container .bg-purple {
+    background-color: var(--adm-turquoise) !important;
+    color: var(--adm-heading) !important;
+}
+
+.admin-layout-container .bg-pink-light,
+.admin-layout-container .bg-pink-subtle,
+.admin-layout-container .bg-pink-subtle-soft,
+.admin-layout-container .bg-pink-50 {
+    background-color: #E6F4F8 !important;
+    color: var(--adm-primary) !important;
+    border-color: rgba(18, 103, 130, 0.22) !important;
+}
+
+/* Primary Action Buttons (#126782 Xanh biển) */
+.admin-layout-container .btn-primary,
+.admin-layout-container .btn-pure-black,
+.admin-layout-container .btn-pink,
+.admin-layout-container .btn-pink-solid,
+.admin-layout-container .btn-pink-gradient,
+.admin-layout-container .btn-gradient-pink,
+.admin-layout-container .btn-theme-primary {
+    background: var(--adm-primary) !important;
+    background-color: var(--adm-primary) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--adm-primary) !important;
+    box-shadow: 0 2px 8px rgba(18, 103, 130, 0.22) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.admin-layout-container .btn-primary:hover,
+.admin-layout-container .btn-pure-black:hover,
+.admin-layout-container .btn-pink:hover,
+.admin-layout-container .btn-pink-solid:hover,
+.admin-layout-container .btn-pink-gradient:hover,
+.admin-layout-container .btn-gradient-pink:hover,
+.admin-layout-container .btn-theme-primary:hover {
+    background: var(--adm-primary-hover) !important;
+    background-color: var(--adm-primary-hover) !important;
+    color: #FFFFFF !important;
+    border-color: var(--adm-primary-hover) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(18, 103, 130, 0.3) !important;
+}
+
+.admin-layout-container .btn-primary:active,
+.admin-layout-container .btn-pure-black:active,
+.admin-layout-container .btn-pink-gradient:active {
+    background-color: var(--adm-sidebar) !important;
+    border-color: var(--adm-sidebar) !important;
+    transform: translateY(0);
+}
+
+/* Secondary / Turquoise Buttons (#17BEBB Xanh ngọc + Clean Neutral Outlines) */
+.admin-layout-container .btn-info,
+.admin-layout-container .btn-turquoise,
+.admin-layout-container .btn-purple {
+    background-color: var(--adm-turquoise) !important;
+    color: var(--adm-heading) !important;
+    border: 1px solid var(--adm-turquoise) !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+}
+
+.admin-layout-container .btn-info:hover,
+.admin-layout-container .btn-turquoise:hover,
+.admin-layout-container .btn-purple:hover {
+    background-color: var(--adm-turquoise-hover) !important;
+    border-color: var(--adm-turquoise-hover) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+}
+
+.admin-layout-container .btn-outline-pure-black,
+.admin-layout-container .btn-outline-primary,
+.admin-layout-container .btn-outline-pink {
+    background: transparent !important;
+    color: var(--adm-primary) !important;
+    border: 1.5px solid var(--adm-primary) !important;
+    transition: all 0.2s ease !important;
+}
+
+.admin-layout-container .btn-outline-pure-black:hover,
+.admin-layout-container .btn-outline-primary:hover,
+.admin-layout-container .btn-outline-pink:hover {
+    background: var(--adm-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.admin-layout-container .btn-secondary {
+    background-color: var(--adm-bg) !important;
+    color: var(--adm-heading) !important;
+    border: 1px solid var(--adm-border) !important;
+    transition: all 0.2s ease !important;
+}
+
+.admin-layout-container .btn-secondary:hover {
+    background-color: var(--adm-border) !important;
+    color: var(--adm-heading) !important;
+}
+
+.admin-layout-container .btn-outline-secondary {
+    background-color: #FFFFFF !important;
+    color: var(--adm-heading) !important;
+    border: 1px solid var(--adm-border) !important;
+    transition: all 0.2s ease !important;
+}
+
+.admin-layout-container .btn-outline-secondary:hover {
+    background-color: #E6F7F7 !important;
+    color: var(--adm-primary) !important;
+    border-color: var(--adm-turquoise) !important;
+}
+
+/* Business Workflow Status Pills (Approval / Pending / Rejected / Processing) */
+.admin-layout-container .badge-status-approved,
+.admin-layout-container .bg-success-subtle {
+    background-color: #DCFCE7 !important;
+    color: #15803D !important;
+    border: 1px solid #BBF7D0 !important;
+}
+
+.admin-layout-container .badge-status-pending,
+.admin-layout-container .bg-warning-subtle {
+    background-color: #FEF3C7 !important;
+    color: #B45309 !important;
+    border: 1px solid #FDE68A !important;
+}
+
+.admin-layout-container .badge-status-rejected,
+.admin-layout-container .bg-danger-subtle {
+    background-color: #FEE2E2 !important;
+    color: #B91C1C !important;
+    border: 1px solid #FECACA !important;
+}
+
+.admin-layout-container .badge-status-processing,
+.admin-layout-container .bg-info-subtle {
+    background-color: #DBEAFE !important;
+    color: #1D4ED8 !important;
+    border: 1px solid #BFDBFE !important;
+}
+
+/* Nav Pills, Tabs & Pagination */
+.admin-layout-container .nav-pills .nav-link.active,
+.admin-layout-container .nav-tabs .nav-link.active,
+.admin-layout-container .page-item.active .page-link {
+    background-color: var(--adm-primary) !important;
+    border-color: var(--adm-primary) !important;
+    color: #FFFFFF !important;
+}
+
+.admin-layout-container .page-link {
+    color: var(--adm-heading);
+    border-color: var(--adm-border);
+}
+
+.admin-layout-container .page-link:hover {
+    color: var(--adm-primary);
+    background-color: #E6F4F8;
+}
+
+/* Form Controls Focus & Checkboxes */
+.admin-layout-container .form-control,
+.admin-layout-container .form-select {
+    border-color: var(--adm-border);
+    color: var(--adm-heading);
+}
+
+.admin-layout-container .form-control:focus,
+.admin-layout-container .form-select:focus {
+    border-color: var(--adm-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(18, 103, 130, 0.16) !important;
+}
+
+.admin-layout-container .form-check-input:checked {
+    background-color: var(--adm-primary) !important;
+    border-color: var(--adm-primary) !important;
+}
+
+/* Tables inside Admin */
+.admin-layout-container .table {
+    color: var(--adm-heading);
+    --bs-table-border-color: var(--adm-border);
+}
+
+.admin-layout-container .table thead th {
+    background-color: var(--adm-bg);
+    color: var(--adm-heading);
+    border-bottom-color: var(--adm-border);
+}
+
+/* Pulse dots */
+.admin-layout-container .pulse-dot-pink,
+.admin-layout-container .pulse-dot-black {
+    background-color: var(--adm-turquoise) !important;
+    box-shadow: 0 0 0 0 rgba(23, 190, 187, 0.7) !important;
+    animation: pulseAdminTeal 2s infinite !important;
+}
+
+@keyframes pulseAdminTeal {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(23, 190, 187, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(23, 190, 187, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(23, 190, 187, 0); }
+}
+
+/* Scrollbar in Admin Portal */
+.admin-layout-container ::-webkit-scrollbar-track {
+    background: var(--adm-bg);
+}
+
+.admin-layout-container ::-webkit-scrollbar-thumb {
+    background: rgba(16, 42, 67, 0.22);
+    border-radius: 4px;
+}
+
+.admin-layout-container ::-webkit-scrollbar-thumb:hover {
+    background: var(--adm-primary);
+}
+
+/* Concentric Border-Radius Scale: 24px Outer / 16px Inner */
+.admin-layout-container .card {
+    --bs-card-border-radius: 24px;
+    --bs-card-inner-border-radius: 23px;
+}
+
+.admin-layout-container .modal-content {
+    --bs-modal-border-radius: 24px;
+}
+
+.admin-layout-container .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.admin-layout-container .modal-content:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.admin-layout-container .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle) {
+    border-radius: 24px !important;
+}
+
+.admin-layout-container .rounded-top-4 {
+    border-top-left-radius: 24px !important;
+    border-top-right-radius: 24px !important;
+}
+
+.admin-layout-container .rounded-bottom-4 {
+    border-bottom-left-radius: 24px !important;
+    border-bottom-right-radius: 24px !important;
+}
+
+.admin-layout-container .modal-header {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+}
+
+.admin-layout-container .modal-footer {
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+}
+
+.admin-layout-container .card .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.admin-layout-container .card .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.admin-layout-container .card .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.admin-layout-container .modal-content .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.admin-layout-container .modal-content .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.admin-layout-container .modal-content .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.admin-layout-container .rounded-4 .card:not(.rounded-0):not(.rounded-1):not(.rounded-2),
+.admin-layout-container .rounded-4 .rounded-4:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle),
+.admin-layout-container .rounded-4 .rounded-3:not(.btn):not(button):not(.badge):not(.form-control):not(.form-select):not(.input-group-text):not(.nav-link):not(.rounded-pill):not(.rounded-circle) {
+    border-radius: 16px !important;
+}
+
+/* Fix căn giữa tuyệt đối cho icon bên trong các nút tròn / icon-only buttons */
+.admin-layout-container .btn.rounded-circle,
+.admin-layout-container .btn-icon-round {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.admin-layout-container .btn.rounded-circle i,
+.admin-layout-container .btn-icon-round i,
+.admin-layout-container .btn.rounded-circle > i {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
