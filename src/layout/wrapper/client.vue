@@ -41,7 +41,7 @@
 import HeaderClient from "../components/HeaderClient.vue";
 import MenuClient from "../components/MenuClient.vue";
 import FooterClient from "../components/FooterClient.vue";
-import ChatBotAi from "../../components/khachhang/ChatBotAi/index.vue";
+import ChatBotAi from "../../components/KhachHang/ChatBotAi/index.vue";
 
 import "../../assets/js/bootstrap.bundle.min.js";
 import "../../assets/js/jquery.min.js";

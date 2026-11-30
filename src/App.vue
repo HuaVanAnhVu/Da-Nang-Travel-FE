@@ -39,19 +39,24 @@
 </template>
 
 <script>
-import { confirmState, dongXacNhanDialog } from './utils/confirmDialog';
+import { confirmState, dangKyLangNgheXacNhan, dongXacNhanDialog } from './utils/confirmDialog';
 
 const default_layout = "default";
 export default {
   data() {
     return {
-      confirmState,
+      confirmState: { ...confirmState },
     };
   },
   computed: {
     layout() {
       return (this.$route.meta.layout || default_layout) + "-layout";
     },
+  },
+  mounted() {
+    dangKyLangNgheXacNhan((state) => {
+      this.confirmState = state;
+    });
   },
   methods: {
     chonXacNhan(result) {

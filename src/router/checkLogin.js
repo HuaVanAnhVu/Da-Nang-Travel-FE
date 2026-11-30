@@ -36,19 +36,28 @@ export function xoaToanBoToken() {
     sessionStorage.clear();
 }
 
+function getStoredToken(keys) {
+    for (const key of keys) {
+        const val = localStorage.getItem(key) || sessionStorage.getItem(key);
+        if (val) return val;
+    }
+    return null;
+}
+
 /**
  * Kiểm tra xác thực đăng nhập chung
  * Hỗ trợ cả Vue Router 4 (return location/true) và callback next()
  */
 export async function checkLogin(to, from) {
     const next = typeof arguments[2] === "function" ? arguments[2] : null;
-    const tokenAdmin = localStorage.getItem("token_admin");
-    const tokenDoiTac = localStorage.getItem("token_doitac");
-    const tokenGeneral = localStorage.getItem("xs")
-        || localStorage.getItem("token")
-        || localStorage.getItem("nguoi_dung_token")
-        || localStorage.getItem("token_client");
-    const anyToken = tokenAdmin || tokenDoiTac || tokenGeneral;
+    const anyToken = getStoredToken([
+        "token_admin",
+        "token_doitac",
+        "xs",
+        "token",
+        "nguoi_dung_token",
+        "token_client",
+    ]);
 
     const redirectPath = to ? to.fullPath : "/";
 
@@ -83,12 +92,18 @@ export async function checkLogin(to, from) {
             return { path: "/dang-nhap", query: { redirect: redirectPath } };
         }
     } catch (err) {
-        xoaToanBoToken();
-        showAuthToast("Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại!", "warning");
-        if (next) {
-            return next({ path: "/dang-nhap", query: { redirect: redirectPath } });
+        const httpStatus = err?.response?.status;
+        // Chỉ xóa token khi backend trả về 401/403; tránh xóa nhầm khi mạng chậm / cold start sau deploy
+        if (httpStatus === 401 || httpStatus === 403) {
+            xoaToanBoToken();
+            showAuthToast("Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại!", "warning");
+            if (next) {
+                return next({ path: "/dang-nhap", query: { redirect: redirectPath } });
+            }
+            return { path: "/dang-nhap", query: { redirect: redirectPath } };
         }
-        return { path: "/dang-nhap", query: { redirect: redirectPath } };
+        if (next) return next();
+        return true;
     }
 }
 
@@ -98,12 +113,13 @@ export async function checkLogin(to, from) {
  */
 export async function checkLoginDoiTac(to, from) {
     const next = typeof arguments[2] === "function" ? arguments[2] : null;
-    const tokenDoiTac = localStorage.getItem("token_doitac");
-    const tokenAdmin = localStorage.getItem("token_admin");
-    const tokenGeneral = localStorage.getItem("xs")
-        || localStorage.getItem("token")
-        || localStorage.getItem("nguoi_dung_token");
-    const anyToken = tokenDoiTac || tokenAdmin || tokenGeneral;
+    const anyToken = getStoredToken([
+        "token_doitac",
+        "token_admin",
+        "xs",
+        "token",
+        "nguoi_dung_token",
+    ]);
 
     const redirectPath = to ? to.fullPath : "/doitac/thong-ke";
 
@@ -150,12 +166,17 @@ export async function checkLoginDoiTac(to, from) {
             return { path: "/dang-nhap", query: { redirect: redirectPath } };
         }
     } catch (err) {
-        xoaToanBoToken();
-        showAuthToast("Không thể xác thực quyền đối tác. Vui lòng đăng nhập lại!", "warning");
-        if (next) {
-            return next({ path: "/dang-nhap", query: { redirect: redirectPath } });
+        const httpStatus = err?.response?.status;
+        if (httpStatus === 401 || httpStatus === 403) {
+            xoaToanBoToken();
+            showAuthToast("Không thể xác thực quyền đối tác. Vui lòng đăng nhập lại!", "warning");
+            if (next) {
+                return next({ path: "/dang-nhap", query: { redirect: redirectPath } });
+            }
+            return { path: "/dang-nhap", query: { redirect: redirectPath } };
         }
-        return { path: "/dang-nhap", query: { redirect: redirectPath } };
+        if (next) return next();
+        return true;
     }
 }
 
@@ -164,11 +185,12 @@ export async function checkLoginDoiTac(to, from) {
  */
 export async function checkLoginAdmin(to, from) {
     const next = typeof arguments[2] === "function" ? arguments[2] : null;
-    const tokenAdmin = localStorage.getItem("token_admin");
-    const tokenGeneral = localStorage.getItem("xs")
-        || localStorage.getItem("token")
-        || localStorage.getItem("nguoi_dung_token");
-    const anyToken = tokenAdmin || tokenGeneral;
+    const anyToken = getStoredToken([
+        "token_admin",
+        "xs",
+        "token",
+        "nguoi_dung_token",
+    ]);
 
     const redirectPath = to ? to.fullPath : "/admin/thong-ke";
 
@@ -211,12 +233,17 @@ export async function checkLoginAdmin(to, from) {
             return { path: "/dang-nhap", query: { redirect: redirectPath } };
         }
     } catch (err) {
-        xoaToanBoToken();
-        showAuthToast("Không thể xác thực quyền quản trị. Vui lòng đăng nhập lại!", "warning");
-        if (next) {
-            return next({ path: "/dang-nhap", query: { redirect: redirectPath } });
+        const httpStatus = err?.response?.status;
+        if (httpStatus === 401 || httpStatus === 403) {
+            xoaToanBoToken();
+            showAuthToast("Không thể xác thực quyền quản trị. Vui lòng đăng nhập lại!", "warning");
+            if (next) {
+                return next({ path: "/dang-nhap", query: { redirect: redirectPath } });
+            }
+            return { path: "/dang-nhap", query: { redirect: redirectPath } };
         }
-        return { path: "/dang-nhap", query: { redirect: redirectPath } };
+        if (next) return next();
+        return true;
     }
 }
 
