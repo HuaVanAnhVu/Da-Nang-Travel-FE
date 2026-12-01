@@ -494,7 +494,7 @@
                                         <input type="time" class="form-control rounded-3 font-12" v-model="form_dia_diem.gio_dong_cua" />
                                     </div>
                                 </div>
-                                <div class="d-flex gap-1 flex-wrap mt-1-5">
+                                <div class="d-flex gap-2 flex-wrap mt-2">
                                     <button type="button" class="btn btn-2xs btn-light rounded-pill font-10 px-2" @click="datKhungGio('07:00', '18:00')">07:00 - 18:00</button>
                                     <button type="button" class="btn btn-2xs btn-light rounded-pill font-10 px-2" @click="datKhungGio('08:00', '21:00')">08:00 - 21:00</button>
                                     <button type="button" class="btn btn-2xs btn-light rounded-pill font-10 px-2" @click="datKhungGio('00:00', '23:59')">24/24 Cả ngày</button>
@@ -515,7 +515,7 @@
                                     />
                                     <span class="input-group-text bg-light font-12 fw-semibold">VNĐ</span>
                                 </div>
-                                <div class="d-flex gap-1 flex-wrap">
+                                <div class="d-flex gap-2 flex-wrap mt-1">
                                     <button 
                                         type="button" 
                                         class="btn btn-2xs rounded-pill font-10 px-2" 
@@ -557,7 +557,7 @@
                                     <label class="fw-bold mb-0">Thẻ Sở Thích Tags (Bấm để chọn / bỏ chọn)</label>
                                     <span class="text-muted font-11">Đã chọn {{ (form_dia_diem.tags_selected || []).length }} thẻ</span>
                                 </div>
-                                <div class="d-flex flex-wrap gap-1-5 p-2 rounded-3 border bg-light" style="max-height: 120px; overflow-y: auto;">
+                                <div class="d-flex flex-wrap gap-2 p-2 rounded-3 border bg-light" style="max-height: 120px; overflow-y: auto;">
                                     <button 
                                         v-for="t in danhSachTheHienThi" 
                                         :key="t.ma_the" 
@@ -739,9 +739,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 import GeoapifySearch from '@/components/BanDo/GeoapifySearch/index.vue';
 
 export default {
@@ -1090,9 +1088,9 @@ export default {
             if (!el) return;
 
             if (!this.banDoToanCanh) {
-                this.banDoToanCanh = L.map('mapToanCanhOsm', { zoomControl: true }).setView([16.0778, 108.2241], 12);
+                this.banDoToanCanh = banDoLib.map('mapToanCanhOsm', { zoomControl: true }).setView([16.0778, 108.2241], 12);
                 createOpenFreeMapLayer().addTo(this.banDoToanCanh);
-                this.lopDanhDauToanCanh = L.layerGroup().addTo(this.banDoToanCanh);
+                this.lopDanhDauToanCanh = banDoLib.layerGroup().addTo(this.banDoToanCanh);
             }
 
             if (this.lopDanhDauToanCanh) {
@@ -1112,7 +1110,7 @@ export default {
                     if (isNaN(lat) || isNaN(lng)) return;
                     latlngs.push([lat, lng]);
 
-                    const pinIcon = L.divIcon({
+                    const pinIcon = banDoLib.divIcon({
                         className: 'custom-toancanh-pin',
                         html: `<div style="background-color: #126782; color: #FFFFFF; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; border: 2px solid #FFFFFF; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class='bx bxs-map'></i></div>`,
                         iconSize: [24, 24],
@@ -1120,7 +1118,7 @@ export default {
                         popupAnchor: [0, -22]
                     });
 
-                    const marker = L.marker([lat, lng], { icon: pinIcon }).addTo(this.lopDanhDauToanCanh);
+                    const marker = banDoLib.marker([lat, lng], { icon: pinIcon }).addTo(this.lopDanhDauToanCanh);
                     marker.bindPopup(`
                         <div style="font-size: 12px; line-height: 1.4; min-width: 170px;">
                             <div style="font-weight: 700; color: #126782; font-size: 13px; margin-bottom: 2px;">${poi.name}</div>
@@ -1133,7 +1131,7 @@ export default {
 
                 if (latlngs.length > 0) {
                     try {
-                        this.banDoToanCanh.fitBounds(L.latLngBounds(latlngs).pad(0.1));
+                        this.banDoToanCanh.fitBounds(banDoLib.latLngBounds(latlngs).pad(0.1));
                     } catch (e) {
                         this.banDoToanCanh.setView([16.0778, 108.2241], 12);
                     }
@@ -1167,7 +1165,7 @@ export default {
             }
 
             if (!this.banDoXemDiaDiem) {
-                this.banDoXemDiaDiem = L.map('mapSinglePoiOsm', { zoomControl: true }).setView([lat, lng], 15);
+                this.banDoXemDiaDiem = banDoLib.map('mapSinglePoiOsm', { zoomControl: true }).setView([lat, lng], 15);
                 createOpenFreeMapLayer().addTo(this.banDoXemDiaDiem);
             } else {
                 this.banDoXemDiaDiem.setView([lat, lng], 15);
@@ -1182,7 +1180,7 @@ export default {
                 this.diemDanhDauXemDiaDiem = null;
             }
 
-            const pinIcon = L.divIcon({
+            const pinIcon = banDoLib.divIcon({
                 className: 'custom-single-pin',
                 html: `<div style="background-color: #126782; color: #FFFFFF; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2.5px solid #FFFFFF; box-shadow: 0 3px 8px rgba(0,0,0,0.35);"><i class='bx bxs-map'></i></div>`,
                 iconSize: [32, 32],
@@ -1190,7 +1188,7 @@ export default {
                 popupAnchor: [0, -30]
             });
 
-            this.diemDanhDauXemDiaDiem = L.marker([lat, lng], { icon: pinIcon }).addTo(this.banDoXemDiaDiem);
+            this.diemDanhDauXemDiaDiem = banDoLib.marker([lat, lng], { icon: pinIcon }).addTo(this.banDoXemDiaDiem);
             this.diemDanhDauXemDiaDiem.bindPopup(`
                 <div style="font-size: 12px; line-height: 1.4; min-width: 170px;">
                     <div style="font-weight: 700; color: #126782; font-size: 13px; margin-bottom: 2px;">${this.poi_xem_ban_do.name || 'Địa điểm'}</div>
@@ -1216,10 +1214,10 @@ export default {
             this.form_dia_diem.lng = lng;
 
             if (!this.banDoChonToaDo) {
-                this.banDoChonToaDo = L.map('modalOsmPickerMap', { zoomControl: true }).setView([lat, lng], 14);
+                this.banDoChonToaDo = banDoLib.map('modalOsmPickerMap', { zoomControl: true }).setView([lat, lng], 14);
                 createOpenFreeMapLayer().addTo(this.banDoChonToaDo);
 
-                this.diemDanhDauChonToaDo = L.marker([lat, lng], { draggable: true }).addTo(this.banDoChonToaDo);
+                this.diemDanhDauChonToaDo = banDoLib.marker([lat, lng], { draggable: true }).addTo(this.banDoChonToaDo);
 
                 this.diemDanhDauChonToaDo.on('dragend', (e) => {
                     const pos = e.target.getLatLng();
@@ -1260,7 +1258,7 @@ export default {
             if (this.diemDanhDauChonToaDo) {
                 this.diemDanhDauChonToaDo.setLatLng([lat, lng]);
             } else {
-                this.diemDanhDauChonToaDo = L.marker([lat, lng], { draggable: true }).addTo(this.banDoChonToaDo);
+                this.diemDanhDauChonToaDo = banDoLib.marker([lat, lng], { draggable: true }).addTo(this.banDoChonToaDo);
                 this.diemDanhDauChonToaDo.on('dragend', (e) => {
                     const pos = e.target.getLatLng();
                     this.form_dia_diem.lat = pos.lat;

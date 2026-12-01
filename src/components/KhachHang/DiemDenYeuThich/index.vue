@@ -482,9 +482,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'DiemDenYeuThichComponent',
@@ -760,15 +758,15 @@ export default {
             if (!phanTu) return;
 
             if (!this._banDoNho) {
-                this._banDoNho = L.map('favoritesMiniMap', {
+                this._banDoNho = banDoLib.map('favoritesMiniMap', {
                     zoomControl: false,
                     attributionControl: false
                 }).setView([16.0544, 108.2022], 12);
 
                 createOpenFreeMapLayer().addTo(this._banDoNho);
-                L.control.zoom({ position: 'topright' }).addTo(this._banDoNho);
-                this._lopDiemBanDoNho = L.layerGroup().addTo(this._banDoNho);
-                this._lopTuyenBanDoNho = L.layerGroup().addTo(this._banDoNho);
+                banDoLib.control.zoom({ position: 'topright' }).addTo(this._banDoNho);
+                this._lopDiemBanDoNho = banDoLib.layerGroup().addTo(this._banDoNho);
+                this._lopTuyenBanDoNho = banDoLib.layerGroup().addTo(this._banDoNho);
             }
 
             setTimeout(() => {
@@ -792,7 +790,7 @@ export default {
                     danhSachLatLng.push(toaDo);
                     khungBao.push(toaDo);
 
-                    const bieuTuong = L.divIcon({
+                    const bieuTuong = banDoLib.divIcon({
                         className: 'fav-route-pin',
                         html: `<div style="background:#126782;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${chiSo + 1}</div>`,
                         iconSize: [26, 26],
@@ -800,7 +798,7 @@ export default {
                         popupAnchor: [0, -13]
                     });
 
-                    const diemDanhDau = L.marker(toaDo, { icon: bieuTuong });
+                    const diemDanhDau = banDoLib.marker(toaDo, { icon: bieuTuong });
                     diemDanhDau.bindPopup(
                         `<div style="font-size:12px;line-height:1.4;">
                             <span style="color:#126782;font-weight:700;">Điểm #${chiSo + 1}</span><br/>
@@ -812,7 +810,7 @@ export default {
                 });
 
                 if (danhSachLatLng.length >= 2) {
-                    const duongNoiDuPhong = L.polyline(danhSachLatLng, {
+                    const duongNoiDuPhong = banDoLib.polyline(danhSachLatLng, {
                         color: '#0284C7',
                         weight: 4,
                         opacity: 0.85,
@@ -828,7 +826,7 @@ export default {
                             if (duLieu && duLieu.routes && duLieu.routes[0] && duLieu.routes[0].geometry && duLieu.routes[0].geometry.coordinates) {
                                 const toaDoDuong = duLieu.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
                                 this._lopTuyenBanDoNho.clearLayers();
-                                L.polyline(toaDoDuong, {
+                                banDoLib.polyline(toaDoDuong, {
                                     color: '#0284C7',
                                     weight: 4.5,
                                     opacity: 0.92,
@@ -853,7 +851,7 @@ export default {
                         khungBao.push(toaDo);
 
                         const daChon = this.daChonChoAi(diaDiem.id);
-                        const bieuTuong = L.divIcon({
+                        const bieuTuong = banDoLib.divIcon({
                             className: 'fav-poi-pin',
                             html: `<div style="background:${daChon ? '#17BEBB' : '#126782'};color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);"><i class='bx bxs-heart'></i></div>`,
                             iconSize: [22, 22],
@@ -861,7 +859,7 @@ export default {
                             popupAnchor: [0, -11]
                         });
 
-                        const diemDanhDau = L.marker(toaDo, { icon: bieuTuong });
+                        const diemDanhDau = banDoLib.marker(toaDo, { icon: bieuTuong });
                         diemDanhDau.bindPopup(
                             `<div style="font-size:12px;line-height:1.4;">
                                 <strong style="color:#17324D;">${diaDiem.ten}</strong><br/>

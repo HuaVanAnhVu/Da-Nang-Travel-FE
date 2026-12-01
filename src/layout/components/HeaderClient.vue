@@ -6,6 +6,15 @@
                 <button class="mobile-menu-toggle d-lg-none" type="button" @click="$emit('toggle-sidebar')" aria-label="Mở Menu">
                     <i class="bx bx-menu"></i>
                 </button>
+                <router-link to="/client/home" class="mobile-brand-logo d-inline-flex d-lg-none" title="Da Nang SmartTrip">
+                    <span class="mobile-brand-circle">
+                        <svg viewBox="0 0 32 32" fill="none" class="mobile-brand-svg">
+                            <path d="M8 22L14 10" stroke="#17BEBB" stroke-width="3" stroke-linecap="round" />
+                            <path d="M15 22L21 10" stroke="#F5FAFC" stroke-width="3" stroke-linecap="round" />
+                            <circle cx="23" cy="8" r="2.8" fill="#FFB454" />
+                        </svg>
+                    </span>
+                </router-link>
                 <nav class="header-breadcrumb d-none d-md-flex align-items-center" aria-label="breadcrumb">
                     <router-link to="/client/ai-travel-planner" class="breadcrumb-link">Kênh Khách Hàng</router-link>
                     <i class="bx bx-chevron-right breadcrumb-separator"></i>
@@ -301,13 +310,20 @@ export default {
             nguoiDung = JSON.parse(localStorage.getItem('nguoi_dung') || 'null');
         } catch (e) {}
 
-        const maToken = localStorage.getItem('xs') || localStorage.getItem('nguoi_dung_token') || localStorage.getItem('token') || localStorage.getItem('token_client');
+        const maToken = localStorage.getItem('xs');
+        const laKhachHangHopLe = Boolean(
+            maToken &&
+            nguoiDung &&
+            nguoiDung.vai_tro !== 'doitac' &&
+            nguoiDung.vai_tro !== 'admin' &&
+            (nguoiDung.ho_va_ten || nguoiDung.email)
+        );
 
         return {
             tuKhoaTimKiem: '',
             ngonNguHienTai: 'VN',
-            nguoiDungHienTai: maToken && nguoiDung ? nguoiDung : {},
-            daDangNhap: Boolean(maToken && nguoiDung && (nguoiDung.ho_va_ten || nguoiDung.email)),
+            nguoiDungHienTai: laKhachHangHopLe ? nguoiDung : {},
+            daDangNhap: laKhachHangHopLe,
             danhSachThongBao: [],
             soChuaDoc: 0,
             dangTaiThongBao: false,
@@ -381,7 +397,7 @@ export default {
     },
     methods: {
         dongBoThongTinTaiKhoan() {
-            const maToken = localStorage.getItem('xs') || localStorage.getItem('nguoi_dung_token') || localStorage.getItem('token') || localStorage.getItem('token_client');
+            const maToken = localStorage.getItem('xs');
             if (!maToken) {
                 this.daDangNhap = false;
                 this.nguoiDungHienTai = {};
@@ -389,7 +405,7 @@ export default {
             }
             api.get('/api/kiem-tra-dang-nhap')
                 .then(phanHoi => {
-                    if (phanHoi.data && phanHoi.data.status == 1) {
+                    if (phanHoi.data && phanHoi.data.status == 1 && !phanHoi.data.is_doi_tac && !phanHoi.data.is_admin) {
                         this.daDangNhap = true;
                         if (phanHoi.data.nguoi_dung) {
                             this.nguoiDungHienTai = phanHoi.data.nguoi_dung;
@@ -406,7 +422,7 @@ export default {
                 });
         },
         taiThongBao(laImLang = false) {
-            const maToken = localStorage.getItem('xs') || localStorage.getItem('nguoi_dung_token') || localStorage.getItem('token') || localStorage.getItem('token_client');
+            const maToken = localStorage.getItem('xs');
             if (!maToken || !this.daDangNhap) {
                 this.danhSachThongBao = [];
                 this.soChuaDoc = 0;

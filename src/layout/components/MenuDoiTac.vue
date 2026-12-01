@@ -19,7 +19,7 @@
                 </div>
 
                 <!-- Brand Name (Visible only when Expanded) -->
-                <div class="brand-text" v-show="isExpanded">
+                <div class="brand-text" v-show="hienDayDu">
                     <div class="brand-name">SmartTrip <span class="brand-accent">B2B</span></div>
                     <div class="brand-desc">PARTNER PORTAL</div>
                 </div>
@@ -29,10 +29,10 @@
             <button 
                 class="capsule-toggle-tab" 
                 type="button" 
-                @click="chuyenTrangThaiMoRong" 
-                :title="isExpanded ? 'Thu gọn menu (<)' : 'Mở rộng menu (>)'"
+                @click="isOpen ? dongThanhBen() : chuyenTrangThaiMoRong()"
+                :title="hienDayDu ? 'Thu gọn menu (<)' : 'Mở rộng menu (>)'"
             >
-                <i class="bx" :class="isExpanded ? 'bx-chevron-left' : 'bx-chevron-right'"></i>
+                <i class="bx" :class="hienDayDu ? 'bx-chevron-left' : 'bx-chevron-right'"></i>
             </button>
         </div>
 
@@ -40,127 +40,127 @@
         <div class="capsule-scrollable" @scroll="anChuThich">
             <nav class="capsule-nav">
                 <!-- GROUP 1: TỔNG QUAN -->
-                <div class="capsule-section-title" v-show="isExpanded">TỔNG QUAN</div>
+                <div class="capsule-section-title" v-show="hienDayDu">TỔNG QUAN</div>
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Thống Kê Kinh Doanh')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/thong-ke" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Thống Kê Kinh Doanh' : ''">
+                    <router-link to="/doitac/thong-ke" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Thống Kê Kinh Doanh' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-line-chart"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Thống Kê Kinh Doanh</span>
+                        <span class="nav-label" v-show="hienDayDu">Thống Kê Kinh Doanh</span>
                     </router-link>
                 </div>
 
                 <!-- GROUP 2: SẢN PHẨM & DỊCH VỤ -->
-                <div class="capsule-section-title" v-show="isExpanded">SẢN PHẨM &amp; DỊCH VỤ</div>
+                <div class="capsule-section-title" v-show="hienDayDu">SẢN PHẨM &amp; DỊCH VỤ</div>
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Quản Lý Tour Du Lịch')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/tour-du-lich" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Quản Lý Tour Du Lịch' : ''">
+                    <router-link to="/doitac/tour-du-lich" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Quản Lý Tour Du Lịch' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-flag"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Quản Lý Tour Du Lịch</span>
+                        <span class="nav-label" v-show="hienDayDu">Quản Lý Tour Du Lịch</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Tuyến & Điểm Tập Trung')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/tuyen-diem-tap-trung" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Tuyến & Điểm Tập Trung' : ''">
+                    <router-link to="/doitac/tuyen-diem-tap-trung" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Tuyến & Điểm Tập Trung' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-git-branch"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Tuyến &amp; Điểm Tập Trung</span>
+                        <span class="nav-label" v-show="hienDayDu">Tuyến &amp; Điểm Tập Trung</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Lịch Khởi Hành & Chỗ Trống')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/lich-khoi-hanh" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Lịch Khởi Hành & Chỗ Trống' : ''">
+                    <router-link to="/doitac/lich-khoi-hanh" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Lịch Khởi Hành & Chỗ Trống' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-calendar"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Lịch Khởi Hành &amp; Chỗ Trống</span>
+                        <span class="nav-label" v-show="hienDayDu">Lịch Khởi Hành &amp; Chỗ Trống</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Đề Xuất Địa Điểm (POI)')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/de-xuat-dia-diem" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Đề Xuất Địa Điểm (POI)' : ''">
+                    <router-link to="/doitac/de-xuat-dia-diem" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Đề Xuất Địa Điểm (POI)' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-map-pin"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Đề Xuất Địa Điểm (POI)</span>
+                        <span class="nav-label" v-show="hienDayDu">Đề Xuất Địa Điểm (POI)</span>
                     </router-link>
                 </div>
 
                 <!-- GROUP 3: VẬN HÀNH & KHÁCH HÀNG -->
-                <div class="capsule-section-title" v-show="isExpanded">VẬN HÀNH &amp; KHÁCH HÀNG</div>
+                <div class="capsule-section-title" v-show="hienDayDu">VẬN HÀNH &amp; KHÁCH HÀNG</div>
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Xử Lý Đặt Tour')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/xu-ly-dat-tour" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Xử Lý Đặt Tour' : ''">
+                    <router-link to="/doitac/xu-ly-dat-tour" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Xử Lý Đặt Tour' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-receipt"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Xử Lý Đặt Tour</span>
+                        <span class="nav-label" v-show="hienDayDu">Xử Lý Đặt Tour</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Quản Lý Hướng Dẫn Viên')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/huong-dan-vien" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Quản Lý Hướng Dẫn Viên' : ''">
+                    <router-link to="/doitac/huong-dan-vien" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Quản Lý Hướng Dẫn Viên' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-user-pin"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Quản Lý Hướng Dẫn Viên</span>
+                        <span class="nav-label" v-show="hienDayDu">Quản Lý Hướng Dẫn Viên</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Quản Lý Phương Tiện')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/phuong-tien" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Quản Lý Phương Tiện' : ''">
+                    <router-link to="/doitac/phuong-tien" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Quản Lý Phương Tiện' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-bus"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Quản Lý Phương Tiện</span>
+                        <span class="nav-label" v-show="hienDayDu">Quản Lý Phương Tiện</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Khách Hàng (CRM)')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/khach-hang" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Khách Hàng (CRM)' : ''">
+                    <router-link to="/doitac/khach-hang" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Khách Hàng (CRM)' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-group"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Khách Hàng (CRM)</span>
+                        <span class="nav-label" v-show="hienDayDu">Khách Hàng (CRM)</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Voucher & Khuyến Mãi')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/voucher" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Voucher & Khuyến Mãi' : ''">
+                    <router-link to="/doitac/voucher" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Voucher & Khuyến Mãi' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-purchase-tag-alt"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Voucher &amp; Khuyến Mãi</span>
+                        <span class="nav-label" v-show="hienDayDu">Voucher &amp; Khuyến Mãi</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Đánh Giá & Nhận Xét')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/danh-gia" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Đánh Giá & Nhận Xét' : ''">
+                    <router-link to="/doitac/danh-gia" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Đánh Giá & Nhận Xét' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-message-square-detail"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Đánh Giá &amp; Nhận Xét</span>
+                        <span class="nav-label" v-show="hienDayDu">Đánh Giá &amp; Nhận Xét</span>
                     </router-link>
                 </div>
 
                 <!-- GROUP 4: TÀI KHOẢN & PHÁP LÝ -->
-                <div class="capsule-section-title" v-show="isExpanded">TÀI KHOẢN &amp; PHÁP LÝ</div>
+                <div class="capsule-section-title" v-show="hienDayDu">TÀI KHOẢN &amp; PHÁP LÝ</div>
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Hồ Sơ Doanh Nghiệp (KYC)')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/ho-so-doanh-nghiep" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Hồ Sơ Doanh Nghiệp (KYC)' : ''">
+                    <router-link to="/doitac/ho-so-doanh-nghiep" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Hồ Sơ Doanh Nghiệp (KYC)' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-id-card"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Hồ Sơ Doanh Nghiệp (KYC)</span>
+                        <span class="nav-label" v-show="hienDayDu">Hồ Sơ Doanh Nghiệp (KYC)</span>
                     </router-link>
                 </div>
 
                 <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Tài Khoản & Bảo Mật')" @mouseleave="anChuThich">
-                    <router-link to="/doitac/tai-khoan" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!isExpanded ? 'Tài Khoản & Bảo Mật' : ''">
+                    <router-link to="/doitac/tai-khoan" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Tài Khoản & Bảo Mật' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-shield-alt-2"></i>
                         </span>
-                        <span class="nav-label" v-show="isExpanded">Tài Khoản &amp; Bảo Mật</span>
+                        <span class="nav-label" v-show="hienDayDu">Tài Khoản &amp; Bảo Mật</span>
                     </router-link>
                 </div>
             </nav>
@@ -169,11 +169,11 @@
         <!-- 3. Bottom Footer: Logout Button -->
         <div class="capsule-footer">
             <div class="nav-item-wrapper w-100" @mouseenter="hienChuThich($event, 'Đăng Xuất Doanh Nghiệp')" @mouseleave="anChuThich">
-                <a href="javascript:;" class="capsule-nav-link logout-link" @click="xuLyDangXuat" :title="!isExpanded ? 'Đăng Xuất Doanh Nghiệp' : ''">
+                <a href="javascript:;" class="capsule-nav-link logout-link" @click="xuLyDangXuat" :title="!hienDayDu ? 'Đăng Xuất Doanh Nghiệp' : ''">
                     <span class="nav-icon-circle">
                         <i class="bx bx-log-out"></i>
                     </span>
-                    <span class="nav-label" v-show="isExpanded">Đăng Xuất Doanh Nghiệp</span>
+                    <span class="nav-label" v-show="hienDayDu">Đăng Xuất Doanh Nghiệp</span>
                 </a>
             </div>
         </div>
@@ -213,10 +213,15 @@ export default {
                 viTriTren: 0
             }
         };
+    },    computed: {
+        hienDayDu() {
+            return Boolean(this.isExpanded || this.isOpen);
+        }
     },
+
     methods: {
         hienChuThich(suKien, noiDung) {
-            if (this.isExpanded) return;
+            if (this.hienDayDu) return;
             const phanTuThanhBen = this.$el;
             if (!phanTuThanhBen) return;
             const khungThanhBen = phanTuThanhBen.getBoundingClientRect();

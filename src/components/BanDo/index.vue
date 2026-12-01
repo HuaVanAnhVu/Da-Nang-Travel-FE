@@ -342,14 +342,7 @@
 </template>
 
 <script>
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
-import { setWorkerUrl } from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import 'maplibre-gl/dist/maplibre-gl.css';
-
-setWorkerUrl(workerUrl);
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 import api from '../../axios';
 import ThoiTietWidget from '../ThoiTiet/index.vue';
@@ -641,19 +634,17 @@ export default {
         khoiTaoBanDo() {
             if (!this.$refs.khungBanDo || this.banDo) return;
 
-            this.banDo = L.map(this.$refs.khungBanDo, {
+            this.banDo = banDoLib.map(this.$refs.khungBanDo, {
                 zoomControl: true
             }).setView([16.0778, 108.2241], 12);
 
-            maplibreGL({
-                style: 'https://tiles.openfreemap.org/styles/liberty'
-            }).addTo(this.banDo);
+            createOpenFreeMapLayer('https://tiles.openfreemap.org/styles/liberty').addTo(this.banDo);
 
             setTimeout(() => {
                 if (this.banDo) this.banDo.invalidateSize();
             }, 250);
 
-            this.lopDiemDanhDau = L.layerGroup().addTo(this.banDo);
+            this.lopDiemDanhDau = banDoLib.layerGroup().addTo(this.banDo);
         },
         hienThiCacDiem() {
             if (!this.banDo || !this.lopDiemDanhDau) return;
@@ -684,7 +675,7 @@ export default {
                     kinhDo += khoangCachLech * Math.sin(goc);
                 }
 
-                const diemDanhDau = L.circleMarker(
+                const diemDanhDau = banDoLib.circleMarker(
                     [viDo, kinhDo],
                     {
                         radius: 9,
@@ -779,7 +770,7 @@ export default {
                 this.diaChiMarker = null;
             }
 
-            const bieuTuongGhim = L.divIcon({
+            const bieuTuongGhim = banDoLib.divIcon({
                 className: 'geoapify-search-pin',
                 html: `<div style="background-color: #EF4444; color: #FFFFFF; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 3px solid #FFFFFF; box-shadow: 0 4px 12px rgba(239,68,68,0.45);"><i class='bx bxs-map-pin'></i></div>`,
                 iconSize: [34, 34],
@@ -787,7 +778,7 @@ export default {
                 popupAnchor: [0, -32]
             });
 
-            this.diaChiMarker = L.marker([viDo, kinhDo], { icon: bieuTuongGhim }).addTo(this.banDo);
+            this.diaChiMarker = banDoLib.marker([viDo, kinhDo], { icon: bieuTuongGhim }).addTo(this.banDo);
 
             const noiDungPopup = document.createElement('div');
             noiDungPopup.className = 'geoapify-popup-card';

@@ -750,9 +750,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'KiemDuyetTourAdminComponent',
@@ -1012,7 +1010,7 @@ export default {
                 const points = this.tour_chon.tuyen_diem.filter(p => p.vi_do && p.kinh_do);
                 if (points.length > 0) {
                     const latlngs = points.map(p => [parseFloat(p.vi_do), parseFloat(p.kinh_do)]);
-                    this.banDoTour.fitBounds(L.latLngBounds(latlngs).pad(0.2));
+                    this.banDoTour.fitBounds(banDoLib.latLngBounds(latlngs).pad(0.2));
                 }
             }
         },
@@ -1021,14 +1019,14 @@ export default {
             if (!el) return;
 
             if (!this.banDoTour) {
-                this.banDoTour = L.map('tourOsmMap', {
+                this.banDoTour = banDoLib.map('tourOsmMap', {
                     zoomControl: true,
                     attributionControl: true
                 }).setView([16.0778, 108.2241], 12);
 
                 createOpenFreeMapLayer().addTo(this.banDoTour);
 
-                this.lopDanhDauTour = L.layerGroup().addTo(this.banDoTour);
+                this.lopDanhDauTour = banDoLib.layerGroup().addTo(this.banDoTour);
             }
 
             if (this.lopDanhDauTour) {
@@ -1055,7 +1053,7 @@ export default {
                     latlngs.push([lat, lng]);
 
                     const num = td.thu_tu || (idx + 1);
-                    const pinIcon = L.divIcon({
+                    const pinIcon = banDoLib.divIcon({
                         className: 'custom-tour-pin',
                         html: `<div style="background-color: #126782; color: #FFFFFF; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; border: 2.5px solid #FFFFFF; box-shadow: 0 3px 6px rgba(0,0,0,0.3); cursor: pointer;">${num}</div>`,
                         iconSize: [28, 28],
@@ -1063,7 +1061,7 @@ export default {
                         popupAnchor: [0, -14]
                     });
 
-                    const marker = L.marker([lat, lng], { icon: pinIcon }).addTo(this.lopDanhDauTour);
+                    const marker = banDoLib.marker([lat, lng], { icon: pinIcon }).addTo(this.lopDanhDauTour);
                     marker.bindPopup(`
                         <div style="font-size: 12px; line-height: 1.4; min-width: 170px;">
                             <span style="font-size: 10px; font-weight: bold; color: #126782; text-transform: uppercase;">Điểm #${num}</span>
@@ -1077,7 +1075,7 @@ export default {
                 if (latlngs.length > 1) {
                     // 1. Vẽ đường kết nối ban đầu men theo cầu và bờ biển (không cắt ngang biển/sông)
                     const safeCoords = this.taoDuongDiQuaCau(latlngs);
-                    this.duongTuyenTour = L.polyline(safeCoords, {
+                    this.duongTuyenTour = banDoLib.polyline(safeCoords, {
                         color: '#0284C7',
                         weight: 4.5,
                         opacity: 0.65,
@@ -1092,19 +1090,22 @@ export default {
                             this.banDoTour.removeLayer(this.duongTuyenTour);
                         }
                         if (this.banDoTour && realRoadCoords && realRoadCoords.length >= 2) {
-                            this.duongTuyenTour = L.polyline(realRoadCoords, {
+                            this.duongTuyenTour = banDoLib.polyline(realRoadCoords, {
                                 color: '#0284C7',
                                 weight: 5,
                                 opacity: 0.95,
                                 lineJoin: 'round',
                                 lineCap: 'round'
                             }).addTo(this.banDoTour);
+                            try {
+                                this.banDoTour.fitBounds(banDoLib.latLngBounds(realRoadCoords).pad(0.15));
+                            } catch (e) { /* ignore */ }
                         }
                     });
                 }
 
                 try {
-                    this.banDoTour.fitBounds(L.latLngBounds(latlngs).pad(0.2));
+                    this.banDoTour.fitBounds(banDoLib.latLngBounds(latlngs).pad(0.2));
                 } catch (e) {
                     this.banDoTour.setView(latlngs[0], 13);
                 }

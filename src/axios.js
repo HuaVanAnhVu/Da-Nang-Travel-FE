@@ -2,14 +2,13 @@
  * axios.js — Cấu hình Axios tập trung cho toàn bộ dự án
  *
  * - baseURL: đọc từ biến môi trường VITE_API_BASE_URL (khai báo trong .env)
- *            Fallback mặc định: http://127.0.0.1:8000
  * - Interceptor request: tự động đính kèm Bearer token vào header Authorization
  */
 
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000',
+    baseURL: import.meta.env.VITE_API_BASE_URL || '',
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -18,16 +17,7 @@ const api = axios.create({
 
 // Interceptor: tự động gắn token vào mỗi request (chuẩn 'xs' theo CODING_STYLE)
 const attachToken = (config) => {
-    const token = localStorage.getItem('xs')
-        || localStorage.getItem('token_admin')
-        || localStorage.getItem('token_doitac')
-        || localStorage.getItem('token_client')
-        || localStorage.getItem('nguoi_dung_token')
-        || localStorage.getItem('token')
-        || sessionStorage.getItem('xs')
-        || sessionStorage.getItem('token_admin')
-        || sessionStorage.getItem('token_doitac')
-        || sessionStorage.getItem('token');
+    const token = localStorage.getItem('xs');
 
     if (token) {
         config.headers = config.headers || {};

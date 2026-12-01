@@ -8,10 +8,18 @@
                     <!-- Avatar with gradient ring and verified badge -->
                     <div class="profile-avatar-wrapper position-relative flex-shrink-0">
                         <img 
+                            v-if="hoSo.anhDaiDien"
                             :src="hoSo.anhDaiDien" 
                             alt="Avatar" 
                             class="profile-avatar-img rounded-circle object-fit-cover"
                         />
+                        <div 
+                            v-else 
+                            class="profile-avatar-img rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
+                            style="background: linear-gradient(135deg, #126782, #17BEBB); font-size: 1.75rem;"
+                        >
+                            {{ (hoSo.ho_va_ten || 'U').trim().charAt(0).toUpperCase() }}
+                        </div>
                         <div class="verified-badge-icon" title="Tài khoản đã xác thực">
                             <i class="bx bx-check"></i>
                         </div>
@@ -36,7 +44,7 @@
                         </div>
 
                         <!-- Bio / Objective -->
-                        <p class="profile-bio-text text-secondary small mb-0">
+                        <p v-if="hoSo.muc_tieu" class="profile-bio-text text-secondary small mb-0">
                             <strong>Mục tiêu:</strong> {{ hoSo.muc_tieu }}
                         </p>
                     </div>
@@ -412,11 +420,17 @@ import api from '@/axios';
 export default {
     name: 'HoSoSoThichComponent',
     data() {
+        let nguoiDungCache = {};
+        try {
+            nguoiDungCache = JSON.parse(localStorage.getItem('nguoi_dung') || '{}') || {};
+        } catch (e) {
+            nguoiDungCache = {};
+        }
         return {
             dangLuu: false,
             cheDoChinhSua: false,
             doiTuongModal: null,
-            thoiGianCapNhatCuoi: 'Đang tải...',
+            thoiGianCapNhatCuoi: '',
             thongKe: {
                 lich_trinh_count: 0,
                 yeu_thich_count: 0,
@@ -425,13 +439,13 @@ export default {
             },
 
             hoSo: {
-                ho_va_ten: 'Đang tải...',
-                email: '',
-                so_dien_thoai: 'Chưa cập nhật',
-                dia_chi: 'Đà Nẵng',
-                hang_thanh_vien: 'Thành viên SmartTrip',
-                muc_tieu: 'Khám phá Đà Nẵng cá nhân hóa theo sở thích và tối ưu lịch trình thông minh.',
-                anhDaiDien: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80'
+                ho_va_ten: nguoiDungCache.ho_va_ten || '',
+                email: nguoiDungCache.email || '',
+                so_dien_thoai: nguoiDungCache.so_dien_thoai || '',
+                dia_chi: nguoiDungCache.dia_chi || '',
+                hang_thanh_vien: nguoiDungCache.hang_thanh_vien || '',
+                muc_tieu: nguoiDungCache.muc_tieu || nguoiDungCache.gioi_thieu || '',
+                anhDaiDien: nguoiDungCache.anh_dai_dien || ''
             },
 
             bieuMauSua: {
@@ -485,11 +499,14 @@ export default {
                         }
                         const nguoiDung = duLieu.user;
                         if (nguoiDung) {
-                            if (nguoiDung.ho_va_ten) this.hoSo.ho_va_ten = nguoiDung.ho_va_ten;
-                            if (nguoiDung.email) this.hoSo.email = nguoiDung.email;
+                            this.hoSo.ho_va_ten = nguoiDung.ho_va_ten || '';
+                            this.hoSo.email = nguoiDung.email || '';
                             this.hoSo.so_dien_thoai = nguoiDung.so_dien_thoai || 'Chưa cập nhật';
-                            this.hoSo.dia_chi = nguoiDung.dia_chi || 'Đà Nẵng';
-                            if (nguoiDung.anh_dai_dien) this.hoSo.anhDaiDien = nguoiDung.anh_dai_dien;
+                            this.hoSo.dia_chi = nguoiDung.dia_chi || 'Chưa cập nhật';
+                            this.hoSo.anhDaiDien = nguoiDung.anh_dai_dien || '';
+                            this.hoSo.muc_tieu = nguoiDung.muc_tieu || nguoiDung.gioi_thieu || '';
+                            const tongTour = Number(duLieu.stats?.dat_tour_count || 0);
+                            this.hoSo.hang_thanh_vien = nguoiDung.hang_thanh_vien || (tongTour >= 5 ? 'Thành viên VIP' : tongTour >= 1 ? 'Thành viên Thân thiết' : 'Thành viên Mới');
                         }
 
                         // Map real DB tags (ma_the 1..10) into the 4 UI categories

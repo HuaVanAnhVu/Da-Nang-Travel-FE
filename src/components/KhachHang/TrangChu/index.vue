@@ -981,7 +981,7 @@ export default {
     data() {
         return {
             moMenuDiDong: false,
-            daDangNhap: Boolean(localStorage.getItem('token') || localStorage.getItem('auth_token')),
+            daDangNhap: Boolean(localStorage.getItem('xs')),
             bieuMauKeHoach: {
                 diemDen: 'Đà Nẵng',
                 nganSach: '3.000.000đ - 5.000.000đ (Tiêu chuẩn)',

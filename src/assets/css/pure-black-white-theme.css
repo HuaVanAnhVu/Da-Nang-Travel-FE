@@ -181,3 +181,70 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--pure-black);
 }
+
+/* Bo tròn 35px cho toàn bộ toast thông báo */
+html body .v-toast .v-toast__item,
+.v-toast__item,
+.toast {
+    border-radius: 35px !important;
+    overflow: hidden !important;
+}
+
+html body .v-toast .v-toast__item,
+.v-toast__item {
+    padding: 0 16px !important;
+}
+
+/* Tiện ích khoảng cách cho các nhóm tag / nút chọn nhanh */
+.gap-1-5 {
+    gap: 8px !important;
+}
+
+/* Ẩn dòng attribution mặc định ở góc bản đồ */
+.maplibregl-ctrl-attrib {
+    display: none !important;
+}
+
+/* Logo SmartTrip hiển thị trên Header khi xem ở điện thoại */
+.mobile-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.mobile-brand-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #17324D;
+    border: 1.5px solid #17BEBB;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(23, 50, 77, 0.2);
+}
+
+.mobile-brand-svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Căn giữa tuyệt đối icon trong toàn bộ nút tròn (.btn.rounded-circle) */
+.btn.rounded-circle,
+.btn-icon-round,
+.btn-icon-circle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+}
+
+.btn.rounded-circle > i,
+.btn-icon-round > i,
+.btn-icon-circle > i {
+    margin: 0 !important;
+    line-height: 1 !important;
+}

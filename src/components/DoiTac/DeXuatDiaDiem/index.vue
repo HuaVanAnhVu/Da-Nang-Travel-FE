@@ -591,9 +591,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 import GeoapifySearch from '@/components/BanDo/GeoapifySearch/index.vue';
 
 export default {
@@ -770,7 +768,7 @@ export default {
                 const viDo = parseFloat(this.bieuMau.vi_do) || 16.077800;
                 const kinhDo = parseFloat(this.bieuMau.kinh_do) || 108.224100;
 
-                this.banDoLeaflet = L.map(phanTuBanDo, {
+                this.banDoLeaflet = banDoLib.map(phanTuBanDo, {
                     zoomControl: true,
                     attributionControl: false
                 }).setView([viDo, kinhDo], 14);
@@ -781,7 +779,7 @@ export default {
                     if (this.banDoLeaflet) this.banDoLeaflet.invalidateSize();
                 }, 250);
 
-                const bieuTuongGhim = L.divIcon({
+                const bieuTuongGhim = banDoLib.divIcon({
                     className: 'custom-propose-pin',
                     html: `<div style="background-color: #0F766E; color: #FFFFFF; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(0,0,0,0.35);"><i class='bx bxs-map-pin'></i></div>`,
                     iconSize: [34, 34],
@@ -789,7 +787,7 @@ export default {
                     popupAnchor: [0, -32]
                 });
 
-                this.diemDanhDauLeaflet = L.marker([viDo, kinhDo], {
+                this.diemDanhDauLeaflet = banDoLib.marker([viDo, kinhDo], {
                     draggable: true,
                     icon: bieuTuongGhim
                 }).addTo(this.banDoLeaflet);

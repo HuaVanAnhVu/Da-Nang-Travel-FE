@@ -590,9 +590,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'LichTrinhToiUuComponent',
@@ -1274,7 +1272,7 @@ export default {
                 if (!container) return;
 
                 if (!this.banDoLoTrinh) {
-                    this.banDoLoTrinh = L.map(container, {
+                    this.banDoLoTrinh = banDoLib.map(container, {
                         center: [16.0612, 108.2278],
                         zoom: 12,
                         zoomControl: false,
@@ -1282,7 +1280,7 @@ export default {
                     });
 
                     // 1. Lớp nền OpenStreetMap tiêu chuẩn (miễn phí 100%, không bao giờ có watermark)
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         maxZoom: 19,
                         attribution: '&copy; OpenFreeMap'
                     }).addTo(this.banDoLoTrinh);
@@ -1295,7 +1293,7 @@ export default {
                         console.warn('Lỗi nạp vector OpenFreeMap, hiển thị OSM:', e);
                     }
 
-                    this.lopDanhDauLoTrinh = L.layerGroup().addTo(this.banDoLoTrinh);
+                    this.lopDanhDauLoTrinh = banDoLib.layerGroup().addTo(this.banDoLoTrinh);
                 }
 
                 this.banDoLoTrinh.invalidateSize();
@@ -1317,7 +1315,7 @@ export default {
                     validPois.push({ ...p, lat, lng, index: idx + 1 });
                     latLngs.push([lat, lng]);
 
-                    const markerIcon = L.divIcon({
+                    const markerIcon = banDoLib.divIcon({
                         className: 'custom-itinerary-marker',
                         html: `
                             <div class="itinerary-pin-wrap">
@@ -1331,7 +1329,7 @@ export default {
                         iconAnchor: [16, 28]
                     });
 
-                    const marker = L.marker([lat, lng], { icon: markerIcon }).addTo(this.lopDanhDauLoTrinh);
+                    const marker = banDoLib.marker([lat, lng], { icon: markerIcon }).addTo(this.lopDanhDauLoTrinh);
                     marker.bindPopup(`
                         <div style="font-family: 'Inter', sans-serif; font-size: 12.5px; min-width: 170px;">
                             <strong style="color: #17324D; font-size: 13px;">${idx + 1}. ${p.ten || 'Điểm tham quan'}</strong>
@@ -1350,7 +1348,7 @@ export default {
 
                 // Vẽ polyline nối tuyến đường
                 if (latLngs.length > 1) {
-                    const fallbackLine = L.polyline(latLngs, {
+                    const fallbackLine = banDoLib.polyline(latLngs, {
                         color: '#126782',
                         weight: 4,
                         opacity: 0.85,
@@ -1365,7 +1363,7 @@ export default {
                                 if (this.lopDanhDauLoTrinh) {
                                     this.lopDanhDauLoTrinh.removeLayer(fallbackLine);
                                     const roadCoords = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                                    L.polyline(roadCoords, {
+                                    banDoLib.polyline(roadCoords, {
                                         color: '#126782',
                                         weight: 5,
                                         opacity: 0.95
@@ -1379,7 +1377,7 @@ export default {
                 // Căn chỉnh khung nhìn bản đồ bao trọn các điểm dừng
                 if (latLngs.length > 0) {
                     try {
-                        this.banDoLoTrinh.fitBounds(L.latLngBounds(latLngs), { padding: [45, 45], maxZoom: 15 });
+                        this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs), { padding: [45, 45], maxZoom: 15 });
                     } catch (e) {
                         this.banDoLoTrinh.setView(latLngs[0], 13);
                     }
@@ -1393,7 +1391,7 @@ export default {
                         this.banDoLoTrinh.invalidateSize();
                         if (latLngs.length > 0) {
                             try {
-                                this.banDoLoTrinh.fitBounds(L.latLngBounds(latLngs), { padding: [45, 45], maxZoom: 15 });
+                                this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs), { padding: [45, 45], maxZoom: 15 });
                             } catch (e) {}
                         }
                     }
@@ -1411,7 +1409,7 @@ export default {
             const pois = this.duLieuNgayDangChon.danhSachDiem || [];
             const latLngs = pois.map(p => [Number(p.vi_do || 16.0544), Number(p.kinh_do || 108.2022)]);
             if (latLngs.length > 0) {
-                this.banDoLoTrinh.fitBounds(L.latLngBounds(latLngs), { padding: [40, 40], maxZoom: 15 });
+                this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs), { padding: [40, 40], maxZoom: 15 });
             } else {
                 this.banDoLoTrinh.setView([16.0612, 108.2278], 12);
             }

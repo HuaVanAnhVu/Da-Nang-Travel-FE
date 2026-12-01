@@ -962,9 +962,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 import ThoiTietWidget from '@/components/ThoiTiet/index.vue';
 
 export default {
@@ -1338,9 +1336,9 @@ export default {
                 if (!phanTuBanDo) return;
 
                 if (!this.banDo) {
-                    this.banDo = L.map(phanTuBanDo, { attributionControl: false, zoomControl: false }).setView([16.0544, 108.2022], 12);
+                    this.banDo = banDoLib.map(phanTuBanDo, { attributionControl: false, zoomControl: false }).setView([16.0544, 108.2022], 12);
                     this.lopNenBanDo = createOpenFreeMapLayer().addTo(this.banDo);
-                    this.nhomDiemDanhDau = L.layerGroup().addTo(this.banDo);
+                    this.nhomDiemDanhDau = banDoLib.layerGroup().addTo(this.banDo);
                 }
 
                 setTimeout(() => {
@@ -1363,13 +1361,13 @@ export default {
                 const kinhDoHub = parseFloat(this.diemTapTrungChinh.lng) || 108.2241;
                 dsToaDo.push([viDoHub, kinhDoHub]);
 
-                const bieuTuongHub = L.divIcon({
+                const bieuTuongHub = banDoLib.divIcon({
                     className: 'custom-hub-marker',
                     html: `<div style="background-color: #0F766E; color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2.5px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.35); font-size: 11px;"><i class="bx bxs-flag-alt"></i></div>`,
                     iconSize: [32, 32],
                     iconAnchor: [16, 16]
                 });
-                L.marker([viDoHub, kinhDoHub], { icon: bieuTuongHub })
+                banDoLib.marker([viDoHub, kinhDoHub], { icon: bieuTuongHub })
                     .addTo(this.nhomDiemDanhDau)
                     .bindPopup(`<b>Điểm Khởi Hành Chính</b><br>${this.diemTapTrungChinh.ten}<br><small class="text-muted">${this.diemTapTrungChinh.dia_chi}</small>`);
 
@@ -1379,13 +1377,13 @@ export default {
                     const kinhDo = parseFloat(diem.lng);
                     if (!isNaN(viDo) && !isNaN(kinhDo)) {
                         dsToaDo.push([viDo, kinhDo]);
-                        const bieuTuongTram = L.divIcon({
+                        const bieuTuongTram = banDoLib.divIcon({
                             className: 'custom-stop-marker',
                             html: `<div style="background-color: #14B8A6; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3); font-size: 12px;">${i + 1}</div>`,
                             iconSize: [28, 28],
                             iconAnchor: [14, 14]
                         });
-                        L.marker([viDo, kinhDo], { icon: bieuTuongTram })
+                        banDoLib.marker([viDo, kinhDo], { icon: bieuTuongTram })
                             .addTo(this.nhomDiemDanhDau)
                             .bindPopup(`<b>Trạm ${i + 1}: ${diem.ten}</b><br><small>${diem.dia_chi_phuong}</small><br><span class="badge bg-light text-teal border mt-1">${diem.thoi_gian_dung}</span>`);
                     }
@@ -1409,7 +1407,7 @@ export default {
             }
 
             if (kieu === 've_tinh') {
-                this.lopNenBanDo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                this.lopNenBanDo = banDoLib.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                     maxZoom: 19,
                     attribution: ''
                 }).addTo(this.banDo);
@@ -1468,7 +1466,7 @@ export default {
             }
 
             if (this.banDo && toaDoDuong.length > 0) {
-                this.duongTuyenBanDo = L.polyline(toaDoDuong, {
+                this.duongTuyenBanDo = banDoLib.polyline(toaDoDuong, {
                     color: '#0F766E',
                     weight: 4.5,
                     opacity: 0.92,
@@ -1841,17 +1839,17 @@ export default {
             const kinhDo = parseFloat(this.formSuaDiem.lng) || 108.2022;
 
             if (!this.banDoSuaDiem) {
-                this.banDoSuaDiem = L.map(phanTu, { attributionControl: false, zoomControl: true }).setView([viDo, kinhDo], 15);
+                this.banDoSuaDiem = banDoLib.map(phanTu, { attributionControl: false, zoomControl: true }).setView([viDo, kinhDo], 15);
                 createOpenFreeMapLayer().addTo(this.banDoSuaDiem);
 
-                const bieuTuongGhim = L.divIcon({
+                const bieuTuongGhim = banDoLib.divIcon({
                     className: 'custom-stop-marker',
                     html: `<div style="background-color: #0F766E; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2.5px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.35); font-size: 13px;"><i class="bx bx-map-pin"></i></div>`,
                     iconSize: [30, 30],
                     iconAnchor: [15, 15]
                 });
 
-                this.diemDanhDauSuaDiem = L.marker([viDo, kinhDo], { icon: bieuTuongGhim, draggable: true }).addTo(this.banDoSuaDiem);
+                this.diemDanhDauSuaDiem = banDoLib.marker([viDo, kinhDo], { icon: bieuTuongGhim, draggable: true }).addTo(this.banDoSuaDiem);
 
                 this.diemDanhDauSuaDiem.on('dragend', (e) => {
                     const viTri = e.target.getLatLng();

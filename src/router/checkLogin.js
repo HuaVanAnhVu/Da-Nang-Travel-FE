@@ -1,18 +1,27 @@
 import api from "@/axios";
 import { useToast } from "vue-toast-notification";
 
-let lastToastTime = 0;
-let lastToastMsg = "";
+export function choPhepHienToast(message, type = "info", khoangChongTrungMs = 2500) {
+    const noiDung = String(message ?? "").trim();
+    if (!noiDung) return false;
+    const now = Date.now();
+    const state = window.__smartTripLastToast || { msg: "", type: "", time: 0 };
+    if (now - state.time < khoangChongTrungMs && state.msg === noiDung && state.type === type) {
+        return false;
+    }
+    window.__smartTripLastToast = { msg: noiDung, type, time: now };
+    return true;
+}
 
 export function showAuthToast(message, type = "warning") {
-    const now = Date.now();
-    if (now - lastToastTime < 2500 && lastToastMsg === message) {
+    if (!choPhepHienToast(message, type, 2500)) {
         return;
     }
-    lastToastTime = now;
-    lastToastMsg = message;
     try {
         const toast = useToast();
+        if (toast && typeof toast.clear === "function") {
+            toast.clear();
+        }
         if (toast && typeof toast[type] === "function") {
             toast[type](message, { position: "top-right", duration: 4000 });
         }
@@ -36,12 +45,8 @@ export function xoaToanBoToken() {
     sessionStorage.clear();
 }
 
-function getStoredToken(keys) {
-    for (const key of keys) {
-        const val = localStorage.getItem(key) || sessionStorage.getItem(key);
-        if (val) return val;
-    }
-    return null;
+function getStoredToken() {
+    return localStorage.getItem("xs") || null;
 }
 
 /**
@@ -50,14 +55,7 @@ function getStoredToken(keys) {
  */
 export async function checkLogin(to, from) {
     const next = typeof arguments[2] === "function" ? arguments[2] : null;
-    const anyToken = getStoredToken([
-        "token_admin",
-        "token_doitac",
-        "xs",
-        "token",
-        "nguoi_dung_token",
-        "token_client",
-    ]);
+    const anyToken = getStoredToken();
 
     const redirectPath = to ? to.fullPath : "/";
 
@@ -72,6 +70,20 @@ export async function checkLogin(to, from) {
     try {
         const res = await api.get("/api/kiem-tra-dang-nhap");
         if (res.data && res.data.status == 1) {
+            if (res.data.is_doi_tac) {
+                showAuthToast("Tài khoản Đối tác không thể truy cập trang Khách hàng!", "error");
+                if (next) {
+                    return next({ path: "/doitac/thong-ke" });
+                }
+                return { path: "/doitac/thong-ke" };
+            }
+            if (res.data.is_admin) {
+                showAuthToast("Tài khoản Quản trị viên không thể truy cập trang Khách hàng!", "error");
+                if (next) {
+                    return next({ path: "/admin/thong-ke" });
+                }
+                return { path: "/admin/thong-ke" };
+            }
             if (res.data.nguoi_dung) {
                 localStorage.setItem("nguoi_dung", JSON.stringify(res.data.nguoi_dung));
             }
@@ -109,17 +121,11 @@ export async function checkLogin(to, from) {
 
 /**
  * Kiểm tra xác thực riêng cho Cổng Đối Tác (/doitac/*)
- * Yêu cầu tài khoản phải có quyền Đối tác (is_doi_tac = true) hoặc Admin
+ * Chỉ cho phép tài khoản Đối tác (is_doi_tac = true) truy cập
  */
 export async function checkLoginDoiTac(to, from) {
     const next = typeof arguments[2] === "function" ? arguments[2] : null;
-    const anyToken = getStoredToken([
-        "token_doitac",
-        "token_admin",
-        "xs",
-        "token",
-        "nguoi_dung_token",
-    ]);
+    const anyToken = getStoredToken();
 
     const redirectPath = to ? to.fullPath : "/doitac/thong-ke";
 
@@ -135,9 +141,8 @@ export async function checkLoginDoiTac(to, from) {
         const res = await api.get("/api/kiem-tra-dang-nhap");
         if (res.data && res.data.status == 1) {
             const isDoiTac = Boolean(res.data.is_doi_tac);
-            const isAdmin = Boolean(res.data.is_admin);
 
-            if (!isDoiTac && !isAdmin) {
+            if (!isDoiTac) {
                 showAuthToast("Tài khoản của bạn không có quyền truy cập Cổng Đối Tác Doanh Nghiệp!", "error");
                 if (next) {
                     return next({ path: "/dang-nhap", query: { redirect: redirectPath } });
@@ -185,12 +190,7 @@ export async function checkLoginDoiTac(to, from) {
  */
 export async function checkLoginAdmin(to, from) {
     const next = typeof arguments[2] === "function" ? arguments[2] : null;
-    const anyToken = getStoredToken([
-        "token_admin",
-        "xs",
-        "token",
-        "nguoi_dung_token",
-    ]);
+    const anyToken = getStoredToken();
 
     const redirectPath = to ? to.fullPath : "/admin/thong-ke";
 
@@ -245,6 +245,33 @@ export async function checkLoginAdmin(to, from) {
         if (next) return next();
         return true;
     }
+}
+
+/**
+ * Chặn tài khoản Đối tác / Admin đang đăng nhập truy cập các trang public của Khách hàng (/client/*)
+ */
+export async function checkPublicClientAccess() {
+    const staffToken = getStoredToken(["token_doitac", "token_admin"]);
+    const anyToken = staffToken || getStoredToken(["xs", "token", "nguoi_dung_token"]);
+    if (!anyToken) {
+        return true;
+    }
+    try {
+        const res = await api.get("/api/kiem-tra-dang-nhap");
+        if (res.data && res.data.status == 1) {
+            if (res.data.is_doi_tac) {
+                showAuthToast("Tài khoản Đối tác không thể truy cập trang Khách hàng!", "error");
+                return { path: "/doitac/thong-ke" };
+            }
+            if (res.data.is_admin) {
+                showAuthToast("Tài khoản Quản trị viên không thể truy cập trang Khách hàng!", "error");
+                return { path: "/admin/thong-ke" };
+            }
+        }
+    } catch (e) {
+        // Nếu token lỗi/hết hạn ở trang public thì vẫn cho xem trang public bình thường
+    }
+    return true;
 }
 
 export default checkLogin;

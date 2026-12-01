@@ -743,9 +743,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'DeXuatDiaDiemAdminComponent',
@@ -1027,7 +1025,7 @@ export default {
             const kinhDoTam = coToaDoHopLe ? kinhDo : 108.2022;
 
             if (!this.banDoDeXuat) {
-                this.banDoDeXuat = L.map('deXuatOsmMap', {
+                this.banDoDeXuat = banDoLib.map('deXuatOsmMap', {
                     zoomControl: true,
                     attributionControl: true
                 }).setView([viDoTam, kinhDoTam], coToaDoHopLe ? 15 : 12);
@@ -1049,7 +1047,7 @@ export default {
             }
 
             if (coToaDoHopLe) {
-                const bieuTuongGhim = L.divIcon({
+                const bieuTuongGhim = banDoLib.divIcon({
                     className: 'custom-osm-pin',
                     html: `<div style="background-color: #126782; color: #FFFFFF; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2.5px solid #FFFFFF; box-shadow: 0 3px 8px rgba(0,0,0,0.35);"><i class='bx bxs-map'></i></div>`,
                     iconSize: [32, 32],
@@ -1057,7 +1055,7 @@ export default {
                     popupAnchor: [0, -30]
                 });
 
-                this.diemDanhDauDeXuat = L.marker([viDo, kinhDo], { icon: bieuTuongGhim }).addTo(this.banDoDeXuat);
+                this.diemDanhDauDeXuat = banDoLib.marker([viDo, kinhDo], { icon: bieuTuongGhim }).addTo(this.banDoDeXuat);
                 this.diemDanhDauDeXuat.bindPopup(`
                     <div style="font-size: 12px; line-height: 1.4; min-width: 170px;">
                         <div style="font-weight: 700; color: #126782; font-size: 13px; margin-bottom: 2px;">${this.deXuatChon.ten_dia_diem || 'Địa điểm'}</div>

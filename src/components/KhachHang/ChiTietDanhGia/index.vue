@@ -570,9 +570,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'ChiTietVaDanhGiaPOI',
@@ -769,17 +767,17 @@ export default {
                 const viDo = Number(this.duLieuDiaDiem ? this.duLieuDiaDiem.vi_do : 16.0612);
                 const kinhDo = Number(this.duLieuDiaDiem ? this.duLieuDiaDiem.kinh_do : 108.2278);
 
-                this.banDoChiTiet = L.map(khungBanDo, {
+                this.banDoChiTiet = banDoLib.map(khungBanDo, {
                     center: [viDo, kinhDo],
                     zoom: 13,
                     zoomControl: false,
                     attributionControl: false
                 });
 
-                L.control.zoom({ position: 'topright' }).addTo(this.banDoChiTiet);
+                banDoLib.control.zoom({ position: 'topright' }).addTo(this.banDoChiTiet);
 
                 // 1. Lớp nền OpenStreetMap tiêu chuẩn: nạp tức thì, hiển thị rõ ràng đường phố & biển Đà Nẵng
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 19,
                     attribution: '&copy; OpenFreeMap'
                 }).addTo(this.banDoChiTiet);
@@ -792,17 +790,17 @@ export default {
                     console.warn('Lỗi nạp vector OpenFreeMap, dùng OSM:', e);
                 }
 
-                this.lopDiemBanDo = L.layerGroup().addTo(this.banDoChiTiet);
+                this.lopDiemBanDo = banDoLib.layerGroup().addTo(this.banDoChiTiet);
 
                 // Marker điểm hiện tại (Ghim xanh teal nổi bật)
-                const bieuTuongHienTai = L.divIcon({
+                const bieuTuongHienTai = banDoLib.divIcon({
                     className: 'custom-poi-marker-current',
                     html: `<div class="marker-pin-current"><i class="bx bxs-map-pin"></i><span class="pulse-ring"></span></div>`,
                     iconSize: [36, 36],
                     iconAnchor: [18, 36]
                 });
 
-                const ghimHienTai = L.marker([viDo, kinhDo], { icon: bieuTuongHienTai }).addTo(this.lopDiemBanDo);
+                const ghimHienTai = banDoLib.marker([viDo, kinhDo], { icon: bieuTuongHienTai }).addTo(this.lopDiemBanDo);
                 ghimHienTai.bindPopup(`
                     <div style="font-family: 'Inter', sans-serif; font-size: 13px;">
                         <strong style="color: #126782;">${this.duLieuDiaDiem ? this.duLieuDiaDiem.ten_dia_diem : 'Điểm hiện tại'}</strong>
@@ -810,7 +808,7 @@ export default {
                     </div>
                 `);
 
-                const khungBao = L.latLngBounds([[viDo, kinhDo]]);
+                const khungBao = banDoLib.latLngBounds([[viDo, kinhDo]]);
                 const danhSachLanCanHopLe = [];
 
                 // Markers các điểm lân cận (Đánh số 1, 2, 3...)
@@ -821,14 +819,14 @@ export default {
                         khungBao.extend([viDoLanCan, kinhDoLanCan]);
                         danhSachLanCanHopLe.push({ viDo: viDoLanCan, kinhDo: kinhDoLanCan, diem: diemLanCan, thuTu: chiSo + 1 });
 
-                        const bieuTuongLanCan = L.divIcon({
+                        const bieuTuongLanCan = banDoLib.divIcon({
                             className: 'custom-poi-marker-nearby',
                             html: `<div class="marker-pin-nearby">${chiSo + 1}</div>`,
                             iconSize: [26, 26],
                             iconAnchor: [13, 26]
                         });
 
-                        const ghimLanCan = L.marker([viDoLanCan, kinhDoLanCan], { icon: bieuTuongLanCan }).addTo(this.lopDiemBanDo);
+                        const ghimLanCan = banDoLib.marker([viDoLanCan, kinhDoLanCan], { icon: bieuTuongLanCan }).addTo(this.lopDiemBanDo);
                         ghimLanCan.bindPopup(`
                             <div style="font-family: 'Inter', sans-serif; font-size: 12.5px; min-width: 175px;">
                                 <img src="${diemLanCan.hinh_anh}" style="width: 100%; height: 80px; object-fit: cover; border-radius: 8px; margin-bottom: 6px;" />
@@ -855,7 +853,7 @@ export default {
                     const danhSachDiemTuyen = [[viDo, kinhDo], ...danhSachLanCanHopLe.map(diem => [diem.viDo, diem.kinhDo])];
 
                     // Đường nét đứt dự phòng trước
-                    const duongDuPhong = L.polyline(danhSachDiemTuyen, {
+                    const duongDuPhong = banDoLib.polyline(danhSachDiemTuyen, {
                         color: '#126782',
                         weight: 3.5,
                         dashArray: '6, 8',
@@ -870,7 +868,7 @@ export default {
                                 if (this.lopDiemBanDo) {
                                     this.lopDiemBanDo.removeLayer(duongDuPhong);
                                     const toaDoDuongBo = res.data.data.coordinates.map(toaDo => [toaDo[1], toaDo[0]]);
-                                    L.polyline(toaDoDuongBo, {
+                                    banDoLib.polyline(toaDoDuongBo, {
                                         color: '#126782',
                                         weight: 4.5,
                                         opacity: 0.95
@@ -911,13 +909,13 @@ export default {
                 .then(res => {
                     if (res.data?.success && res.data.data?.coordinates?.length > 0) {
                         const toaDoDuongBo = res.data.data.coordinates.map(toaDo => [toaDo[1], toaDo[0]]);
-                        L.polyline(toaDoDuongBo, {
+                        banDoLib.polyline(toaDoDuongBo, {
                             color: '#17BEBB',
                             weight: 5.5,
                             opacity: 1
                         }).addTo(this.lopDiemBanDo);
 
-                        this.banDoChiTiet.fitBounds(L.latLngBounds([[viDo, kinhDo], [viDoDich, kinhDoDich]]), {
+                        this.banDoChiTiet.fitBounds(banDoLib.latLngBounds([[viDo, kinhDo], [viDoDich, kinhDoDich]]), {
                             padding: [40, 40],
                             maxZoom: 15
                         });

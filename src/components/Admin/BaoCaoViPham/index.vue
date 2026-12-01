@@ -623,9 +623,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 const DANH_SACH_TRAM_CUU_HO = [
     { ten: 'Trạm Cứu Hộ Bãi Biển Phạm Văn Đồng', vi_do: 16.0718, kinh_do: 108.2464, quan: 'Sơn Trà', dien_thoai: '0236.3284.284' },
@@ -786,7 +784,7 @@ export default {
             if (!phanTu) return;
 
             if (!this.banDoDiemNong) {
-                this.banDoDiemNong = L.map('hotspotOsmMap', {
+                this.banDoDiemNong = banDoLib.map('hotspotOsmMap', {
                     zoomControl: false,
                     attributionControl: false
                 }).setView([16.0778, 108.2241], 12);
@@ -794,10 +792,10 @@ export default {
                 createOpenFreeMapLayer().addTo(this.banDoDiemNong);
 
                 // Thêm zoom control nhỏ ở góc trên bên phải
-                L.control.zoom({ position: 'topright' }).addTo(this.banDoDiemNong);
+                banDoLib.control.zoom({ position: 'topright' }).addTo(this.banDoDiemNong);
 
-                this.lopGhimDiemNong = L.layerGroup().addTo(this.banDoDiemNong);
-                this.lopGhimCuuHo = L.layerGroup().addTo(this.banDoDiemNong);
+                this.lopGhimDiemNong = banDoLib.layerGroup().addTo(this.banDoDiemNong);
+                this.lopGhimCuuHo = banDoLib.layerGroup().addTo(this.banDoDiemNong);
             }
 
             setTimeout(() => {
@@ -835,7 +833,7 @@ export default {
                     lopBieuTuong = 'bx bx-time-five';
                 }
 
-                const bieuTuongGhim = L.divIcon({
+                const bieuTuongGhim = banDoLib.divIcon({
                     className: 'custom-dispute-marker',
                     html: `<div class="${lopGhim}" title="#BC-${baoCao.ma_bao_cao}: ${baoCao.ten_dia_diem || baoCao.ten_tour || ''}"><i class="${lopBieuTuong}"></i></div>`,
                     iconSize: [28, 28],
@@ -843,7 +841,7 @@ export default {
                     popupAnchor: [0, -14]
                 });
 
-                const diemGhim = L.marker([viDo, kinhDo], { icon: bieuTuongGhim }).addTo(this.lopGhimDiemNong);
+                const diemGhim = banDoLib.marker([viDo, kinhDo], { icon: bieuTuongGhim }).addTo(this.lopGhimDiemNong);
                 this.banDoGhim[baoCao.ma_bao_cao] = diemGhim;
 
                 const noiDungPopup = `
@@ -950,7 +948,7 @@ export default {
 
             DANH_SACH_TRAM_CUU_HO.forEach((tram) => {
                 khungCuuHo.push([tram.vi_do, tram.kinh_do]);
-                const bieuTuongCuuHo = L.divIcon({
+                const bieuTuongCuuHo = banDoLib.divIcon({
                     className: 'custom-rescue-marker',
                     html: `<div class="hotspot-pin-rescue" title="${tram.ten}"><i class="bx bx-buoy"></i></div>`,
                     iconSize: [24, 24],
@@ -958,7 +956,7 @@ export default {
                     popupAnchor: [0, -12]
                 });
 
-                const diemGhim = L.marker([tram.vi_do, tram.kinh_do], { icon: bieuTuongCuuHo }).addTo(this.lopGhimCuuHo);
+                const diemGhim = banDoLib.marker([tram.vi_do, tram.kinh_do], { icon: bieuTuongCuuHo }).addTo(this.lopGhimCuuHo);
                 diemGhim.bindPopup(`
                     <div style="font-family: inherit; font-size: 12px; line-height: 1.4; min-width: 200px;">
                         <div style="font-weight: 700; color: #0284C7; font-size: 12px; margin-bottom: 4px;">

@@ -584,9 +584,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'LichSuKeHoachComponent',
@@ -783,14 +781,14 @@ export default {
                 const danhSachToaDo = (keHoach.toaDoDiemDung || []).filter(c => c.vi_do && c.kinh_do);
                 const tam = danhSachToaDo.length > 0 ? [danhSachToaDo[0].vi_do, danhSachToaDo[0].kinh_do] : [16.0612, 108.2278];
 
-                const banDo = L.map(phanTu, {
+                const banDo = banDoLib.map(phanTu, {
                     center: tam,
                     zoom: 12,
                     zoomControl: false,
                     attributionControl: false
                 });
 
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(banDo);
+                banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(banDo);
                 try {
                     const lopOfm = createOpenFreeMapLayer('https://tiles.openfreemap.org/styles/bright');
                     lopOfm.addTo(banDo);
@@ -800,19 +798,19 @@ export default {
                     const danhSachLatLng = [];
                     danhSachToaDo.forEach((diem, chiSo) => {
                         danhSachLatLng.push([diem.vi_do, diem.kinh_do]);
-                        const bieuTuong = L.divIcon({
+                        const bieuTuong = banDoLib.divIcon({
                             className: 'custom-plan-pin-wrap',
                             html: `<div class="plan-marker-pin">${chiSo + 1}</div>`,
                             iconSize: [22, 22],
                             iconAnchor: [11, 11]
                         });
-                        L.marker([diem.vi_do, diem.kinh_do], { icon: bieuTuong })
+                        banDoLib.marker([diem.vi_do, diem.kinh_do], { icon: bieuTuong })
                             .bindPopup(`<strong style="font-size:12px;">#${chiSo + 1}. ${diem.ten_dia_diem}</strong>`)
                             .addTo(banDo);
                     });
 
                     if (danhSachLatLng.length >= 2) {
-                        const duongNoiDuPhong = L.polyline(danhSachLatLng, {
+                        const duongNoiDuPhong = banDoLib.polyline(danhSachLatLng, {
                             color: '#126782',
                             weight: 3,
                             dashArray: '5, 5',
@@ -825,14 +823,14 @@ export default {
                                 if (res.data?.success && res.data.data?.coordinates?.length > 0 && this.banDoKeHoach[keHoach.id]) {
                                     banDo.removeLayer(duongNoiDuPhong);
                                     const toaDoDuong = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                                    L.polyline(toaDoDuong, { color: '#126782', weight: 3.5, opacity: 0.95 }).addTo(banDo);
+                                    banDoLib.polyline(toaDoDuong, { color: '#126782', weight: 3.5, opacity: 0.95 }).addTo(banDo);
                                 }
                             })
                             .catch(() => {});
                     }
 
                     try {
-                        banDo.fitBounds(L.latLngBounds(danhSachLatLng), { padding: [22, 22], maxZoom: 14 });
+                        banDo.fitBounds(banDoLib.latLngBounds(danhSachLatLng), { padding: [22, 22], maxZoom: 14 });
                     } catch (e) {}
                 }
 

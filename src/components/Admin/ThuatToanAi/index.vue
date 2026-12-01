@@ -22,7 +22,7 @@
                     <i class="bx bx-revision font-16" style="color: #64748B;"></i>
                     <span>Khôi Phục Mặc Định</span>
                 </button>
-                <button class="btn btn-pink-gradient text-white rounded-pill px-3 py-2 font-12 fw-bold shadow-sm d-flex align-items-center gap-1" @click="luuCauHinh" :disabled="dang_luu">
+                <button class="btn btn-pink-gradient text-white rounded-pill px-3 py-2 font-12 fw-bold shadow-sm d-flex align-items-center gap-1" @click="luuCauHinh(false)" :disabled="dang_luu">
                     <i class="bx font-16" :class="dang_luu ? 'bx-loader-alt bx-spin' : 'bx-save'"></i>
                     <span>{{ dang_luu ? 'Đang Lưu...' : 'Lưu Cấu Hình Mới' }}</span>
                 </button>
@@ -580,11 +580,12 @@
                         <label class="form-label font-10 fw-bold text-muted text-uppercase mb-1">SỐ LƯỢNG &amp; THÀNH VIÊN ĐI CÙNG</label>
                         <div class="row g-2">
                             <div v-for="g in dsLoaiNhomMoPhong" :key="g.id" class="col-6 col-sm-3">
-                                <button type="button" class="btn btn-sm w-100 py-2 rounded-3 font-11 fw-bold border transition-all"
+                                <button type="button" class="btn w-100 rounded-3 font-11 fw-bold border transition-all d-flex flex-column align-items-center justify-content-center"
+                                    style="min-height: 60px; padding: 8px 6px; line-height: 1.25;"
                                     :class="ho_so_mau.thanh_vien === g.id ? 'btn-primary text-white border-primary' : 'bg-white text-dark'"
                                     @click="chonNhomKhachSim(g)">
-                                    <i :class="g.icon" class="d-block font-16 mb-1"></i>
-                                    <span class="d-block text-truncate">{{ g.label }}</span>
+                                    <i :class="g.icon" class="font-16 mb-1" style="line-height: 1;"></i>
+                                    <span class="w-100 text-truncate">{{ g.label }}</span>
                                 </button>
                             </div>
                         </div>
@@ -621,11 +622,12 @@
                         <label class="form-label font-10 fw-bold text-muted text-uppercase mb-1">PHƯƠNG TIỆN DI CHUYỂN</label>
                         <div class="row g-2">
                             <div v-for="t in dsPhuongTienMoPhong" :key="t.id" class="col-4">
-                                <button type="button" class="btn btn-sm w-100 py-2 rounded-3 font-11 fw-bold border transition-all"
+                                <button type="button" class="btn w-100 rounded-3 font-11 fw-bold border transition-all d-flex flex-column align-items-center justify-content-center"
+                                    style="min-height: 60px; padding: 8px 6px; line-height: 1.25;"
                                     :class="ho_so_mau.phuong_tien === t.id ? 'btn-primary text-white border-primary' : 'bg-white text-dark'"
                                     @click="ho_so_mau.phuong_tien = t.id; tuDongCapNhatGoiY()">
-                                    <i :class="t.icon" class="d-block font-16 mb-1"></i>
-                                    <span class="d-block text-truncate">{{ t.title }}</span>
+                                    <i :class="t.icon" class="font-16 mb-1" style="line-height: 1;"></i>
+                                    <span class="w-100 text-truncate">{{ t.title }}</span>
                                 </button>
                             </div>
                         </div>
@@ -635,11 +637,12 @@
                         <label class="form-label font-10 fw-bold text-muted text-uppercase mb-1">NHỊP ĐỘ THAM QUAN</label>
                         <div class="row g-2">
                             <div v-for="p in dsNhipDoMoPhong" :key="p.id" class="col-4">
-                                <button type="button" class="btn btn-sm w-100 py-2 rounded-3 font-11 fw-bold border transition-all"
+                                <button type="button" class="btn w-100 rounded-3 font-11 fw-bold border transition-all d-flex flex-column align-items-center justify-content-center"
+                                    style="min-height: 60px; padding: 8px 6px; line-height: 1.25;"
                                     :class="ho_so_mau.nhip_do === p.id ? 'btn-primary text-white border-primary' : 'bg-white text-dark'"
                                     @click="ho_so_mau.nhip_do = p.id; tuDongCapNhatGoiY()">
-                                    <span class="d-block">{{ p.name }}</span>
-                                    <span class="d-block font-9 opacity-75">{{ p.density }}</span>
+                                    <span>{{ p.name }}</span>
+                                    <span class="font-9 opacity-75">{{ p.density }}</span>
                                 </button>
                             </div>
                         </div>
@@ -692,7 +695,8 @@
                 </div>
             </div>
 
-            <!-- Simulation Result Banner -->
+            <!-- Simulation Result Banner & Output (Chỉ hiện sau khi bấm Chạy Mô Phỏng) -->
+            <template v-if="da_chay_mo_phong">
             <div class="p-3 rounded-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
                 style="background: linear-gradient(135deg, #102A43 0%, #172B4D 100%); border: 1px solid #102A43;">
                 <div class="d-flex align-items-start gap-2">
@@ -915,6 +919,23 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            </template>
+
+            <div v-else class="text-center py-5 px-3 rounded-4 border bg-white mt-2">
+                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                    style="width: 56px; height: 56px; background-color: #E6F4F8; color: #126782;">
+                    <i class="bx bx-flask font-28"></i>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">Phòng Thí Nghiệm Đang Chờ Chạy Mô Phỏng</h6>
+                <p class="text-muted font-12 mb-3 mx-auto" style="max-width: 480px;">
+                    Chưa có kết quả mô phỏng. Hãy thiết lập ngày đi, ngân sách, sở thích và bấm nút <strong>Chạy Mô Phỏng</strong> để thuật toán AI tính toán lộ trình từ Database.
+                </p>
+                <button type="button" class="btn btn-pink-gradient text-white rounded-pill px-4 py-2 font-12 fw-bold shadow-sm d-inline-flex align-items-center gap-1"
+                    :disabled="dang_mo_phong || !!loiNgayMoPhong" @click="chayMoPhong(false)">
+                    <i class="bx bx-play-circle font-16"></i>
+                    <span>Chạy Mô Phỏng Ngay</span>
+                </button>
             </div>
         </div>
 
@@ -1175,9 +1196,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 import ThoiTietWidget from '@/components/ThoiTiet/index.vue';
 
 export default {
@@ -1297,6 +1316,7 @@ export default {
             ds_khach_san_goi_y: [],
 
             // Simulated Stops (Chromosome sequence) từ Database
+            da_chay_mo_phong: false,
             id_diem_dung_chon: 1,
             ds_diem_dung_mo_phong: [],
 
@@ -1411,11 +1431,6 @@ export default {
         // 2. Tải thêm từ Backend API & Cập nhật thời tiết dự báo Open-Meteo
         this.taiDuLieu();
         this.taiThoiTietTuApi();
-
-        // 3. Khởi tạo Bản đồ Leaflet với đường uốn lượn thực tế
-        this.$nextTick(() => {
-            this.veBanDoAi();
-        });
     },
     beforeUnmount() {
         if (this.boHenGioMoPhong) {
@@ -1440,8 +1455,10 @@ export default {
             }
         },
 
-        // Tự động gọi lại thuật toán AI lấy gợi ý điểm và khách sạn từ Database khi tham số thay đổi
+        // Tự động lưu cấu hình tạm và chỉ chạy lại mô phỏng nếu người dùng đã chạy mô phỏng trước đó
         tuDongCapNhatGoiY() {
+            this.luuTrangThaiTam();
+            if (!this.da_chay_mo_phong) return;
             if (this.boHenGioMoPhong) {
                 clearTimeout(this.boHenGioMoPhong);
             }
@@ -1513,16 +1530,10 @@ export default {
                         if (res.data.thoi_tiet_da_nang) {
                             this.thoi_tiet_hien_tai = res.data.thoi_tiet_da_nang;
                         }
-
-                        // Kích hoạt tính toán và gợi ý lộ trình ngay từ Database
-                        this.chayMoPhong(true);
-                    } else {
-                        this.chayMoPhong(true);
                     }
                 })
                 .catch(err => {
                     console.warn('Tải từ máy chủ chưa hoàn tất, giữ nguyên cấu hình hiện hành.', err);
-                    this.chayMoPhong(true);
                 });
         },
 
@@ -1603,7 +1614,8 @@ export default {
 
         // Lưu cấu hình mới lên Backend và giữ nguyên không bị mất (Hoạt động 100%)
         luuCauHinh(isReset = false) {
-            if (!isReset && this.tongTrongSo !== 100) {
+            const laReset = (isReset === true);
+            if (!laReset && this.tongTrongSo !== 100) {
                 this.hienThongBao(`Tổng các trọng số hiện tại là ${this.tongTrongSo}%. Hệ thống tự động chuẩn hóa về 100% khi chạy giải thuật.`, 'warning');
             }
 
@@ -1631,16 +1643,18 @@ export default {
                 .then(res => {
                     this.dang_luu = false;
                     if (res.data && res.data.status) {
-                        if (!isReset) {
+                        if (!laReset) {
                             this.hienThongBao(res.data.message || 'Lưu và triển khai tham số thuật toán AI thành công!', 'success');
                         }
+                    } else if (!laReset) {
+                        this.hienThongBao((res.data && res.data.message) || 'Lưu cấu hình không thành công!', 'error');
                     }
                 })
                 .catch(err => {
                     this.dang_luu = false;
                     console.error('Lỗi lưu cấu hình:', err);
-                    if (!isReset) {
-                        this.hienThongBao('Đã lưu cấu hình vào bộ nhớ trình duyệt!', 'success');
+                    if (!laReset) {
+                        this.hienThongBao('Không thể lưu lên máy chủ, đã lưu tạm cấu hình vào bộ nhớ trình duyệt!', 'warning');
                     }
                 });
         },
@@ -1847,6 +1861,7 @@ export default {
                 .then(res => {
                     this.dang_mo_phong = false;
                     if (res.data && res.data.status) {
+                        this.da_chay_mo_phong = true;
                         const data = res.data;
 
                         // Đồng bộ lại thời tiết thực tế được áp dụng trong mô phỏng
@@ -1963,7 +1978,7 @@ export default {
                     latlngs.push([this.khach_san_goi_y.vi_do, this.khach_san_goi_y.kinh_do]);
                 }
                 if (latlngs.length > 0) {
-                    this.banDoAi.fitBounds(L.latLngBounds(latlngs).pad(0.2));
+                    this.banDoAi.fitBounds(banDoLib.latLngBounds(latlngs).pad(0.2));
                 }
             }
         },
@@ -1974,14 +1989,14 @@ export default {
             if (!el) return;
 
             if (!this.banDoAi) {
-                this.banDoAi = L.map('aiRouteOsmMap', {
+                this.banDoAi = banDoLib.map('aiRouteOsmMap', {
                     zoomControl: true,
                     attributionControl: true
                 }).setView([16.0544, 108.2322], 13);
 
                 createOpenFreeMapLayer().addTo(this.banDoAi);
 
-                this.lopDanhDauAi = L.layerGroup().addTo(this.banDoAi);
+                this.lopDanhDauAi = banDoLib.layerGroup().addTo(this.banDoAi);
             }
 
             if (this.lopDanhDauAi) {
@@ -2001,7 +2016,7 @@ export default {
 
             // Thêm các Marker điểm dừng
             stops.forEach(stop => {
-                const pinIcon = L.divIcon({
+                const pinIcon = banDoLib.divIcon({
                     className: 'custom-ai-pin',
                     html: `<div style="background-color: ${stop.mau_huy_hieu || '#126782'}; color: #FFFFFF; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; border: 2.5px solid #FFFFFF; box-shadow: 0 3px 6px rgba(0,0,0,0.35); cursor: pointer;">${stop.buoc}</div>`,
                     iconSize: [28, 28],
@@ -2013,7 +2028,7 @@ export default {
                     ? `${stop.gia_tham_khao.toLocaleString('vi-VN')}đ/người`
                     : 'Miễn phí';
 
-                const marker = L.marker([stop.lat, stop.lng], { icon: pinIcon }).addTo(this.lopDanhDauAi);
+                const marker = banDoLib.marker([stop.lat, stop.lng], { icon: pinIcon }).addTo(this.lopDanhDauAi);
                 marker.bindPopup(`
                     <div style="font-size: 12px; line-height: 1.6; min-width: 190px;">
                         <span style="font-size: 10px; font-weight: bold; color: ${stop.mau_huy_hieu || '#126782'};">Điểm dừng #${stop.buoc} ${stop.ngay ? '• ' + stop.ngay : ''}</span>
@@ -2032,7 +2047,7 @@ export default {
             // Thêm Marker Khách sạn / Resort do AI gợi ý
             if (this.khach_san_goi_y && this.khach_san_goi_y.vi_do && this.khach_san_goi_y.kinh_do) {
                 const ks = this.khach_san_goi_y;
-                const hotelIcon = L.divIcon({
+                const hotelIcon = banDoLib.divIcon({
                     className: 'custom-hotel-pin',
                     html: `<div style="background: linear-gradient(135deg, #8B5CF6, #6D28D9); color: #FFFFFF; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2.5px solid #FFFFFF; box-shadow: 0 4px 10px rgba(109,40,217,0.5); cursor: pointer;" title="Chỗ nghỉ AI: ${ks.ten_khach_san}">🏨</div>`,
                     iconSize: [34, 34],
@@ -2040,7 +2055,7 @@ export default {
                     popupAnchor: [0, -17]
                 });
 
-                const hotelMarker = L.marker([ks.vi_do, ks.kinh_do], { icon: hotelIcon }).addTo(this.lopDanhDauAi);
+                const hotelMarker = banDoLib.marker([ks.vi_do, ks.kinh_do], { icon: hotelIcon }).addTo(this.lopDanhDauAi);
                 const giaPhong = ks.gia_phong_format || (ks.gia_phong ? Number(ks.gia_phong).toLocaleString('vi-VN') + ' đ/đêm' : 'Liên hệ');
                 hotelMarker.bindPopup(`
                     <div style="font-size: 12px; line-height: 1.5; min-width: 210px;">
@@ -2063,7 +2078,7 @@ export default {
             const coordsKhoiTao = this.taoDuongDiQuaCau(stops);
 
             if (coordsKhoiTao && coordsKhoiTao.length >= 2) {
-                this.duongTuyenAi = L.polyline(coordsKhoiTao, {
+                this.duongTuyenAi = banDoLib.polyline(coordsKhoiTao, {
                     color: '#0284C7',
                     weight: 4.5,
                     opacity: 0.9,
@@ -2078,7 +2093,7 @@ export default {
                     this.banDoAi.removeLayer(this.duongTuyenAi);
                 }
                 if (this.banDoAi && realRoadCoords && realRoadCoords.length >= 2) {
-                    this.duongTuyenAi = L.polyline(realRoadCoords, {
+                    this.duongTuyenAi = banDoLib.polyline(realRoadCoords, {
                         color: '#0284C7',
                         weight: 4.8,
                         opacity: 0.92,
@@ -2090,7 +2105,7 @@ export default {
 
             // Fit bounds để hiển thị tất cả markers
             try {
-                const bounds = L.latLngBounds(latlngs);
+                const bounds = banDoLib.latLngBounds(latlngs);
                 this.banDoAi.fitBounds(bounds.pad(0.18));
             } catch (e) {
                 this.banDoAi.setView([16.0544, 108.2322], 12);
@@ -2113,7 +2128,7 @@ export default {
                 this.banDoModal = null;
             }
 
-            this.banDoModal = L.map('aiRouteOsmModalMap', {
+            this.banDoModal = banDoLib.map('aiRouteOsmModalMap', {
                 zoomControl: true,
                 attributionControl: true
             }).setView([16.0544, 108.2322], 13);
@@ -2124,18 +2139,18 @@ export default {
                 if (this.banDoModal) this.banDoModal.invalidateSize();
             }, 300);
 
-            this.lopDanhDauModal = L.layerGroup().addTo(this.banDoModal);
+            this.lopDanhDauModal = banDoLib.layerGroup().addTo(this.banDoModal);
 
             const stops = this.ds_diem_dung_mo_phong.filter(s => s.lat && s.lng);
 
             stops.forEach(stop => {
-                const pinIcon = L.divIcon({
+                const pinIcon = banDoLib.divIcon({
                     className: 'custom-ai-pin',
                     html: `<div style="background-color: ${stop.mau_huy_hieu || '#126782'}; color: #FFFFFF; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; border: 2.5px solid #FFFFFF; box-shadow: 0 3px 6px rgba(0,0,0,0.35); cursor: pointer;">${stop.buoc}</div>`,
                     iconSize: [30, 30],
                     iconAnchor: [15, 15]
                 });
-                const m = L.marker([stop.lat, stop.lng], { icon: pinIcon }).addTo(this.lopDanhDauModal);
+                const m = banDoLib.marker([stop.lat, stop.lng], { icon: pinIcon }).addTo(this.lopDanhDauModal);
                 m.bindPopup(`
                     <div style="font-size: 12px; line-height: 1.6; min-width: 190px;">
                         <div style="font-weight: 700; color: #126782;">#${stop.buoc}: ${stop.ten_diem}</div>
@@ -2150,7 +2165,7 @@ export default {
             // Thêm Marker Khách sạn / Resort do AI gợi ý vào Modal Map
             if (this.khach_san_goi_y && this.khach_san_goi_y.vi_do && this.khach_san_goi_y.kinh_do) {
                 const ks = this.khach_san_goi_y;
-                const hotelIcon = L.divIcon({
+                const hotelIcon = banDoLib.divIcon({
                     className: 'custom-hotel-pin',
                     html: `<div style="background: linear-gradient(135deg, #8B5CF6, #6D28D9); color: #FFFFFF; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2.5px solid #FFFFFF; box-shadow: 0 4px 10px rgba(109,40,217,0.5); cursor: pointer;" title="Chỗ nghỉ AI: ${ks.ten_khach_san}">🏨</div>`,
                     iconSize: [34, 34],
@@ -2158,7 +2173,7 @@ export default {
                     popupAnchor: [0, -17]
                 });
 
-                const modalHotelMarker = L.marker([ks.vi_do, ks.kinh_do], { icon: hotelIcon }).addTo(this.lopDanhDauModal);
+                const modalHotelMarker = banDoLib.marker([ks.vi_do, ks.kinh_do], { icon: hotelIcon }).addTo(this.lopDanhDauModal);
                 const giaPhong = ks.gia_phong_format || (ks.gia_phong ? Number(ks.gia_phong).toLocaleString('vi-VN') + ' đ/đêm' : 'Liên hệ');
                 modalHotelMarker.bindPopup(`
                     <div style="font-size: 12px; line-height: 1.5; min-width: 210px;">
@@ -2181,7 +2196,7 @@ export default {
             const modalCoordsKhoiTao = this.taoDuongDiQuaCau(stops);
 
             if (modalCoordsKhoiTao && modalCoordsKhoiTao.length >= 2) {
-                this.duongTuyenModal = L.polyline(modalCoordsKhoiTao, {
+                this.duongTuyenModal = banDoLib.polyline(modalCoordsKhoiTao, {
                     color: '#0284C7',
                     weight: 5,
                     opacity: 0.9,
@@ -2196,7 +2211,7 @@ export default {
                     this.banDoModal.removeLayer(this.duongTuyenModal);
                 }
                 if (this.banDoModal && realRoadCoords && realRoadCoords.length >= 2) {
-                    this.duongTuyenModal = L.polyline(realRoadCoords, {
+                    this.duongTuyenModal = banDoLib.polyline(realRoadCoords, {
                         color: '#0284C7',
                         weight: 5,
                         opacity: 0.92,
@@ -2211,7 +2226,7 @@ export default {
                     this.banDoModal.invalidateSize();
                     if (latlngs.length >= 2) {
                         try {
-                            this.banDoModal.fitBounds(L.latLngBounds(latlngs).pad(0.18));
+                            this.banDoModal.fitBounds(banDoLib.latLngBounds(latlngs).pad(0.18));
                         } catch (e) {
                             this.banDoModal.setView([16.0544, 108.2322], 12);
                         }

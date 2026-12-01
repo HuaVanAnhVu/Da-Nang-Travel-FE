@@ -4,7 +4,7 @@
             <div class="footer-left">
                 <span class="status-dot-pure-black"></span>
                 <span class="sync-info-text">
-                    SmartTrip AI Admin Portal TP. Đà Nẵng: <strong>856 Đối tác</strong> • <strong>1.240 Tour hoạt động</strong> • WAF Shield Active
+                    SmartTrip AI Admin Portal TP. Đà Nẵng: <strong>{{ dinhDangSo(soDoiTac) }} Đối tác</strong> • <strong>{{ dinhDangSo(soTourHoatDong) }} Tour hoạt động</strong> • <strong>{{ dinhDangSo(soKhachHang) }} Khách hàng</strong> • WAF Shield Active
                 </span>
             </div>
             <div class="footer-right">
@@ -21,17 +21,23 @@
 </template>
 
 <script>
+import api from '@/axios';
+
 export default {
     name: 'FooterAdmin',
     data() {
         return {
-            thoiGianHienTai: '14:32:05',
-            boDemThoiGian: null
+            thoiGianHienTai: '',
+            boDemThoiGian: null,
+            soDoiTac: 0,
+            soTourHoatDong: 0,
+            soKhachHang: 0
         };
     },
     mounted() {
         this.capNhatThoiGian();
         this.boDemThoiGian = setInterval(this.capNhatThoiGian, 1000);
+        this.taiSoLieuChanTrang();
     },
     beforeUnmount() {
         if (this.boDemThoiGian) {
@@ -39,6 +45,20 @@ export default {
         }
     },
     methods: {
+        dinhDangSo(so) {
+            return Number(so || 0).toLocaleString('vi-VN');
+        },
+        taiSoLieuChanTrang() {
+            api.get('/api/admin/thong-ke/chan-trang')
+                .then((res) => {
+                    if (res.data && res.data.status == 1 && res.data.data) {
+                        this.soDoiTac = Number(res.data.data.so_doi_tac || 0);
+                        this.soTourHoatDong = Number(res.data.data.so_tour_hoat_dong || 0);
+                        this.soKhachHang = Number(res.data.data.so_khach_hang || 0);
+                    }
+                })
+                .catch(() => {});
+        },
         capNhatThoiGian() {
             const hienTai = new Date();
             const gio = String(hienTai.getHours()).padStart(2, '0');

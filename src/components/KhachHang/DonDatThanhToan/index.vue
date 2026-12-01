@@ -184,6 +184,13 @@
                                             <div><i class="bx bx-user-voice text-teal me-1"></i>HDV: <strong class="text-dark">{{ lichKhoiHanhDaChon.ten_huong_dan_vien }}</strong> ({{ lichKhoiHanhDaChon.sdt_huong_dan_vien }})</div>
                                             <div><i class="bx bx-bus text-purple me-1"></i>Phương tiện: <strong class="text-dark">{{ lichKhoiHanhDaChon.ma_phuong_tien }}</strong></div>
                                         </div>
+                                        <div v-if="dangGiuCho && soGiayGiuCho > 0" class="mt-2 px-2 py-1 rounded-3 small fw-semibold d-flex align-items-center gap-1" style="background-color: #E6F4F8; color: #126782; border: 1px solid rgba(18, 103, 130, 0.25);">
+                                            <i class="bx bx-timer font-16"></i>
+                                            <span>Đang tạm giữ {{ tongSoKhach }} chỗ cho bạn trong <strong>{{ dinhDangDemNguocGiuCho }}</strong></span>
+                                        </div>
+                                        <div v-else-if="thongBaoHetCho" class="mt-2 px-2 py-1 rounded-3 small fw-semibold bg-danger-subtle text-danger border border-danger-subtle">
+                                            <i class="bx bx-error-circle me-1"></i>{{ thongBaoHetCho }}
+                                        </div>
                                     </template>
                                     <div v-else class="text-muted small py-2">
                                         Hiện tour này chưa có lịch khởi hành nào đang mở bán.
@@ -798,9 +805,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'DonDatThanhToanComponent',
@@ -814,6 +819,10 @@ export default {
             donHangDaTao: null,
             ngayKhoiHanhHienThi: '',
             diemDonDaChon: '',
+            soGiayGiuCho: 0,
+            boDemGiuCho: null,
+            dangGiuCho: false,
+            thongBaoHetCho: '',
             soNguoiLon: 1,
             soTreEm: 0,
             soEmBe: 0,
@@ -903,6 +912,11 @@ export default {
         tongSoKhach() {
             return this.soNguoiLon + this.soTreEm + this.soEmBe;
         },
+        dinhDangDemNguocGiuCho() {
+            const phut = String(Math.floor(this.soGiayGiuCho / 60)).padStart(2, '0');
+            const giay = String(this.soGiayGiuCho % 60).padStart(2, '0');
+            return `${phut}:${giay}`;
+        },
         tongTienNguoiLon() {
             return this.soNguoiLon * this.giaNguoiLon;
         },
@@ -973,12 +987,28 @@ export default {
                     this.taiDuLieuKhoiTao();
                 }
             }
+        },
+        tongSoKhach(soMoi) {
+            if (this.maLichKhoiHanhDaChon && !this.donHangDaTao && soMoi > 0) {
+                this.giuChoTam(this.maLichKhoiHanhDaChon, soMoi);
+            }
         }
     },
     mounted() {
         this.dongBoDanhSachHanhKhach();
         if (this.maTour) {
             this.taiDuLieuKhoiTao();
+        }
+    },
+    beforeUnmount() {
+        if (this.boDemGiuCho) {
+            clearInterval(this.boDemGiuCho);
+            this.boDemGiuCho = null;
+        }
+        if (!this.donHangDaTao && this.maLichKhoiHanhDaChon) {
+            api.post('/api/khach-hang/dat-tour/huy-giu-cho', {
+                ma_lich_khoi_hanh: this.maLichKhoiHanhDaChon
+            }).catch(() => {});
         }
     },
     methods: {
@@ -1037,6 +1067,7 @@ export default {
                         if (this.danhSachLichKhoiHanh.length > 0) {
                             this.maLichKhoiHanhDaChon = this.danhSachLichKhoiHanh[0].ma_lich_khoi_hanh;
                             this.ngayKhoiHanhHienThi = this.danhSachLichKhoiHanh[0].ngay_khoi_hanh;
+                            this.giuChoTam(this.maLichKhoiHanhDaChon, this.tongSoKhach);
                         }
                         this.danhSachVoucher = duLieu.vouchers || [];
                         this.chinhSachHoanHuy = duLieu.cancellation_policies || [];
@@ -1067,6 +1098,47 @@ export default {
             this.maLichKhoiHanhDaChon = lich.ma_lich_khoi_hanh;
             this.ngayKhoiHanhHienThi = lich.ngay_khoi_hanh;
             this.hienModalLichKhoiHanh = false;
+            this.giuChoTam(lich.ma_lich_khoi_hanh, this.tongSoKhach);
+        },
+        giuChoTam(maLich, soNguoi) {
+            if (!maLich || this.donHangDaTao) return;
+            api.post('/api/khach-hang/dat-tour/giu-cho', {
+                ma_lich_khoi_hanh: maLich,
+                so_nguoi: soNguoi || 1
+            })
+                .then(res => {
+                    if (res.data && res.data.status == 1) {
+                        this.dangGiuCho = true;
+                        this.thongBaoHetCho = '';
+                        this.soGiayGiuCho = Number(res.data.so_giay_con_lai || 600);
+                        if (this.boDemGiuCho) clearInterval(this.boDemGiuCho);
+                        this.boDemGiuCho = setInterval(() => {
+                            if (this.soGiayGiuCho > 0) {
+                                this.soGiayGiuCho--;
+                            } else {
+                                clearInterval(this.boDemGiuCho);
+                                this.boDemGiuCho = null;
+                                this.dangGiuCho = false;
+                                this.thongBaoHetCho = 'Đã hết thời gian tạm giữ chỗ 10 phút. Vui lòng chọn lại lịch để giữ chỗ mới!';
+                                if (this.$toast) {
+                                    this.$toast.warning(this.thongBaoHetCho);
+                                }
+                            }
+                        }, 1000);
+                    } else {
+                        this.dangGiuCho = false;
+                        this.soGiayGiuCho = 0;
+                        if (this.boDemGiuCho) {
+                            clearInterval(this.boDemGiuCho);
+                            this.boDemGiuCho = null;
+                        }
+                        this.thongBaoHetCho = (res.data && res.data.message) || 'Lịch khởi hành này hiện đã hết chỗ!';
+                        if (this.$toast) {
+                            this.$toast.error(this.thongBaoHetCho);
+                        }
+                    }
+                })
+                .catch(() => {});
         },
         moModalChiTietTour() {
             this.hienModalChiTietTour = true;
@@ -1086,7 +1158,7 @@ export default {
             const danhSachDiem = (this.duLieuTour.tuyen_diem || []).filter(s => s.vi_do && s.kinh_do);
             const tam = danhSachDiem.length > 0 ? [danhSachDiem[0].vi_do, danhSachDiem[0].kinh_do] : [16.0612, 108.2278];
 
-            const banDo = L.map(phanTu, {
+            const banDo = banDoLib.map(phanTu, {
                 center: tam,
                 zoom: 12,
                 zoomControl: true,
@@ -1102,19 +1174,19 @@ export default {
                 const danhSachLatLng = [];
                 danhSachDiem.forEach((diem, chiSo) => {
                     danhSachLatLng.push([diem.vi_do, diem.kinh_do]);
-                    const bieuTuong = L.divIcon({
+                    const bieuTuong = banDoLib.divIcon({
                         className: 'custom-booking-pin',
                         html: `<div style="width:24px;height:24px;border-radius:50%;background:#126782;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3);">${chiSo + 1}</div>`,
                         iconSize: [24, 24],
                         iconAnchor: [12, 12]
                     });
-                    L.marker([diem.vi_do, diem.kinh_do], { icon: bieuTuong })
+                    banDoLib.marker([diem.vi_do, diem.kinh_do], { icon: bieuTuong })
                         .bindPopup(`<strong>#${chiSo + 1}. ${diem.ten_dia_diem}</strong>`)
                         .addTo(banDo);
                 });
 
                 if (danhSachLatLng.length >= 2) {
-                    const duongNoiDuPhong = L.polyline(danhSachLatLng, {
+                    const duongNoiDuPhong = banDoLib.polyline(danhSachLatLng, {
                         color: '#126782',
                         weight: 3,
                         dashArray: '5, 5',
@@ -1127,14 +1199,14 @@ export default {
                             if (res.data?.success && res.data.data?.coordinates?.length > 0 && this.banDoChiTietTour) {
                                 banDo.removeLayer(duongNoiDuPhong);
                                 const toaDoDuong = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                                L.polyline(toaDoDuong, { color: '#126782', weight: 3.5, opacity: 0.95 }).addTo(banDo);
+                                banDoLib.polyline(toaDoDuong, { color: '#126782', weight: 3.5, opacity: 0.95 }).addTo(banDo);
                             }
                         })
                         .catch(() => {});
                 }
 
                 try {
-                    banDo.fitBounds(L.latLngBounds(danhSachLatLng), { padding: [26, 26], maxZoom: 14 });
+                    banDo.fitBounds(banDoLib.latLngBounds(danhSachLatLng), { padding: [26, 26], maxZoom: 14 });
                 } catch (e) {}
             }
 

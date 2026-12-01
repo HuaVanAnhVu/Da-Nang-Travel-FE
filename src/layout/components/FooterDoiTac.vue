@@ -4,7 +4,7 @@
             <div class="footer-left">
                 <span class="status-dot-black"></span>
                 <span class="sync-info-text">
-                    Đồng bộ thực thi dữ liệu đối tác: <strong>32 tour</strong> • <strong>1.280 vé xuất</strong> • Hóa đơn điện tử e-Invoice tự động kích hoạt
+                    Đồng bộ thực thi dữ liệu đối tác: <strong>{{ dinhDangSo(soTour) }} tour</strong> • <strong>{{ dinhDangSo(soVeXuat) }} vé xuất</strong> • Hóa đơn điện tử e-Invoice tự động kích hoạt
                 </span>
             </div>
             <div class="footer-right">
@@ -21,17 +21,22 @@
 </template>
 
 <script>
+import api from '@/axios';
+
 export default {
     name: 'FooterDoiTac',
     data() {
         return {
-            thoiGianHienTai: '14:32:05',
-            boDemThoiGian: null
+            thoiGianHienTai: '',
+            boDemThoiGian: null,
+            soTour: 0,
+            soVeXuat: 0
         }
     },
     mounted() {
         this.capNhatThoiGian();
         this.boDemThoiGian = setInterval(this.capNhatThoiGian, 1000);
+        this.taiSoLieuChanTrang();
     },
     beforeUnmount() {
         if (this.boDemThoiGian) {
@@ -39,6 +44,19 @@ export default {
         }
     },
     methods: {
+        dinhDangSo(so) {
+            return Number(so || 0).toLocaleString('vi-VN');
+        },
+        taiSoLieuChanTrang() {
+            api.get('/api/doi-tac/thong-ke/chan-trang')
+                .then((res) => {
+                    if (res.data && res.data.status == 1 && res.data.data) {
+                        this.soTour = Number(res.data.data.so_tour || 0);
+                        this.soVeXuat = Number(res.data.data.so_ve_xuat || 0);
+                    }
+                })
+                .catch(() => {});
+        },
         capNhatThoiGian() {
             const hienTai = new Date();
             const gio = String(hienTai.getHours()).padStart(2, '0');

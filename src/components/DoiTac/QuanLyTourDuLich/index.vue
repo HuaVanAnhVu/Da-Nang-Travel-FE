@@ -1413,9 +1413,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'QuanLyTourDuLichComponent',
@@ -1484,24 +1482,23 @@ export default {
                 ten_tour: '',
                 ma_tour: '',
                 thoi_luong: '1_ngay',
-                quan_huyen: 'Quận Sơn Trà',
-                diem_don: 'Sân bay Quốc tế Đà Nẵng',
-                vi_tri_cu_the: 'TP. Đà Nẵng',
+                quan_huyen: '',
+                diem_don: '',
+                vi_tri_cu_the: '',
                 vi_do: 16.0544,
                 kinh_do: 108.2022,
-                gia_nguoi_lon: 850000,
-                gia_tre_em: 595000,
+                gia_nguoi_lon: 0,
+                gia_tre_em: 0,
                 gia_em_be: 0,
                 gia_em_be_text: 'Miễn phí (0đ)',
-                hinh_anh: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800',
-                lich_khoi_hanh: 'Hàng ngày',
-                mo_ta: 'Tour du lịch khám phá di sản, danh lam thắng cảnh Đà Nẵng với lộ trình tối ưu và hướng dẫn viên bản địa chuyên nghiệp.',
-                noi_dung_bao_gom: 'Xe du lịch đời mới đưa đón, Hướng dẫn viên suốt tuyến, Vé tham quan các danh thắng, Bảo hiểm du lịch 50tr, Nước suối tinh khiết.',
-                noi_dung_khong_bao_gom: 'Chi phí mua sắm cá nhân ngoài chương trình, Thuế VAT (8%), Tiền bồi dưỡng (tip) tự nguyện.',
-                cacThe: ['Biển đảo', 'Văn hóa di sản'],
+                hinh_anh: '',
+                lich_khoi_hanh: '',
+                mo_ta: '',
+                noi_dung_bao_gom: '',
+                noi_dung_khong_bao_gom: '',
+                cacThe: [],
                 danhSachDiemDung: [
-                    { id: 1, thu_tu: 1, ten_diem: 'Sân bay Quốc tế Đà Nẵng', dia_chi: 'Hòa Thuận Tây, Hải Châu, Đà Nẵng', vi_do: 16.0544, kinh_do: 108.2022, ma_dia_diem: null, la_diem_don: true, hien_goi_y: false },
-                    { id: 2, thu_tu: 2, ten_diem: '', dia_chi: '', vi_do: null, kinh_do: null, ma_dia_diem: null, la_diem_don: false, hien_goi_y: false }
+                    { id: 1, thu_tu: 1, ten_diem: '', dia_chi: '', vi_do: null, kinh_do: null, ma_dia_diem: null, la_diem_don: true, hien_goi_y: false }
                 ]
             },
 
@@ -2012,9 +2009,9 @@ export default {
                 if (!phanTuBanDo) return;
 
                 if (!this.banDoDiemDon) {
-                    this.banDoDiemDon = L.map('modalPickupPointMap', { zoomControl: true, attributionControl: false }).setView([16.0544, 108.2022], 12);
+                    this.banDoDiemDon = banDoLib.map('modalPickupPointMap', { zoomControl: true, attributionControl: false }).setView([16.0544, 108.2022], 12);
                     createOpenFreeMapLayer().addTo(this.banDoDiemDon);
-                    this.nhomDiemDanhDauDon = L.layerGroup().addTo(this.banDoDiemDon);
+                    this.nhomDiemDanhDauDon = banDoLib.layerGroup().addTo(this.banDoDiemDon);
                 }
 
                 this.capNhatBanDoDiemDon();
@@ -2028,7 +2025,7 @@ export default {
         capNhatBanDoDiemDon() {
             if (!this.banDoDiemDon) return;
             if (!this.nhomDiemDanhDauDon) {
-                this.nhomDiemDanhDauDon = L.layerGroup().addTo(this.banDoDiemDon);
+                this.nhomDiemDanhDauDon = banDoLib.layerGroup().addTo(this.banDoDiemDon);
             }
             this.nhomDiemDanhDauDon.clearLayers();
 
@@ -2046,14 +2043,14 @@ export default {
                     ? `<div style="background-color: ${mauNen}; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; border: 2.5px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.35);"><i class="bx bxs-flag"></i></div>`
                     : `<div style="background-color: ${mauNen}; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3); font-weight: bold;">${idx + 1}</div>`;
 
-                const bieuTuongGhim = L.divIcon({
+                const bieuTuongGhim = banDoLib.divIcon({
                     className: 'custom-pickup-pin',
                     html: maHtmlGhim,
                     iconSize: [30, 30],
                     iconAnchor: [15, 15]
                 });
 
-                const diemDanhDau = L.marker([viDo, kinhDo], { draggable: true, icon: bieuTuongGhim }).addTo(this.nhomDiemDanhDauDon);
+                const diemDanhDau = banDoLib.marker([viDo, kinhDo], { draggable: true, icon: bieuTuongGhim }).addTo(this.nhomDiemDanhDauDon);
                 diemDanhDau.bindPopup(`<b>Trạm ${idx + 1}: ${tram.ten_diem}</b><br><small>${tram.dia_chi || ''}</small>`);
 
                 diemDanhDau.on('dragend', (e) => {
@@ -2136,7 +2133,7 @@ export default {
             }
 
             if (this.banDoDiemDon && toaDoDuong.length > 0) {
-                this.duongTuyenDiemDon = L.polyline(toaDoDuong, {
+                this.duongTuyenDiemDon = banDoLib.polyline(toaDoDuong, {
                     color: '#0F766E',
                     weight: 4.5,
                     opacity: 0.92,
@@ -2161,7 +2158,7 @@ export default {
             if (this.duongTuyenDiemDon) {
                 this.banDoDiemDon.fitBounds(this.duongTuyenDiemDon.getBounds(), { padding: [35, 35] });
             } else if (this.nhomDiemDanhDauDon && this.nhomDiemDanhDauDon.getLayers().length) {
-                const nhom = L.featureGroup(this.nhomDiemDanhDauDon.getLayers());
+                const nhom = banDoLib.featureGroup(this.nhomDiemDanhDauDon.getLayers());
                 this.banDoDiemDon.fitBounds(nhom.getBounds(), { padding: [40, 40] });
             } else {
                 this.banDoDiemDon.setView([16.0544, 108.2022], 12);
@@ -2177,24 +2174,23 @@ export default {
                 ten_tour: '',
                 ma_tour: `#TOUR-DN-${String(this.danhSachTour.length + 1).padStart(2, '0')}`,
                 thoi_luong: '1_ngay',
-                quan_huyen: 'Quận Sơn Trà',
-                diem_don: 'Sân bay Quốc tế Đà Nẵng',
-                vi_tri_cu_the: 'TP. Đà Nẵng',
+                quan_huyen: '',
+                diem_don: '',
+                vi_tri_cu_the: '',
                 vi_do: 16.0544,
                 kinh_do: 108.2022,
-                gia_nguoi_lon: 850000,
-                gia_tre_em: 595000,
+                gia_nguoi_lon: 0,
+                gia_tre_em: 0,
                 gia_em_be: 0,
                 gia_em_be_text: 'Miễn phí (0đ)',
-                hinh_anh: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800',
-                lich_khoi_hanh: 'Hàng ngày',
-                mo_ta: 'Tour du lịch khám phá di sản, danh lam thắng cảnh Đà Nẵng với lộ trình tối ưu và hướng dẫn viên bản địa chuyên nghiệp.',
-                noi_dung_bao_gom: 'Xe du lịch đời mới đưa đón, Hướng dẫn viên suốt tuyến, Vé tham quan các danh thắng, Bảo hiểm du lịch 50tr, Nước suối tinh khiết.',
-                noi_dung_khong_bao_gom: 'Chi phí mua sắm cá nhân ngoài chương trình, Thuế VAT (8%), Tiền bồi dưỡng (tip) tự nguyện.',
-                cacThe: ['Biển đảo', 'Văn hóa di sản'],
+                hinh_anh: '',
+                lich_khoi_hanh: '',
+                mo_ta: '',
+                noi_dung_bao_gom: '',
+                noi_dung_khong_bao_gom: '',
+                cacThe: [],
                 danhSachDiemDung: [
-                    { id: 1, thu_tu: 1, ten_diem: 'Sân bay Quốc tế Đà Nẵng', dia_chi: 'Hòa Thuận Tây, Hải Châu, Đà Nẵng', vi_do: 16.0544, kinh_do: 108.2022, ma_dia_diem: null, la_diem_don: true, hien_goi_y: false },
-                    { id: 2, thu_tu: 2, ten_diem: '', dia_chi: '', vi_do: null, kinh_do: null, ma_dia_diem: null, la_diem_don: false, hien_goi_y: false }
+                    { id: 1, thu_tu: 1, ten_diem: '', dia_chi: '', vi_do: null, kinh_do: null, ma_dia_diem: null, la_diem_don: true, hien_goi_y: false }
                 ]
             };
             this.hienGoiYDiemDon = false;
@@ -2474,7 +2470,7 @@ export default {
                     this.banDoTuyen = null;
                 }
 
-                this.banDoTuyen = L.map(phanTuBanDo, { zoomControl: true, attributionControl: false }).setView([16.0544, 108.2022], 12);
+                this.banDoTuyen = banDoLib.map(phanTuBanDo, { zoomControl: true, attributionControl: false }).setView([16.0544, 108.2022], 12);
                 createOpenFreeMapLayer().addTo(this.banDoTuyen);
 
                 setTimeout(() => {
@@ -2488,14 +2484,14 @@ export default {
                     const kinhDo = Number(tramDung.kinh_do) || (108.2022 + idx * 0.02);
                     dsToaDo.push([viDo, kinhDo]);
 
-                    const bieuTuongGhim = L.divIcon({
+                    const bieuTuongGhim = banDoLib.divIcon({
                         className: 'custom-osm-pin',
                         html: `<div style="background-color: #0F766E; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${idx + 1}</div>`,
                         iconSize: [28, 28],
                         iconAnchor: [14, 14]
                     });
 
-                    L.marker([viDo, kinhDo], { icon: bieuTuongGhim })
+                    banDoLib.marker([viDo, kinhDo], { icon: bieuTuongGhim })
                         .addTo(this.banDoTuyen)
                         .bindPopup(`<b>Trạm ${idx + 1}: ${tramDung.ten_dia_diem}</b><br>${tramDung.dia_chi || ''}`);
                 });
@@ -2563,7 +2559,7 @@ export default {
             }
 
             if (this.banDoTuyen && toaDoDuong.length > 0) {
-                this.duongTuyenBanDo = L.polyline(toaDoDuong, {
+                this.duongTuyenBanDo = banDoLib.polyline(toaDoDuong, {
                     color: '#0F766E',
                     weight: 5,
                     opacity: 0.92,

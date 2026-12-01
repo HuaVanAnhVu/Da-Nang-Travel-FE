@@ -413,7 +413,7 @@
                         </div>
                         <div v-else class="position-relative">
                             <!-- SVG Container with full width responsive viewBox -->
-                            <svg width="100%" height="270" viewBox="0 0 1100 270" class="overflow-visible" preserveAspectRatio="none">
+                            <svg width="100%" height="285" viewBox="0 0 1100 285" class="overflow-visible" preserveAspectRatio="none">
                                 <defs>
                                     <!-- Teal-Ocean Bar Gradient -->
                                     <linearGradient id="barGradTeal" x1="0" y1="0" x2="0" y2="1">
@@ -484,26 +484,29 @@
                                     <!-- Bar Body -->
                                     <rect 
                                         :x="tinhToaDoXCot(idx, doanhThuTheoNgayHienThi.length)" 
-                                        :y="tinhToaDoYCot(p.revenue)" 
+                                        :y="bieuDoSanSang ? tinhToaDoYCot(p.revenue) : 235" 
                                         :width="tinhChieuRongCot(doanhThuTheoNgayHienThi.length)" 
-                                        :height="tinhChieuCaoCot(p.revenue)" 
+                                        :height="bieuDoSanSang ? tinhChieuCaoCot(p.revenue) : 0" 
                                         rx="4" 
                                         :fill="chiSoDiemDangReChuot === idx ? 'url(#barGradHover)' : 'url(#barGradTeal)'"
                                         class="exec-bar-rect"
+                                        :style="{ transitionDelay: (idx * 18) + 'ms' }"
                                     />
                                     <!-- Bar Top Accent Cap -->
                                     <rect 
                                         :x="tinhToaDoXCot(idx, doanhThuTheoNgayHienThi.length)" 
-                                        :y="tinhToaDoYCot(p.revenue)" 
+                                        :y="bieuDoSanSang ? tinhToaDoYCot(p.revenue) : 235" 
                                         :width="tinhChieuRongCot(doanhThuTheoNgayHienThi.length)" 
-                                        height="3" 
+                                        :height="bieuDoSanSang ? 3 : 0" 
                                         rx="1.5" 
                                         :fill="chiSoDiemDangReChuot === idx ? '#FDE047' : '#5EEAD4'" 
+                                        class="exec-bar-rect"
+                                        :style="{ transitionDelay: (idx * 18) + 'ms' }"
                                     />
 
                                     <!-- Peak Day Marker Dot -->
                                     <circle 
-                                        v-if="p.revenue === diemDoanhThuCaoNhat.revenue && p.revenue > 0"
+                                        v-if="bieuDoSanSang && p.revenue === diemDoanhThuCaoNhat.revenue && p.revenue > 0"
                                         :cx="tinhTamXCot(idx, doanhThuTheoNgayHienThi.length)"
                                         :cy="tinhToaDoYCot(p.revenue) - 6"
                                         r="3.5"
@@ -512,26 +515,19 @@
                                         stroke-width="1.5"
                                     />
 
-                                    <!-- X-Axis Label or Subtle Dot Marker (Guaranteed NO overlap) -->
+                                    <!-- X-Axis Label rotated -45deg for clarity -->
                                     <text 
-                                        v-if="coHienNhanNgay(idx, doanhThuTheoNgayHienThi.length)"
                                         :x="tinhTamXCot(idx, doanhThuTheoNgayHienThi.length)" 
-                                        y="255" 
-                                        text-anchor="middle" 
-                                        font-size="11" 
+                                        y="250" 
+                                        text-anchor="end" 
+                                        font-size="10.5" 
+                                        :transform="`rotate(-45 ${tinhTamXCot(idx, doanhThuTheoNgayHienThi.length)} 250)`"
                                         :fill="chiSoDiemDangReChuot === idx ? '#0F172A' : '#64748B'" 
                                         :font-weight="chiSoDiemDangReChuot === idx ? 'bold' : 'normal'"
                                         font-family="monospace"
                                     >
                                         {{ p.label }}
                                     </text>
-                                    <circle 
-                                        v-else
-                                        :cx="tinhTamXCot(idx, doanhThuTheoNgayHienThi.length)"
-                                        cy="245"
-                                        r="1.5"
-                                        fill="#CBD5E1"
-                                    />
                                 </g>
                             </svg>
 
@@ -617,8 +613,10 @@
                                     fill="none" 
                                     :stroke="st.color" 
                                     stroke-width="22" 
-                                    :stroke-dasharray="tinhNetDonut(st.percentage)" 
-                                    :stroke-dashoffset="tinhLechDonut(idx)" 
+                                    class="donut-segment"
+                                    :stroke-dasharray="tinhNetDonut(bieuDoSanSang ? st.percentage : 0)" 
+                                    :stroke-dashoffset="bieuDoSanSang ? tinhLechDonut(idx) : 0" 
+                                    :style="{ transitionDelay: (idx * 60) + 'ms' }"
                                     transform="rotate(-90 95 95)"
                                 />
                             </svg>
@@ -694,23 +692,26 @@
                                         <!-- Bar -->
                                         <rect 
                                             :x="tinhToaDoXCotThang(idx, doanhThuTheoThang.length)" 
-                                            :y="tinhToaDoYCotThang(m.revenue)" 
+                                            :y="bieuDoSanSang ? tinhToaDoYCotThang(m.revenue) : 155" 
                                             :width="tinhChieuRongCotThang(doanhThuTheoThang.length)" 
-                                            :height="tinhChieuCaoCotThang(m.revenue)" 
+                                            :height="bieuDoSanSang ? tinhChieuCaoCotThang(m.revenue) : 0" 
                                             rx="4" 
                                             fill="#126782"
                                             class="bar-rect"
+                                            :style="{ transitionDelay: (idx * 25) + 'ms' }"
                                         >
                                             <title>{{ m.month }}: {{ dinhDangVND(m.revenue) }} ({{ m.orders }} đơn)</title>
                                         </rect>
                                         <!-- Top Accent line -->
                                         <rect 
                                             :x="tinhToaDoXCotThang(idx, doanhThuTheoThang.length)" 
-                                            :y="tinhToaDoYCotThang(m.revenue)" 
+                                            :y="bieuDoSanSang ? tinhToaDoYCotThang(m.revenue) : 155" 
                                             :width="tinhChieuRongCotThang(doanhThuTheoThang.length)" 
-                                            height="3" 
+                                            :height="bieuDoSanSang ? 3 : 0" 
                                             rx="1" 
                                             fill="#3B82F6" 
+                                            class="bar-rect"
+                                            :style="{ transitionDelay: (idx * 25) + 'ms' }"
                                         />
                                         <!-- Value label on top if height allows -->
                                         <text 
@@ -794,17 +795,18 @@
                                     <rect 
                                         x="140" 
                                         :y="10 + itgIdx * 28" 
-                                        :width="tinhRongThanhSoThich(itg.percentage)" 
+                                        :width="bieuDoSanSang ? tinhRongThanhSoThich(itg.percentage) : 0" 
                                         height="16" 
                                         rx="8" 
                                         :fill="itg.color" 
                                         class="bar-rect"
+                                        :style="{ transitionDelay: (itgIdx * 45) + 'ms' }"
                                     >
                                         <title>{{ itg.name }}: {{ itg.count }} du khách quan tâm ({{ itg.percentage }}%)</title>
                                     </rect>
                                     <!-- Value text -->
                                     <text 
-                                        :x="140 + tinhRongThanhSoThich(itg.percentage) + 8" 
+                                        :x="140 + (bieuDoSanSang ? tinhRongThanhSoThich(itg.percentage) : 0) + 8" 
                                         :y="22 + itgIdx * 28" 
                                         font-size="10" 
                                         font-weight="bold" 
@@ -885,17 +887,18 @@
                                     <rect 
                                         x="165" 
                                         :y="10 + fIdx * 28" 
-                                        :width="tinhRongThanhYeuThich(fav.percentage)" 
+                                        :width="bieuDoSanSang ? tinhRongThanhYeuThich(fav.percentage) : 0" 
                                         height="16" 
                                         rx="8" 
                                         fill="url(#heartWishlistGrad)" 
                                         class="bar-rect"
+                                        :style="{ transitionDelay: (fIdx * 45) + 'ms' }"
                                     >
                                         <title>{{ fav.name }} ({{ fav.category }}): {{ fav.count }} lượt lưu ({{ fav.percentage }}% thị phần)</title>
                                     </rect>
                                     <!-- Value text -->
                                     <text 
-                                        :x="165 + tinhRongThanhYeuThich(fav.percentage) + 8" 
+                                        :x="165 + (bieuDoSanSang ? tinhRongThanhYeuThich(fav.percentage) : 0) + 8" 
                                         :y="22 + fIdx * 28" 
                                         font-size="10" 
                                         font-weight="bold" 
@@ -975,8 +978,9 @@
                                     stroke="url(#safetyGaugeGrad)" 
                                     stroke-width="14" 
                                     stroke-linecap="round"
+                                    class="gauge-arc"
                                     :stroke-dasharray="251.3"
-                                    :stroke-dashoffset="251.3 * (1 - (thongKeAnToan.resolution_rate != null ? thongKeAnToan.resolution_rate : 60) / 100)"
+                                    :stroke-dashoffset="bieuDoSanSang ? 251.3 * (1 - (thongKeAnToan.resolution_rate != null ? thongKeAnToan.resolution_rate : 60) / 100) : 251.3"
                                 />
                                 <!-- Center Text -->
                                 <text x="100" y="80" text-anchor="middle" font-size="28" font-weight="bold" fill="#15803D">
@@ -1031,8 +1035,9 @@
                                                 <div 
                                                     class="progress-bar rounded-pill" 
                                                     :style="{ 
-                                                        width: rs.percentage + '%', 
-                                                        backgroundColor: rs.key === 'sai_thong_tin' ? '#F59E0B' : (rs.key === 'khong_phu_hop' ? '#EF4444' : '#3B82F6') 
+                                                        width: (bieuDoSanSang ? rs.percentage : 0) + '%', 
+                                                        backgroundColor: rs.key === 'sai_thong_tin' ? '#F59E0B' : (rs.key === 'khong_phu_hop' ? '#EF4444' : '#3B82F6'),
+                                                        transition: 'width 0.7s cubic-bezier(0.22, 1, 0.36, 1)'
                                                     }"
                                                 ></div>
                                             </div>
@@ -1083,12 +1088,13 @@
                                 <g v-for="(ug, uIdx) in tangTruongNguoiDung" :key="'ug-' + uIdx" class="cursor-pointer" @click="moModalChiTiet('users')">
                                     <rect 
                                         :x="tinhToaDoXCotNguoiDung(uIdx, tangTruongNguoiDung.length)" 
-                                        :y="tinhToaDoYCotNguoiDung(ug.new_users)" 
+                                        :y="bieuDoSanSang ? tinhToaDoYCotNguoiDung(ug.new_users) : 165" 
                                         :width="tinhChieuRongCotNguoiDung(tangTruongNguoiDung.length)" 
-                                        :height="tinhChieuCaoCotNguoiDung(ug.new_users)" 
+                                        :height="bieuDoSanSang ? tinhChieuCaoCotNguoiDung(ug.new_users) : 0" 
                                         rx="4" 
                                         fill="#1D4ED8"
                                         class="bar-rect"
+                                        :style="{ transitionDelay: (uIdx * 35) + 'ms' }"
                                     >
                                         <title>{{ ug.month_name }}: +{{ ug.new_users }} người dùng mới (Tích lũy: {{ ug.cumulative_users }})</title>
                                     </rect>
@@ -1182,8 +1188,10 @@
                                         fill="none" 
                                         :stroke="cat.color" 
                                         stroke-width="18" 
-                                        :stroke-dasharray="tinhNetDonutDanhMuc(cat.percentage)" 
-                                        :stroke-dashoffset="tinhLechDonutDanhMuc(cIdx)" 
+                                        class="donut-segment"
+                                        :stroke-dasharray="tinhNetDonutDanhMuc(bieuDoSanSang ? cat.percentage : 0)" 
+                                        :stroke-dashoffset="bieuDoSanSang ? tinhLechDonutDanhMuc(cIdx) : 0" 
+                                        :style="{ transitionDelay: (cIdx * 60) + 'ms' }"
                                         transform="rotate(-90 75 75)"
                                     />
                                 </svg>
@@ -1214,7 +1222,7 @@
                                     <div class="progress" style="height: 6px;">
                                         <div 
                                             class="progress-bar rounded-pill" 
-                                            :style="{ width: cat.percentage + '%', backgroundColor: cat.color }"
+                                            :style="{ width: (bieuDoSanSang ? cat.percentage : 0) + '%', backgroundColor: cat.color, transition: 'width 0.7s cubic-bezier(0.22, 1, 0.36, 1)' }"
                                         ></div>
                                     </div>
                                 </div>
@@ -1280,17 +1288,18 @@
                                     <rect 
                                         x="45" 
                                         :y="6 + sIdx * 25" 
-                                        :width="tinhRongThanhSao(st.pct)" 
+                                        :width="bieuDoSanSang ? tinhRongThanhSao(st.pct) : 0" 
                                         height="14" 
                                         rx="7" 
                                         :fill="st.star >= 4 ? '#15803D' : (st.star === 3 ? '#FFB454' : '#DC2626')" 
                                         class="bar-rect"
+                                        :style="{ transitionDelay: (sIdx * 45) + 'ms' }"
                                     >
                                         <title>{{ st.star }} sao: {{ st.count }} đánh giá ({{ st.pct }}%)</title>
                                     </rect>
                                     <!-- Value text -->
                                     <text 
-                                        :x="45 + tinhRongThanhSao(st.pct) + 8" 
+                                        :x="45 + (bieuDoSanSang ? tinhRongThanhSao(st.pct) : 0) + 8" 
                                         :y="17 + sIdx * 25" 
                                         font-size="10" 
                                         font-weight="bold" 
@@ -1348,8 +1357,10 @@
                                         fill="none" 
                                         :stroke="v.vehicle === 'xe_may' ? '#126782' : '#FFB454'" 
                                         stroke-width="15" 
-                                        :stroke-dasharray="tinhNetDonutPhuongTien(v.percentage)" 
-                                        :stroke-dashoffset="tinhLechDonutPhuongTien(vIdx)" 
+                                        class="donut-segment"
+                                        :stroke-dasharray="tinhNetDonutPhuongTien(bieuDoSanSang ? v.percentage : 0)" 
+                                        :stroke-dashoffset="bieuDoSanSang ? tinhLechDonutPhuongTien(vIdx) : 0" 
+                                        :style="{ transitionDelay: (vIdx * 80) + 'ms' }"
                                         transform="rotate(-90 62.5 62.5)"
                                     />
                                 </svg>
@@ -1404,8 +1415,8 @@
                                 <span class="text-success fw-bold">{{ coCauKhach.total != null ? coCauKhach.total : 0 }} khách</span>
                             </div>
                             <div class="progress" style="height: 10px;">
-                                <div class="progress-bar bg-success" :style="{ width: (coCauKhach.adult_pct != null ? coCauKhach.adult_pct : 0) + '%' }" title="Người lớn"></div>
-                                <div class="progress-bar bg-warning" :style="{ width: (coCauKhach.child_pct != null ? coCauKhach.child_pct : 0) + '%' }" title="Trẻ em"></div>
+                                <div class="progress-bar bg-success" :style="{ width: (bieuDoSanSang && coCauKhach.adult_pct != null ? coCauKhach.adult_pct : 0) + '%', transition: 'width 0.7s cubic-bezier(0.22, 1, 0.36, 1)' }" title="Người lớn"></div>
+                                <div class="progress-bar bg-warning" :style="{ width: (bieuDoSanSang && coCauKhach.child_pct != null ? coCauKhach.child_pct : 0) + '%', transition: 'width 0.7s cubic-bezier(0.22, 1, 0.36, 1)' }" title="Trẻ em"></div>
                             </div>
                             <div class="d-flex justify-content-between font-10 text-muted mt-1-5">
                                 <span><i class="bx bxs-circle text-success me-1"></i>Người lớn: <b>{{ coCauKhach.adult_count != null ? coCauKhach.adult_count : 0 }} ({{ coCauKhach.adult_pct != null ? coCauKhach.adult_pct : 0 }}%)</b></span>
@@ -2054,6 +2065,7 @@ export default {
     data() {
         return {
             dang_tai: false,
+            bieuDoSanSang: false,
             moc_thoi_gian_chon: 'all',
             tu_ngay: '',
             den_ngay: '',
@@ -2243,6 +2255,7 @@ export default {
         },
         taiDuLieu() {
             this.dang_tai = true;
+            this.bieuDoSanSang = false;
             const params = {};
             if (this.tu_ngay) params.date_from = this.tu_ngay;
             if (this.den_ngay) params.date_to = this.den_ngay;
@@ -2283,6 +2296,11 @@ export default {
                 })
                 .finally(() => {
                     this.dang_tai = false;
+                    this.$nextTick(() => {
+                        setTimeout(() => {
+                            this.bieuDoSanSang = true;
+                        }, 50);
+                    });
                 });
         },
         moModalChiTiet(loai) {
@@ -2596,7 +2614,7 @@ export default {
 }
 
 .exec-bar-rect {
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: y 0.65s cubic-bezier(0.22, 1, 0.36, 1), height 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, opacity 0.2s ease;
 }
 .exec-bar-rect:hover {
     filter: brightness(1.1);
@@ -2625,10 +2643,18 @@ export default {
 }
 
 .bar-rect {
-    transition: fill 0.2s ease, transform 0.2s ease;
+    transition: y 0.65s cubic-bezier(0.22, 1, 0.36, 1), height 0.65s cubic-bezier(0.22, 1, 0.36, 1), width 0.65s cubic-bezier(0.22, 1, 0.36, 1), fill 0.2s ease, transform 0.2s ease;
 }
 .bar-rect:hover {
     fill: #17BEBB !important;
+}
+
+.donut-segment {
+    transition: stroke-dasharray 0.75s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gauge-arc {
+    transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .legend-dot {

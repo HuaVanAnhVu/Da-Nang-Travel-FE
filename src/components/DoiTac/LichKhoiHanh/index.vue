@@ -717,8 +717,8 @@
                                 </label>
                                 <select class="form-select form-select-sm" v-model="formThemLich.ma_huong_dan_vien" @change="xuLyChonHuongDanVienThayDoi">
                                     <option value="">-- Chọn Hướng Dẫn Viên trong danh sách nhân sự --</option>
-                                    <option v-for="hdv in dsHuongDanVien" :key="hdv.ma_nhan_vien" :value="hdv.ma_nhan_vien">
-                                        {{ hdv.ten_huong_dan_vien }} - Thẻ: {{ hdv.so_the_huong_dan_vien || hdv.loai_the || 'HDV' }} ({{ hdv.sdt_huong_dan_vien }})
+                                    <option v-for="hdv in dsHuongDanVien" :key="hdv.ma_nhan_vien" :value="hdv.ma_nhan_vien" :disabled="hdvDangBan(hdv.ma_nhan_vien)">
+                                        {{ hdv.ten_huong_dan_vien }} - Thẻ: {{ hdv.so_the_huong_dan_vien || hdv.loai_the || 'HDV' }} ({{ hdv.sdt_huong_dan_vien }}){{ hdvDangBan(hdv.ma_nhan_vien) ? ' — [Đã bận lịch ngày này]' : '' }}
                                     </option>
                                 </select>
                                 <!-- Preview card khi đã chọn HDV -->
@@ -1834,11 +1834,33 @@ export default {
 
         xuLyChonHuongDanVienThayDoi() {
             const hdv = this.hdvDaChon;
+            if (hdv && this.hdvDangBan(hdv.ma_nhan_vien)) {
+                this.hienThongBao(`Hướng dẫn viên ${hdv.ten_huong_dan_vien} đã có lịch khởi hành trùng ngày này!`, 'warning');
+                this.formThemLich.ma_huong_dan_vien = '';
+                this.formThemLich.ten_huong_dan_vien = '';
+                this.formThemLich.sdt_huong_dan_vien = '';
+                this.formThemLich.kinh_nghiem_hdv = '';
+                return;
+            }
             if (hdv) {
                 this.formThemLich.ten_huong_dan_vien = hdv.ten_huong_dan_vien;
                 this.formThemLich.sdt_huong_dan_vien = hdv.sdt_huong_dan_vien || '';
                 this.formThemLich.kinh_nghiem_hdv = hdv.kinh_nghiem_hdv || '';
             }
+        },
+
+        hdvDangBan(maNhanVien) {
+            if (!maNhanVien || !this.formThemLich.ngay_khoi_hanh) return false;
+            const ngayBatDau = String(this.formThemLich.ngay_khoi_hanh).slice(0, 10);
+            const ngayKetThuc = String(this.formThemLich.ngay_ket_thuc || ngayBatDau).slice(0, 10);
+            return this.danhSachLich.some((lich) => {
+                if (!lich || lich.trang_thai === 'da_huy') return false;
+                if (this.formThemLich.id && String(lich.id || lich.ma_lich_khoi_hanh) === String(this.formThemLich.id)) return false;
+                if (String(lich.ma_huong_dan_vien || '') !== String(maNhanVien)) return false;
+                const lichStart = String(lich.ngay_khoi_hanh || '').slice(0, 10);
+                const lichEnd = String(lich.ngay_ket_thuc_du_kien || lich.ngay_ket_thuc || lichStart).slice(0, 10);
+                return lichStart <= ngayKetThuc && lichEnd >= ngayBatDau;
+            });
         },
 
         chonHuongDanVienCoSan(suKien) {
@@ -1858,7 +1880,7 @@ export default {
             const homNay = new Date().toISOString().slice(0, 10);
             const tourDau = this.dsLuaChonTour.length > 0 ? this.dsLuaChonTour[0] : null;
             const phuongTienDau = this.dsPhuongTien.length > 0 ? this.dsPhuongTien[0] : null;
-            const hdvDau = this.dsHuongDanVien.length > 0 ? this.dsHuongDanVien[0] : null;
+            const hdvDau = this.dsHuongDanVien.find(x => !this.hdvDangBan(x.ma_nhan_vien)) || null;
 
             this.formThemLich = {
                 id: null,

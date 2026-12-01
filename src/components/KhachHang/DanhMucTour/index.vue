@@ -715,9 +715,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'DanhMucTourComponent',
@@ -889,7 +887,7 @@ export default {
             const danhSachToaDo = (tour.stops_coords || []).filter(c => c.vi_do && c.kinh_do);
             const tam = danhSachToaDo.length > 0 ? [danhSachToaDo[0].vi_do, danhSachToaDo[0].kinh_do] : [16.0612, 108.2278];
 
-            const banDo = L.map(phanTu, {
+            const banDo = banDoLib.map(phanTu, {
                 center: tam,
                 zoom: 12,
                 zoomControl: false,
@@ -908,19 +906,19 @@ export default {
                 const danhSachLatLng = [];
                 danhSachToaDo.forEach((diem, chiSo) => {
                     danhSachLatLng.push([diem.vi_do, diem.kinh_do]);
-                    const bieuTuong = L.divIcon({
+                    const bieuTuong = banDoLib.divIcon({
                         className: 'custom-tour-pin',
                         html: `<div class="tour-compare-pin">${chiSo + 1}</div>`,
                         iconSize: [22, 22],
                         iconAnchor: [11, 11]
                     });
-                    L.marker([diem.vi_do, diem.kinh_do], { icon: bieuTuong })
+                    banDoLib.marker([diem.vi_do, diem.kinh_do], { icon: bieuTuong })
                         .bindPopup(`<strong style="font-size:12px;">#${chiSo + 1}. ${diem.ten_dia_diem}</strong>`)
                         .addTo(banDo);
                 });
 
                 if (danhSachLatLng.length >= 2) {
-                    const duongNoiDuPhong = L.polyline(danhSachLatLng, {
+                    const duongNoiDuPhong = banDoLib.polyline(danhSachLatLng, {
                         color: khoaBanDo === 'banDo1' ? '#126782' : '#17324D',
                         weight: 3,
                         dashArray: '5, 5',
@@ -933,7 +931,7 @@ export default {
                             if (res.data?.success && res.data.data?.coordinates?.length > 0 && this.banDoSoSanh[khoaBanDo]) {
                                 banDo.removeLayer(duongNoiDuPhong);
                                 const toaDoDuong = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                                L.polyline(toaDoDuong, {
+                                banDoLib.polyline(toaDoDuong, {
                                     color: khoaBanDo === 'banDo1' ? '#126782' : '#17324D',
                                     weight: 3.5,
                                     opacity: 0.95
@@ -944,7 +942,7 @@ export default {
                 }
 
                 try {
-                    banDo.fitBounds(L.latLngBounds(danhSachLatLng), { padding: [24, 24], maxZoom: 14 });
+                    banDo.fitBounds(banDoLib.latLngBounds(danhSachLatLng), { padding: [24, 24], maxZoom: 14 });
                 } catch (e) {}
             }
 

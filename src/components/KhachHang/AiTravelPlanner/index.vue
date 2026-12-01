@@ -1083,9 +1083,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'AiTravelPlannerComponent',
@@ -1488,11 +1486,7 @@ export default {
             }
         },
         taiSoThichDaLuu() {
-            const coToken = localStorage.getItem('xs')
-                || localStorage.getItem('token_client')
-                || localStorage.getItem('nguoi_dung_token')
-                || localStorage.getItem('token')
-                || sessionStorage.getItem('xs');
+            const coToken = localStorage.getItem('xs');
             if (!coToken) {
                 if (this.$toast) {
                     this.$toast.info('Vui lòng đăng nhập để đồng bộ sở thích đã lưu từ hồ sơ cá nhân.');
@@ -1600,9 +1594,9 @@ export default {
                 this.banDoKhachHang.remove();
                 this.banDoKhachHang = null;
             }
-            this.banDoKhachHang = L.map('clientPlannerMap', { zoomControl: true }).setView([16.0544, 108.2022], 12);
+            this.banDoKhachHang = banDoLib.map('clientPlannerMap', { zoomControl: true }).setView([16.0544, 108.2022], 12);
             // 1. Lớp nền OpenStreetMap tiêu chuẩn (100% miễn phí, không có watermark API key)
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenFreeMap'
             }).addTo(this.banDoKhachHang);
@@ -1615,7 +1609,7 @@ export default {
                 console.warn('Lỗi nạp vector OpenFreeMap, hiển thị OSM:', loi);
             }
 
-            this.lopDanhDauBanDo = L.layerGroup().addTo(this.banDoKhachHang);
+            this.lopDanhDauBanDo = banDoLib.layerGroup().addTo(this.banDoKhachHang);
             this.capNhatDiemTrenBanDo();
 
             setTimeout(() => {
@@ -1641,13 +1635,13 @@ export default {
                 const viDo = Number(diaDiem.vi_do);
                 const kinhDo = Number(diaDiem.kinh_do);
                 danhSachToaDo.push([viDo, kinhDo]);
-                const bieuTuongGhim = L.divIcon({
+                const bieuTuongGhim = banDoLib.divIcon({
                     className: 'custom-origin-pin',
                     html: `<div style="width: 30px; height: 30px; border-radius: 50%; background: #126782; color: #FFFFFF; border: 2.5px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.35);">${chiSo + 1}</div>`,
                     iconSize: [30, 30],
                     iconAnchor: [15, 15]
                 });
-                L.marker([viDo, kinhDo], { icon: bieuTuongGhim })
+                banDoLib.marker([viDo, kinhDo], { icon: bieuTuongGhim })
                     .bindPopup(`<strong>Địa điểm ${chiSo + 1}: ${diaDiem.ten_dia_diem}</strong><br><small>${diaDiem.dia_chi || ''}</small>`)
                     .addTo(this.lopDanhDauBanDo);
             });
@@ -1655,7 +1649,7 @@ export default {
             if (danhSachToaDo.length === 1) {
                 this.banDoKhachHang.setView(danhSachToaDo[0], 13);
             } else {
-                this.banDoKhachHang.fitBounds(L.latLngBounds(danhSachToaDo).pad(0.2));
+                this.banDoKhachHang.fitBounds(banDoLib.latLngBounds(danhSachToaDo).pad(0.2));
             }
         },
         async veTuyenDuongTrenBanDo(diemXuatPhat, danhSachDiemDung) {
@@ -1671,13 +1665,13 @@ export default {
                 const viDoXuatPhat = Number(diemXuatPhat.vi_do);
                 const kinhDoXuatPhat = Number(diemXuatPhat.kinh_do);
                 danhSachDiemTuyen.push({ viDo: viDoXuatPhat, kinhDo: kinhDoXuatPhat });
-                const bieuTuongXuatPhat = L.divIcon({
+                const bieuTuongXuatPhat = banDoLib.divIcon({
                     className: 'custom-origin-pin',
                     html: `<div style="width: 30px; height: 30px; border-radius: 50%; background: #102A43; color: #FFFFFF; border: 3px solid #FFB454; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; box-shadow: 0 3px 8px rgba(0,0,0,0.3);">0</div>`,
                     iconSize: [30, 30],
                     iconAnchor: [15, 15]
                 });
-                L.marker([viDoXuatPhat, kinhDoXuatPhat], { icon: bieuTuongXuatPhat })
+                banDoLib.marker([viDoXuatPhat, kinhDoXuatPhat], { icon: bieuTuongXuatPhat })
                     .bindPopup(`<strong>Xuất phát: ${diemXuatPhat.ten_dia_diem}</strong>`)
                     .addTo(this.lopDanhDauBanDo);
             }
@@ -1687,20 +1681,20 @@ export default {
                 const viDoDung = Number(diemDung.vi_do);
                 const kinhDoDung = Number(diemDung.kinh_do);
                 danhSachDiemTuyen.push({ viDo: viDoDung, kinhDo: kinhDoDung });
-                const bieuTuongDiemDung = L.divIcon({
+                const bieuTuongDiemDung = banDoLib.divIcon({
                     className: 'custom-stop-pin',
                     html: `<div style="width: 28px; height: 28px; border-radius: 50%; background: ${diemDung.mau_huy_hieu || '#126782'}; color: #FFFFFF; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">${diemDung.buoc}</div>`,
                     iconSize: [28, 28],
                     iconAnchor: [14, 14]
                 });
-                L.marker([viDoDung, kinhDoDung], { icon: bieuTuongDiemDung })
+                banDoLib.marker([viDoDung, kinhDoDung], { icon: bieuTuongDiemDung })
                     .bindPopup(`<strong>#${diemDung.buoc}: ${diemDung.ten_dia_diem}</strong><br><small>${diemDung.ngay} • ${diemDung.khung_gio}</small>`)
                     .addTo(this.lopDanhDauBanDo);
             });
 
             if (this.khachSanHienTai && this.khachSanHienTai.vi_do && this.khachSanHienTai.kinh_do) {
                 const ks = this.khachSanHienTai;
-                const bieuTuongKhachSan = L.divIcon({
+                const bieuTuongKhachSan = banDoLib.divIcon({
                     className: 'custom-hotel-pin',
                     html: `<div style="width: 30px; height: 30px; border-radius: 50%; background: #7C3AED; color: #FFFFFF; border: 2px solid #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 14px; box-shadow: 0 3px 8px rgba(109, 40, 217, 0.45);"><i class="bx bxs-hotel"></i></div>`,
                     iconSize: [30, 30],
@@ -1709,24 +1703,24 @@ export default {
                 const linkKsHtml = ks.link_dat_phong
                     ? `<div class="mt-1"><a href="${ks.link_dat_phong}" target="_blank" rel="noopener noreferrer" style="color:#6D28D9;font-weight:700;text-decoration:none;">Trang khách sạn / Đặt phòng ↗</a></div>`
                     : '';
-                L.marker([Number(ks.vi_do), Number(ks.kinh_do)], { icon: bieuTuongKhachSan })
+                banDoLib.marker([Number(ks.vi_do), Number(ks.kinh_do)], { icon: bieuTuongKhachSan })
                     .bindPopup(`<strong>🏨 ${ks.ten_khach_san}</strong><br><small>${ks.dia_chi || ''}</small><br><small>Cách cụm tham quan ~${ks.khoang_cach_km} km • ${ks.gia_phong_format}/đêm</small>${linkKsHtml}`)
                     .addTo(this.lopDanhDauBanDo);
             }
 
             if (danhSachDiemTuyen.length >= 2) {
                 const danhSachToaDo = danhSachDiemTuyen.map(diem => [diem.viDo, diem.kinhDo]);
-                this.banDoKhachHang.fitBounds(L.latLngBounds(danhSachToaDo).pad(0.15));
+                this.banDoKhachHang.fitBounds(banDoLib.latLngBounds(danhSachToaDo).pad(0.15));
                 try {
                     const chuoiToaDo = danhSachDiemTuyen.map(diem => `${diem.kinhDo},${diem.viDo}`).join(';');
                     const phanHoi = await api.get('/api/thoi-tiet/osrm-route', { params: { coords: chuoiToaDo }, timeout: 8000 });
                     if (phanHoi.data?.success && phanHoi.data.data?.coordinates?.length > 0) {
                         const toaDoDuongBo = phanHoi.data.data.coordinates.map(toaDo => [toaDo[1], toaDo[0]]);
-                        this.duongNoiBanDo = L.polyline(toaDoDuongBo, { color: '#126782', weight: 4.5, opacity: 0.9 }).addTo(this.banDoKhachHang);
+                        this.duongNoiBanDo = banDoLib.polyline(toaDoDuongBo, { color: '#126782', weight: 4.5, opacity: 0.9 }).addTo(this.banDoKhachHang);
                         return;
                     }
                 } catch (loi) {}
-                this.duongNoiBanDo = L.polyline(danhSachToaDo, { color: '#126782', weight: 3.5, dashArray: '6, 6' }).addTo(this.banDoKhachHang);
+                this.duongNoiBanDo = banDoLib.polyline(danhSachToaDo, { color: '#126782', weight: 3.5, dashArray: '6, 6' }).addTo(this.banDoKhachHang);
             }
         },
         async chayThuatToanToiUu() {
@@ -1891,11 +1885,7 @@ export default {
                 return;
             }
 
-            const maXacThuc = localStorage.getItem('token_client') 
-                || localStorage.getItem('xs') 
-                || localStorage.getItem('nguoi_dung_token') 
-                || localStorage.getItem('token')
-                || sessionStorage.getItem('xs');
+            const maXacThuc = localStorage.getItem('xs');
 
             if (!maXacThuc) {
                 if (this.$toast) {

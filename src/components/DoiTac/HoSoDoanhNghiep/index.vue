@@ -779,9 +779,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
     name: 'HoSoDoanhNghiepComponent',
@@ -940,12 +938,12 @@ export default {
                 const kinhDo = parseFloat(this.doanhNghiep.kinh_do) || 108.225542;
 
                 if (!this.banDoCongTy) {
-                    this.banDoCongTy = L.map('companyLocationMap', {
+                    this.banDoCongTy = banDoLib.map('companyLocationMap', {
                         zoomControl: false,
                         attributionControl: false
                     }).setView([viDo, kinhDo], 15);
 
-                    L.control.zoom({ position: 'topright' }).addTo(this.banDoCongTy);
+                    banDoLib.control.zoom({ position: 'topright' }).addTo(this.banDoCongTy);
                     this.capNhatLopNenBanDo();
                 } else {
                     this.banDoCongTy.setView([viDo, kinhDo], 15);
@@ -956,7 +954,7 @@ export default {
                     this.banDoCongTy.removeLayer(this.diemDanhDauCongTy);
                 }
 
-                const bieuTuongCongTy = L.divIcon({
+                const bieuTuongCongTy = banDoLib.divIcon({
                     className: 'custom-company-pin-marker',
                     html: `
                         <div class="company-pin-wrapper">
@@ -971,7 +969,7 @@ export default {
                     popupAnchor: [0, -20]
                 });
 
-                this.diemDanhDauCongTy = L.marker([viDo, kinhDo], { icon: bieuTuongCongTy }).addTo(this.banDoCongTy);
+                this.diemDanhDauCongTy = banDoLib.marker([viDo, kinhDo], { icon: bieuTuongCongTy }).addTo(this.banDoCongTy);
 
                 const noiDungPopup = `
                     <div style="font-family: inherit; min-width: 210px; padding: 4px;">
@@ -1005,7 +1003,7 @@ export default {
             }
 
             if (this.kieuBanDo === 've_tinh') {
-                this.lopNenBanDo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                this.lopNenBanDo = banDoLib.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                     maxZoom: 19,
                     attribution: 'Esri World Imagery'
                 }).addTo(this.banDoCongTy);
@@ -1013,7 +1011,7 @@ export default {
                 try {
                     this.lopNenBanDo = createOpenFreeMapLayer().addTo(this.banDoCongTy);
                 } catch (loi) {
-                    this.lopNenBanDo = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    this.lopNenBanDo = banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         maxZoom: 19,
                         attribution: 'OpenFreeMap'
                     }).addTo(this.banDoCongTy);
@@ -1046,7 +1044,7 @@ export default {
                 const kinhDo = parseFloat(this.bieuMauChinhSua.kinh_do) || 108.225542;
 
                 if (!this.banDoChonViTri) {
-                    this.banDoChonViTri = L.map('modalPickerMap', {
+                    this.banDoChonViTri = banDoLib.map('modalPickerMap', {
                         zoomControl: true,
                         attributionControl: false
                     }).setView([viDo, kinhDo], 15);
@@ -1054,7 +1052,7 @@ export default {
                     try {
                         createOpenFreeMapLayer().addTo(this.banDoChonViTri);
                     } catch (loi) {
-                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(this.banDoChonViTri);
+                        banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(this.banDoChonViTri);
                     }
 
                     // Click on map to pick location
@@ -1082,7 +1080,7 @@ export default {
                 this.banDoChonViTri.removeLayer(this.diemDanhDauModal);
             }
 
-            const bieuTuong = L.divIcon({
+            const bieuTuong = banDoLib.divIcon({
                 className: 'custom-modal-pin',
                 html: `
                     <div style="background-color: #0F766E; color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 2.5px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.35); font-size: 13px;">
@@ -1093,7 +1091,7 @@ export default {
                 iconAnchor: [15, 15]
             });
 
-            this.diemDanhDauModal = L.marker([viDo, kinhDo], { icon: bieuTuong, draggable: true }).addTo(this.banDoChonViTri);
+            this.diemDanhDauModal = banDoLib.marker([viDo, kinhDo], { icon: bieuTuong, draggable: true }).addTo(this.banDoChonViTri);
 
             this.diemDanhDauModal.on('dragend', (suKien) => {
                 const viTri = suKien.target.getLatLng();

@@ -504,6 +504,12 @@ import api from '@/axios';
 export default {
     name: 'BaoCaoSuCoComponent',
     data() {
+        let nguoiDungCache = {};
+        try {
+            nguoiDungCache = JSON.parse(localStorage.getItem('nguoi_dung') || '{}') || {};
+        } catch (e) {
+            nguoiDungCache = {};
+        }
         return {
             dangGui: false,
             dangKeoTha: false,
@@ -511,9 +517,9 @@ export default {
             doiTuongModalDonHang: null,
             doiTuongModalPhieu: null,
             thongTinNguoiDung: {
-                ho_va_ten: '',
-                so_dien_thoai: 'Đang tải...',
-                email: 'Đang tải...'
+                ho_va_ten: nguoiDungCache.ho_va_ten || '',
+                so_dien_thoai: nguoiDungCache.so_dien_thoai || '',
+                email: nguoiDungCache.email || ''
             },
 
             danhSachDoiTuong: [

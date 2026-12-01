@@ -416,9 +416,7 @@
 
 <script>
 import api from '@/axios';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 const BIEU_TUONG_SO_THICH = {
     1: 'bx bx-water',           // Biển đảo
@@ -606,12 +604,12 @@ export default {
                 this.banDoKhamPha.remove();
                 this.banDoKhamPha = null;
             }
-            this.banDoKhamPha = L.map('exploreLeafletMap', {
+            this.banDoKhamPha = banDoLib.map('exploreLeafletMap', {
                 zoomControl: true,
                 attributionControl: false
             }).setView([16.0544, 108.2022], 12);
 
-            this.lopDiemDanhDau = L.layerGroup().addTo(this.banDoKhamPha);
+            this.lopDiemDanhDau = banDoLib.layerGroup().addTo(this.banDoKhamPha);
             this.doiLopBanDo(this.lopBanDo);
             this.veCacDiemTrenBanDo();
 
@@ -632,15 +630,15 @@ export default {
                 try {
                     this.lopNenBanDo = createOpenFreeMapLayer().addTo(this.banDoKhamPha);
                 } catch (e) {
-                    this.lopNenBanDo = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(this.banDoKhamPha);
+                    this.lopNenBanDo = banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(this.banDoKhamPha);
                 }
             } else if (loai === 'satellite') {
-                this.lopNenBanDo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                this.lopNenBanDo = banDoLib.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                     maxZoom: 19,
                     attribution: '© Esri'
                 }).addTo(this.banDoKhamPha);
             } else {
-                this.lopNenBanDo = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                this.lopNenBanDo = banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     maxZoom: 19,
                     attribution: '© OpenFreeMap'
                 }).addTo(this.banDoKhamPha);
@@ -660,7 +658,7 @@ export default {
 
                 const daThem = this.danhSachDaThemVaoKeHoach.includes(diem.id);
                 const dangChon = this.diaDiemBanDoDangChon && this.diaDiemBanDoDangChon.id === diem.id;
-                const bieuTuongGhim = L.divIcon({
+                const bieuTuongGhim = banDoLib.divIcon({
                     className: 'custom-poi-marker',
                     html: `
                         <div class="poi-pin-circle ${daThem ? 'in-planner' : 'default-black'} ${dangChon ? 'active' : ''}">
@@ -672,7 +670,7 @@ export default {
                     popupAnchor: [0, -14]
                 });
 
-                const diemGhim = L.marker([viDo, kinhDo], { icon: bieuTuongGhim });
+                const diemGhim = banDoLib.marker([viDo, kinhDo], { icon: bieuTuongGhim });
                 diemGhim.bindPopup(`
                     <div style="min-width: 200px; font-family: inherit;">
                         <img src="${diem.image}" style="width: 100%; height: 95px; object-fit: cover; border-radius: 8px; margin-bottom: 6px;" />
@@ -695,7 +693,7 @@ export default {
 
             if (danhSachToaDo.length > 0) {
                 try {
-                    const khungBao = L.latLngBounds(danhSachToaDo);
+                    const khungBao = banDoLib.latLngBounds(danhSachToaDo);
                     this.banDoKhamPha.fitBounds(khungBao.pad(0.1));
                 } catch (e) {}
             } else {
@@ -709,7 +707,7 @@ export default {
                 if (ghim) {
                     const daThem = this.danhSachDaThemVaoKeHoach.includes(diem.id);
                     const dangChon = this.diaDiemBanDoDangChon && this.diaDiemBanDoDangChon.id === diem.id;
-                    const bieuTuongGhim = L.divIcon({
+                    const bieuTuongGhim = banDoLib.divIcon({
                         className: 'custom-poi-marker',
                         html: `
                             <div class="poi-pin-circle ${daThem ? 'in-planner' : 'default-black'} ${dangChon ? 'active' : ''}">
@@ -739,7 +737,7 @@ export default {
                 .filter(diem => diem.lat && diem.lng && !isNaN(diem.lat) && !isNaN(diem.lng))
                 .map(diem => [Number(diem.lat), Number(diem.lng)]);
             if (this.banDoKhamPha && danhSachToaDo.length > 0) {
-                this.banDoKhamPha.fitBounds(L.latLngBounds(danhSachToaDo).pad(0.12));
+                this.banDoKhamPha.fitBounds(banDoLib.latLngBounds(danhSachToaDo).pad(0.12));
                 this.hienThongBao(`Đã thu phóng khớp ${danhSachToaDo.length} địa điểm trên bản đồ`);
             }
         },

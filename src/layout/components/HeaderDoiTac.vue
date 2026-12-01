@@ -6,6 +6,15 @@
                 <button class="mobile-menu-toggle d-lg-none" type="button" @click="$emit('toggle-sidebar')" aria-label="Mở Menu">
                     <i class="bx bx-menu"></i>
                 </button>
+                <router-link to="/doitac/thong-ke-kinh-doanh" class="mobile-brand-logo d-inline-flex d-lg-none" title="Da Nang SmartTrip Đối Tác">
+                    <span class="mobile-brand-circle">
+                        <svg viewBox="0 0 32 32" fill="none" class="mobile-brand-svg">
+                            <path d="M8 22L14 10" stroke="#17BEBB" stroke-width="3" stroke-linecap="round" />
+                            <path d="M15 22L21 10" stroke="#F5FAFC" stroke-width="3" stroke-linecap="round" />
+                            <circle cx="23" cy="8" r="2.8" fill="#FFB454" />
+                        </svg>
+                    </span>
+                </router-link>
                 <div class="omnibar-search">
                     <i class="bx bx-search search-icon"></i>
                     <input 
@@ -269,7 +278,7 @@ export default {
             thongTinDoiTac = JSON.parse(localStorage.getItem('doi_tac') || 'null');
         } catch (e) {}
 
-        const maToken = localStorage.getItem('token_doitac') || localStorage.getItem('xs') || localStorage.getItem('token');
+        const maToken = localStorage.getItem('xs');
 
         return {
             tuKhoaTimKiem: '',
@@ -339,7 +348,7 @@ export default {
     },
     methods: {
         dongBoThongTinTaiKhoan() {
-            const maToken = localStorage.getItem('token_doitac') || localStorage.getItem('xs') || localStorage.getItem('token');
+            const maToken = localStorage.getItem('xs');
             if (!maToken) {
                 this.nguoiDungHienTai = {};
                 this.doiTacHienTai = {};
@@ -360,6 +369,7 @@ export default {
                     } else {
                         this.nguoiDungHienTai = {};
                         this.doiTacHienTai = {};
+                        localStorage.removeItem('xs');
                         localStorage.removeItem('token_doitac');
                         this.$router.push('/dang-nhap');
                     }
@@ -367,12 +377,13 @@ export default {
                 .catch(() => {
                     this.nguoiDungHienTai = {};
                     this.doiTacHienTai = {};
+                    localStorage.removeItem('xs');
                     localStorage.removeItem('token_doitac');
                     this.$router.push('/dang-nhap');
                 });
         },
         taiThongBao(laImLang = false) {
-            const maToken = localStorage.getItem('token_doitac') || localStorage.getItem('xs') || localStorage.getItem('token');
+            const maToken = localStorage.getItem('xs');
             if (!maToken) {
                 this.danhSachThongBao = [];
                 this.soChuaDoc = 0;

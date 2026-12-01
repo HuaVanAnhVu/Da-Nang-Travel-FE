@@ -331,30 +331,33 @@
                                         <!-- Bar Background -->
                                         <rect 
                                             :x="tinhToaDoXCot(chiSo, hienThiTimeline.length)" 
-                                            :y="tinhToaDoYCot(diem.revenue)" 
+                                            :y="bieuDoSanSang ? tinhToaDoYCot(diem.revenue) : 175" 
                                             :width="tinhChieuRongCot(hienThiTimeline.length)" 
-                                            :height="tinhChieuCaoCot(diem.revenue)" 
+                                            :height="bieuDoSanSang ? tinhChieuCaoCot(diem.revenue) : 0" 
                                             rx="4" 
                                             fill="#0F766E"
                                             class="bar-rect"
+                                            :style="{ transitionDelay: (chiSo * 18) + 'ms' }"
                                         >
                                             <title>{{ diem.label || diem.month }}: {{ dinhDangVND(diem.revenue) }} ({{ diem.orders }} đơn - {{ diem.tourists || 0 }} khách)</title>
                                         </rect>
                                         <!-- Top Accent line on bar -->
                                         <rect 
                                             :x="tinhToaDoXCot(chiSo, hienThiTimeline.length)" 
-                                            :y="tinhToaDoYCot(diem.revenue)" 
+                                            :y="bieuDoSanSang ? tinhToaDoYCot(diem.revenue) : 175" 
                                             :width="tinhChieuRongCot(hienThiTimeline.length)" 
-                                            height="3" 
+                                            :height="bieuDoSanSang ? 3 : 0" 
                                             rx="1.5" 
                                             fill="#14B8A6"
+                                            class="bar-rect"
+                                            :style="{ transitionDelay: (chiSo * 18) + 'ms' }"
                                         />
                                     </g>
                                 </svg>
 
-                                <!-- X-Axis Labels Row -->
-                                <div class="d-flex justify-content-between px-2 pt-2 border-top">
-                                    <span v-for="(diem, chiSo) in hienThiTimeline" :key="chiSo" class="font-10 text-muted fw-semibold">
+                                <!-- X-Axis Labels Row (Xoay chéo -45 độ cho dễ đọc) -->
+                                <div class="chart-x-axis-diagonal d-flex justify-content-between align-items-start px-2 pt-2 pb-4 border-top">
+                                    <span v-for="(diem, chiSo) in hienThiTimeline" :key="chiSo" class="chart-x-label-diagonal text-muted fw-semibold">
                                         {{ diem.label || diem.month }}
                                     </span>
                                 </div>
@@ -406,8 +409,10 @@
                                     fill="none" 
                                     :stroke="tt.color" 
                                     stroke-width="20" 
-                                    :stroke-dasharray="tinhNetDutDonut(tt.pct)" 
-                                    :stroke-dashoffset="tinhDoLechDonut(chiSo)" 
+                                    class="donut-segment"
+                                    :stroke-dasharray="tinhNetDutDonut(bieuDoSanSang ? tt.pct : 0)" 
+                                    :stroke-dashoffset="bieuDoSanSang ? tinhDoLechDonut(chiSo) : 0" 
+                                    :style="{ transitionDelay: (chiSo * 60) + 'ms' }"
                                     transform="rotate(-90 90 90)"
                                 />
                             </svg>
@@ -467,8 +472,10 @@
                                     fill="none" 
                                     :stroke="pt.color" 
                                     stroke-width="20" 
-                                    :stroke-dasharray="tinhNetDutDonutThanhToan(pt.pct)" 
-                                    :stroke-dashoffset="tinhDoLechDonutThanhToan(chiSo)" 
+                                    class="donut-segment"
+                                    :stroke-dasharray="tinhNetDutDonutThanhToan(bieuDoSanSang ? pt.pct : 0)" 
+                                    :stroke-dashoffset="bieuDoSanSang ? tinhDoLechDonutThanhToan(chiSo) : 0" 
+                                    :style="{ transitionDelay: (chiSo * 60) + 'ms' }"
                                     transform="rotate(-90 90 90)"
                                 />
                             </svg>
@@ -526,10 +533,11 @@
                                     fill="none" 
                                     :stroke="layMauSao(dg.star)" 
                                     stroke-width="18" 
-                                    :stroke-dasharray="tinhNetDutDonutDanhGia(dg.pct)" 
-                                    :stroke-dashoffset="tinhDoLechDonutDanhGia(chiSo)" 
+                                    class="donut-segment"
+                                    :stroke-dasharray="tinhNetDutDonutDanhGia(bieuDoSanSang ? dg.pct : 0)" 
+                                    :stroke-dashoffset="bieuDoSanSang ? tinhDoLechDonutDanhGia(chiSo) : 0" 
+                                    :style="{ transitionDelay: (chiSo * 60) + 'ms' }"
                                     transform="rotate(-90 85 85)"
-                                    style="transition: stroke-dashoffset 0.4s ease;"
                                 />
                             </svg>
                             <div class="position-absolute text-center">
@@ -559,7 +567,7 @@
                                 </div>
                                 <div class="progress flex-grow-1 mx-2 rounded-pill" style="height: 7px; background-color: #F1F5F9;">
                                     <div class="progress-bar rounded-pill" 
-                                        :style="{ width: dg.pct + '%', backgroundColor: layMauSao(dg.star) }">
+                                        :style="{ width: (bieuDoSanSang ? dg.pct : 0) + '%', backgroundColor: layMauSao(dg.star), transition: 'width 0.7s cubic-bezier(0.22, 1, 0.36, 1)' }">
                                     </div>
                                 </div>
                                 <span class="fw-bold text-dark font-mono text-end" style="width: 58px;">
@@ -586,12 +594,12 @@
                             <div class="btn-group btn-group-sm rounded-pill p-0-5 border bg-light shadow-xs" role="group">
                                 <button type="button" class="btn btn-xs rounded-pill font-10 px-2 py-0-5 fw-bold transition-all"
                                     :class="cheDoXemTopTour === 'cot' ? 'btn-teal-primary text-white shadow-xs' : 'text-muted'"
-                                    @click="cheDoXemTopTour = 'cot'">
+                                    @click="doiCheDoTopTour('cot')">
                                     <i class="bx bx-bar-chart-alt-2"></i> Cột
                                 </button>
                                 <button type="button" class="btn btn-xs rounded-pill font-10 px-2 py-0-5 fw-bold transition-all"
                                     :class="cheDoXemTopTour === 'tron' ? 'btn-teal-primary text-white shadow-xs' : 'text-muted'"
-                                    @click="cheDoXemTopTour = 'tron'">
+                                    @click="doiCheDoTopTour('tron')">
                                     <i class="bx bx-pie-chart-alt-2"></i> Tròn
                                 </button>
                             </div>
@@ -615,7 +623,7 @@
                                 </div>
                                 <div class="progress rounded-pill my-1" style="height: 8px; background-color: #E2E8F0;">
                                     <div class="progress-bar rounded-pill"
-                                        :style="{ width: ((Number(tour.doanh_thu || 0) / doanhThuTourCaoNhat) * 100) + '%', backgroundColor: tour.mauSac }">
+                                        :style="{ width: (bieuDoSanSang ? ((Number(tour.doanh_thu || 0) / doanhThuTourCaoNhat) * 100) : 0) + '%', backgroundColor: tour.mauSac, transition: 'width 0.7s cubic-bezier(0.22, 1, 0.36, 1)' }">
                                     </div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center font-10 text-muted">
@@ -639,10 +647,11 @@
                                         fill="none" 
                                         :stroke="tour.mauSac" 
                                         stroke-width="18" 
-                                        :stroke-dasharray="tinhNetDutDonutTour(tour.phanTram)" 
-                                        :stroke-dashoffset="tinhDoLechDonutTour(chiSo)" 
+                                        class="donut-segment"
+                                        :stroke-dasharray="tinhNetDutDonutTour(bieuDoSanSang ? tour.phanTram : 0)" 
+                                        :stroke-dashoffset="bieuDoSanSang ? tinhDoLechDonutTour(chiSo) : 0" 
+                                        :style="{ transitionDelay: (chiSo * 60) + 'ms' }"
                                         transform="rotate(-90 85 85)"
-                                        style="transition: stroke-dashoffset 0.4s ease;"
                                     />
                                 </svg>
                                 <div class="position-absolute text-center">
@@ -735,7 +744,7 @@
                                     <div class="progress rounded-pill flex-grow-1" style="height: 6px; width: 80px;">
                                         <div class="progress-bar rounded-pill"
                                             :class="tour.ti_le_lap_day >= 80 ? 'bg-success' : (tour.ti_le_lap_day >= 50 ? 'bg-teal-primary' : 'bg-warning')"
-                                            :style="{ width: tour.ti_le_lap_day + '%' }">
+                                            :style="{ width: (bieuDoSanSang ? tour.ti_le_lap_day : 0) + '%', transition: 'width 0.7s cubic-bezier(0.22, 1, 0.36, 1)' }">
                                         </div>
                                     </div>
                                     <span class="font-11 fw-bold text-dark font-mono">{{ tour.ti_le_lap_day }}%</span>
@@ -965,6 +974,7 @@ export default {
     data() {
         return {
             dangTai: false,
+            bieuDoSanSang: false,
             kyThoiGianDangChon: 'month',
             tuNgay: '',
             denNgay: '',
@@ -1078,6 +1088,7 @@ export default {
     methods: {
         async taiDuLieu() {
             this.dangTai = true;
+            this.bieuDoSanSang = false;
             try {
                 const thamSo = {
                     period: this.kyThoiGianDangChon
@@ -1105,6 +1116,11 @@ export default {
                 console.error('Lỗi khi tải dữ liệu thống kê đối tác:', loi);
             } finally {
                 this.dangTai = false;
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        this.bieuDoSanSang = true;
+                    }, 50);
+                });
             }
         },
 
@@ -1134,6 +1150,16 @@ export default {
             if (tongSo <= 0) return 24;
             const chieuRong = Math.floor(660 / tongSo) - 10;
             return Math.max(12, Math.min(chieuRong, 42));
+        },
+        doiCheDoTopTour(cheDo) {
+            if (this.cheDoXemTopTour === cheDo) return;
+            this.cheDoXemTopTour = cheDo;
+            this.bieuDoSanSang = false;
+            this.$nextTick(() => {
+                setTimeout(() => {
+                    this.bieuDoSanSang = true;
+                }, 35);
+            });
         },
         tinhToaDoXCot(chiSo, tongSo) {
             if (tongSo <= 0) return 20;
@@ -1404,11 +1430,29 @@ export default {
 }
 
 .bar-rect {
-    transition: all 0.2s ease;
+    transition: y 0.65s cubic-bezier(0.22, 1, 0.36, 1), height 0.65s cubic-bezier(0.22, 1, 0.36, 1), fill 0.2s ease, opacity 0.2s ease;
 }
 .bar-rect:hover {
     fill: #14B8A6;
     opacity: 0.9;
+}
+
+.donut-segment {
+    transition: stroke-dasharray 0.75s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chart-x-axis-diagonal {
+    padding-bottom: 24px;
+    padding-top: 6px;
+}
+
+.chart-x-label-diagonal {
+    display: inline-block;
+    transform: rotate(-45deg);
+    transform-origin: top right;
+    white-space: nowrap;
+    font-size: 10px;
+    margin-top: 4px;
 }
 
 .legend-dot {

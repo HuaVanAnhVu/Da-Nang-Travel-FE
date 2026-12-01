@@ -139,10 +139,18 @@
                         <div class="d-flex align-items-center gap-3 p-3 bg-light-soft rounded-3 mb-4 border">
                             <div class="position-relative flex-shrink-0">
                                 <img 
-                                    :src="taiKhoanChinh.anh_dai_dien || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80'" 
+                                    v-if="taiKhoanChinh.anh_dai_dien"
+                                    :src="taiKhoanChinh.anh_dai_dien" 
                                     :alt="taiKhoanChinh.ho_ten" 
                                     class="master-avatar rounded-circle shadow-sm"
                                 />
+                                <div 
+                                    v-else 
+                                    class="master-avatar rounded-circle shadow-sm d-flex align-items-center justify-content-center fw-bold text-white"
+                                    style="background: linear-gradient(135deg, #0d9488, #14b8a6); font-size: 1.4rem;"
+                                >
+                                    {{ (taiKhoanChinh.ho_ten || 'D').trim().charAt(0).toUpperCase() }}
+                                </div>
                                 <span class="master-avatar-badge bg-emerald-primary text-white">
                                     <i class="bx bx-award font-12"></i>
                                 </span>
@@ -452,6 +460,15 @@ import api from '@/axios';
 export default {
     name: 'TaiKhoanBaoMat',
     data() {
+        let nguoiDungCache = {};
+        let doiTacCache = {};
+        try {
+            nguoiDungCache = JSON.parse(localStorage.getItem('nguoi_dung') || '{}') || {};
+            doiTacCache = JSON.parse(localStorage.getItem('doi_tac') || '{}') || {};
+        } catch (e) {
+            nguoiDungCache = {};
+            doiTacCache = {};
+        }
         return {
             dangTai: false,
             dangDoiMatKhau: false,
@@ -460,21 +477,21 @@ export default {
             emailXacNhanOtp: '',
             dangLuuHoSo: false,
             taiKhoanChinh: {
-                ho_ten: 'Nguyễn Văn Đạt',
-                chuc_danh: 'Quản Trị Viên Trưởng Đối Tác',
-                cong_ty: 'Công ty TNHH Du Lịch Việt Discovery',
-                email: 'doitac1@gmail.com',
-                dien_thoai: '0902000002',
-                dia_chi: '45 Lê Duẩn, Hải Châu, Đà Nẵng',
-                anh_dai_dien: 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?auto=format&fit=crop&w=200&q=80',
-                ma_nguoi_dung: 11,
-                ngay_tao: '24/06/2026'
+                ho_ten: nguoiDungCache.ho_va_ten || '',
+                chuc_danh: '',
+                cong_ty: doiTacCache.ten_cong_ty || '',
+                email: nguoiDungCache.email || '',
+                dien_thoai: nguoiDungCache.so_dien_thoai || '',
+                dia_chi: nguoiDungCache.dia_chi || '',
+                anh_dai_dien: nguoiDungCache.anh_dai_dien || '',
+                ma_nguoi_dung: nguoiDungCache.ma_nguoi_dung || null,
+                ngay_tao: nguoiDungCache.created_at || ''
             },
             duLieuBaoMat: {
-                hai_lop_2fa: true,
-                canh_bao_dang_nhap: true,
-                lan_doi_mk_cuoi: '14 ngày trước',
-                diem_an_ninh: 98
+                hai_lop_2fa: false,
+                canh_bao_dang_nhap: false,
+                lan_doi_mk_cuoi: '',
+                diem_an_ninh: 0
             },
             bieuMauHoSo: {
                 ho_va_ten: '',

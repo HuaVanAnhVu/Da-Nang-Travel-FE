@@ -298,7 +298,7 @@ export default {
       } else if (duongDanChuyenHuong.startsWith('/admin')) {
         this.hienThongBao('Vui lòng đăng nhập tài khoản Quản Trị Viên để tiếp tục!', 'warning');
       } else {
-        this.hienThongBao('Vui lòng đăng nhập để tiếp tục truy cập!', 'warning');
+        this.hienThongBao('Vui lòng đăng nhập để tiếp tục!', 'warning');
       }
     },
     hienThongBao(noiDung, loai = 'info') {
@@ -347,19 +347,11 @@ export default {
           const laAdmin = Boolean(phanHoi.data.is_admin || phanHoi.data.vai_tro === 'admin' || (phanHoi.data.nguoi_dung && phanHoi.data.nguoi_dung.vai_tro === 'admin'));
           const laDoiTac = Boolean(phanHoi.data.is_doi_tac || phanHoi.data.vai_tro === 'doitac' || (phanHoi.data.nguoi_dung && phanHoi.data.nguoi_dung.vai_tro === 'doitac'));
 
+          ['token_admin', 'token_doitac', 'token_client', 'nguoi_dung_token', 'token'].forEach(k => localStorage.removeItem(k));
           localStorage.setItem('xs', maToken);
-          localStorage.setItem('nguoi_dung_token', maToken);
-          localStorage.setItem('token', maToken);
 
-          if (laAdmin) {
-            localStorage.setItem('token_admin', maToken);
-            if (phanHoi.data.admin) {
-              localStorage.setItem('admin', JSON.stringify(phanHoi.data.admin));
-            }
-          } else if (laDoiTac) {
-            localStorage.setItem('token_doitac', maToken);
-          } else {
-            localStorage.setItem('token_client', maToken);
+          if (laAdmin && phanHoi.data.admin) {
+            localStorage.setItem('admin', JSON.stringify(phanHoi.data.admin));
           }
 
           if (phanHoi.data.nguoi_dung) {
@@ -372,7 +364,16 @@ export default {
           }
 
           let duongDanDich = this.$route.query.redirect;
-          if (!duongDanDich || duongDanDich === '/login' || duongDanDich === '/dang-nhap' || duongDanDich === '/dashboard') {
+          const khongHopLeTheoVaiTro =
+            !duongDanDich ||
+            duongDanDich === '/login' ||
+            duongDanDich === '/dang-nhap' ||
+            duongDanDich === '/dashboard' ||
+            (laAdmin && !duongDanDich.startsWith('/admin')) ||
+            (laDoiTac && !duongDanDich.startsWith('/doitac')) ||
+            (!laAdmin && !laDoiTac && (duongDanDich.startsWith('/admin') || duongDanDich.startsWith('/doitac')));
+
+          if (khongHopLeTheoVaiTro) {
             if (phanHoi.data.redirect) {
               duongDanDich = phanHoi.data.redirect;
             } else if (laAdmin) {
