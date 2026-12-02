@@ -8,7 +8,7 @@
                         <span class="badge badge-ai-optimizer rounded-pill px-3 py-1">
                             <i class="bx bx-chip me-1"></i>AI TRIP OPTIMIZER v3.4
                         </span>
-                        <span class="badge badge-osrm-ready rounded-pill px-3 py-1">
+                        <span class="badge badge-valhalla-ready rounded-pill px-3 py-1">
                             Database: lich_trinh - Bản đồ OpenFreeMap
                         </span>
                     </div>
@@ -397,12 +397,12 @@
 
         <!-- 5. Bottom Analysis & Personal Preferences Section (2 Columns) -->
         <div class="row g-4">
-            <!-- Left Card: OSRM Algorithm Efficiency (8 Cols) -->
+            <!-- Left Card: Valhalla Algorithm Efficiency (8 Cols) -->
             <div class="col-lg-8">
                 <div class="card border rounded-4 p-4 shadow-sm bg-white h-100">
                     <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
                         <div class="d-flex align-items-center gap-2">
-                            <div class="osrm-icon-circle rounded-3 d-flex align-items-center justify-content-center text-teal">
+                            <div class="valhalla-icon-circle rounded-3 d-flex align-items-center justify-content-center text-teal">
                                 <i class="bx bx-chip fs-4"></i>
                             </div>
                             <div>
@@ -818,7 +818,7 @@ export default {
                         }).addTo(banDo);
 
                         const chuoiToaDo = danhSachToaDo.map(c => `${c.kinh_do},${c.vi_do}`).join(';');
-                        api.get('/api/thoi-tiet/osrm-route', { params: { coords: chuoiToaDo }, timeout: 5000 })
+                        api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 5000 })
                             .then(res => {
                                 if (res.data?.success && res.data.data?.coordinates?.length > 0 && this.banDoKeHoach[keHoach.id]) {
                                     banDo.removeLayer(duongNoiDuPhong);
@@ -1012,7 +1012,7 @@ export default {
     font-size: 0.76rem;
     font-weight: 600;
 }
-.badge-osrm-ready {
+.badge-valhalla-ready {
     background: #F5FAFC;
     color: #126782;
     border: 1px solid #D2E5EE;
@@ -1377,7 +1377,7 @@ export default {
 }
 
 /* 5. Bottom Analysis Section */
-.osrm-icon-circle {
+.valhalla-icon-circle {
     width: 44px;
     height: 44px;
     background-color: #F5FAFC;

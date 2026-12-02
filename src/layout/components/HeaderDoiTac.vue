@@ -6,7 +6,7 @@
                 <button class="mobile-menu-toggle d-lg-none" type="button" @click="$emit('toggle-sidebar')" aria-label="Mở Menu">
                     <i class="bx bx-menu"></i>
                 </button>
-                <router-link to="/doitac/thong-ke-kinh-doanh" class="mobile-brand-logo d-inline-flex d-lg-none" title="Da Nang SmartTrip Đối Tác">
+                <router-link to="/doitac/thong-ke" class="mobile-brand-logo d-none d-sm-inline-flex d-lg-none" title="Da Nang SmartTrip Đối Tác">
                     <span class="mobile-brand-circle">
                         <svg viewBox="0 0 32 32" fill="none" class="mobile-brand-svg">
                             <path d="M8 22L14 10" stroke="#17BEBB" stroke-width="3" stroke-linecap="round" />
@@ -30,8 +30,8 @@
             <!-- Right: Action Button, Bell, Partner Profile -->
             <div class="header-right">
                 <!-- Partner Emerald Pill Button: + Tạo Tour Mới -->
-                <button type="button" class="btn btn-create-tour" @click="xuLyTaoTourMoi">
-                    <i class="bx bx-plus me-1"></i> Tạo Tour Mới
+                <button type="button" class="btn btn-create-tour" @click="xuLyTaoTourMoi" title="Tạo Tour Mới">
+                    <i class="bx bx-plus me-sm-1"></i> <span class="d-none d-sm-inline">Tạo Tour Mới</span>
                 </button>
 
                 <!-- Notifications Bell with DB Data -->
@@ -856,5 +856,56 @@ export default {
     border-radius: 50%;
     background-color: #FEE2E2;
     border: 5px solid #FEF2F2;
+}
+
+@media (max-width: 991.98px) {
+    .header-inner {
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    .header-left {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .mobile-menu-toggle {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #F0FDFA;
+        border: 1px solid #CCFBF1;
+        font-size: 20px;
+        padding: 0;
+        flex-shrink: 0;
+    }
+
+    .omnibar-search {
+        min-width: 0;
+    }
+
+    .search-input {
+        height: 36px;
+        padding: 0 12px 0 32px;
+        font-size: 0.8rem;
+    }
+
+    .search-icon {
+        left: 11px;
+        font-size: 15px;
+    }
+
+    .header-right {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .btn-create-tour {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        justify-content: center;
+    }
 }
 </style>

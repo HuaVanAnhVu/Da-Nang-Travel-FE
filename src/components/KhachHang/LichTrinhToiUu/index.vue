@@ -303,8 +303,8 @@
             <!-- RIGHT COLUMN: BẢN ĐỒ, DỰ TOÁN CHI PHÍ & GỢI Ý AI -->
             <div class="col-12 col-xl-5">
                 <div class="sticky-sidebar-flow">
-                    <!-- 1. CARD BẢN ĐỒ OSRM LIVE -->
-                    <div class="osrm-map-card">
+                    <!-- 1. CARD BẢN ĐỒ VALHALLA LIVE -->
+                    <div class="valhalla-map-card">
                         <div class="map-card-header">
                             <div class="map-title-box">
                                 <span class="live-dot-pulse"></span>
@@ -317,7 +317,7 @@
 
                         <!-- Real Interactive Leaflet OpenFreeMap Container -->
                         <div class="map-viewport-container">
-                            <div id="osrmItineraryMap" style="width: 100%; height: 100%;"></div>
+                            <div id="valhallaItineraryMap" style="width: 100%; height: 100%;"></div>
 
                             <!-- Map Floating Controls -->
                             <div class="map-floating-controls">
@@ -1268,7 +1268,7 @@ export default {
             }
 
             setTimeout(() => {
-                const container = document.getElementById('osrmItineraryMap');
+                const container = document.getElementById('valhallaItineraryMap');
                 if (!container) return;
 
                 if (!this.banDoLoTrinh) {
@@ -1355,9 +1355,9 @@ export default {
                         dashArray: '8, 6'
                     }).addTo(this.lopDanhDauLoTrinh);
 
-                    // Thử gọi API OSRM tuyến đường thực tế của thành phố
+                    // Thử gọi API Valhalla tuyến đường thực tế của thành phố
                     const coordStr = latLngs.map(p => `${p[1]},${p[0]}`).join(';');
-                    api.get('/api/thoi-tiet/osrm-route', { params: { coords: coordStr }, timeout: 5000 })
+                    api.get('/api/thoi-tiet/valhalla-route', { params: { coords: coordStr }, timeout: 5000 })
                         .then(res => {
                             if (res.data?.success && res.data.data?.coordinates?.length > 0) {
                                 if (this.lopDanhDauLoTrinh) {
@@ -2349,8 +2349,8 @@ export default {
     gap: 20px;
 }
 
-/* OSRM Map Card */
-.osrm-map-card {
+/* Valhalla Map Card */
+.valhalla-map-card {
     background: #FFFFFF;
     border: 1px solid #D2E5EE;
     border-radius: 24px;
@@ -2404,7 +2404,7 @@ export default {
     overflow: hidden;
 }
 
-#osrmItineraryMap {
+#valhallaItineraryMap {
     width: 100%;
     height: 100%;
     z-index: 1;

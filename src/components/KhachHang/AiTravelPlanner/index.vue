@@ -752,7 +752,7 @@
                             Lộ Trình Du Lịch Đà Nẵng {{ ketQuaToiUu.so_ngay }} Ngày ({{ tongSoKhach }} Khách)
                         </h2>
                         <p class="hero-overview-text mb-3" style="color: #CBD5E1; font-size: 14px;">
-                            Khởi hành từ <strong>{{ ketQuaToiUu.diem_xuat_phat?.ten_dia_diem || 'Trung tâm Đà Nẵng' }}</strong>. Lộ trình gồm <strong>{{ ketQuaToiUu.tong_so_diem }} điểm dừng</strong> từ Database hệ thống, được tối ưu hóa thứ tự ghé thăm bằng thuật toán di truyền Genetic Algorithm kết hợp ma trận thời gian thực OSRM.
+                            Khởi hành từ <strong>{{ ketQuaToiUu.diem_xuat_phat?.ten_dia_diem || 'Trung tâm Đà Nẵng' }}</strong>. Lộ trình gồm <strong>{{ ketQuaToiUu.tong_so_diem }} điểm dừng</strong> từ Database hệ thống, được tối ưu hóa thứ tự ghé thăm bằng thuật toán di truyền Genetic Algorithm kết hợp ma trận thời gian thực Valhalla.
                         </p>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <span class="badge rounded-pill px-3 py-2 font-12" style="background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.2);">
@@ -868,8 +868,8 @@
                 <!-- GỢI Ý THÊM CÁC KHÁCH SẠN Ở GẦN -->
                 <div v-if="danhSachKhachSanGan.length > 0" class="border-top pt-3 mt-4">
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bx bx-building-house text-primary font-18"></i>
+                        <div class="d-flex align-items-center flex-wrap gap-2 min-w-0">
+                            <i class="bx bx-building-house text-primary font-18 flex-shrink-0"></i>
                             <span class="fw-bold font-14 text-navy">Gợi ý thêm khách sạn ở gần ({{ danhSachKhachSanGan.length }})</span>
                             <span class="text-muted font-11">Sắp xếp theo khoảng cách gần cụm điểm tham quan</span>
                         </div>
@@ -975,7 +975,7 @@
                 <!-- STOPS LIST -->
                 <div class="timeline-stops-container">
                     <div v-for="ngayMuc in danhSachNgayHienThi" :key="ngayMuc.ngay" class="day-stops-block mb-4">
-                        <div class="day-block-header d-flex align-items-center justify-content-between p-3 rounded-3 mb-3" style="background: #F8FAFC; border-left: 4px solid #126782;">
+                        <div class="day-block-header d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 rounded-3 mb-3" style="background: #F8FAFC; border-left: 4px solid #126782;">
                             <div class="d-flex align-items-center gap-2">
                                 <i class="bx bx-calendar-star text-primary font-18"></i>
                                 <strong class="font-14 text-dark">{{ ngayMuc.ngay }}:</strong>
@@ -1713,7 +1713,7 @@ export default {
                 this.banDoKhachHang.fitBounds(banDoLib.latLngBounds(danhSachToaDo).pad(0.15));
                 try {
                     const chuoiToaDo = danhSachDiemTuyen.map(diem => `${diem.kinhDo},${diem.viDo}`).join(';');
-                    const phanHoi = await api.get('/api/thoi-tiet/osrm-route', { params: { coords: chuoiToaDo }, timeout: 8000 });
+                    const phanHoi = await api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 8000 });
                     if (phanHoi.data?.success && phanHoi.data.data?.coordinates?.length > 0) {
                         const toaDoDuongBo = phanHoi.data.data.coordinates.map(toaDo => [toaDo[1], toaDo[0]]);
                         this.duongNoiBanDo = banDoLib.polyline(toaDoDuongBo, { color: '#126782', weight: 4.5, opacity: 0.9 }).addTo(this.banDoKhachHang);
@@ -3487,8 +3487,14 @@ export default {
 .font-22 { font-size: 22px; }
 .font-26 { font-size: 26px; }
 
+.min-w-0 {
+    min-width: 0 !important;
+}
+
 .stop-detail-card {
     transition: all 0.25s ease;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 .stop-detail-card:hover {
@@ -3548,6 +3554,8 @@ export default {
 
 .nearby-hotel-item {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 .nearby-hotel-item:hover {
@@ -3558,5 +3566,32 @@ export default {
 .btn-xs {
     padding: 0.25rem 0.6rem;
     font-size: 0.72rem;
+}
+
+@media (max-width: 576px) {
+    .nearby-hotel-item,
+    .stop-detail-card {
+        padding: 0.75rem !important;
+    }
+
+    .nearby-hotel-item img {
+        width: 72px !important;
+        height: 72px !important;
+    }
+
+    .stop-detail-card img {
+        width: 64px !important;
+        height: 54px !important;
+    }
+
+    .nearby-hotel-item h6,
+    .stop-detail-card h6 {
+        white-space: normal !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+    }
 }
 </style>

@@ -360,13 +360,13 @@
                                         <p class="popover-desc">{{ diaDiemBanDoDangChon.district }}</p>
                                         <div class="popover-meta-row">
                                             <span class="popover-price">{{ diaDiemBanDoDangChon.ticketPrice }}</span>
-                                            <span class="popover-osrm"><i class="bx bx-time text-pink me-1"></i>{{ diaDiemBanDoDangChon.osrmDriveTime }}</span>
+                                            <span class="popover-valhalla"><i class="bx bx-time text-pink me-1"></i>{{ diaDiemBanDoDangChon.valhallaDriveTime }}</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="popover-actions-row">
-                                    <button type="button" class="btn-directions-osrm" @click="xemChiTietDiaDiem(diaDiemBanDoDangChon)">
+                                    <button type="button" class="btn-directions-valhalla" @click="xemChiTietDiaDiem(diaDiemBanDoDangChon)">
                                         <i class="bx bx-info-circle me-1 font-16"></i>
                                         <span>Chi tiết</span>
                                     </button>
@@ -1880,7 +1880,7 @@ export default {
     color: #17324D;
 }
 
-.popover-osrm {
+.popover-valhalla {
     color: #126782;
 }
 
@@ -1890,7 +1890,7 @@ export default {
     gap: 8px;
 }
 
-.btn-directions-osrm {
+.btn-directions-valhalla {
     flex: 1;
     background: #F5FAFC;
     border: 1px solid #D2E5EE;
@@ -1906,7 +1906,7 @@ export default {
     transition: all 0.2s ease;
 }
 
-.btn-directions-osrm:hover {
+.btn-directions-valhalla:hover {
     background: #D2E5EE;
     color: #17324D;
 }

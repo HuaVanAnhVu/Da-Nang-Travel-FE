@@ -1196,7 +1196,7 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 import ThoiTietWidget from '@/components/ThoiTiet/index.vue';
 
 export default {
@@ -1932,7 +1932,7 @@ export default {
             this.hien_modal_toan_giai = true;
         },
 
-        // Mở Modal OSRM và kích hoạt bản đồ phóng to bên trong modal
+        // Mở Modal Valhalla và kích hoạt bản đồ phóng to bên trong modal
         moModalOsm() {
             this.hien_modal_osm = true;
             this.$nextTick(() => {
@@ -2087,8 +2087,8 @@ export default {
                 }).addTo(this.banDoAi);
             }
 
-            // 2. Tự động truy vấn OSRM Engine thời gian thực theo tọa độ thực tế của các điểm dừng
-            this.layDuongDiOsrmThucTe(stops, (realRoadCoords) => {
+            // 2. Tự động truy vấn Valhalla Engine thời gian thực theo tọa độ thực tế của các điểm dừng
+            this.layDuongDiValhallaThucTe(stops, (realRoadCoords) => {
                 if (this.duongTuyenAi && this.banDoAi) {
                     this.banDoAi.removeLayer(this.duongTuyenAi);
                 }
@@ -2118,7 +2118,7 @@ export default {
             }, 250);
         },
 
-        // Render bản đồ phóng to bên trong Modal Chi Tiết OSRM
+        // Render bản đồ phóng to bên trong Modal Chi Tiết Valhalla
         renderModalOsmMap() {
             const el = document.getElementById('aiRouteOsmModalMap');
             if (!el) return;
@@ -2205,8 +2205,8 @@ export default {
                 }).addTo(this.banDoModal);
             }
 
-            // 2. Truy vấn OSRM thực tế cho modal
-            this.layDuongDiOsrmThucTe(stops, (realRoadCoords) => {
+            // 2. Truy vấn Valhalla thực tế cho modal
+            this.layDuongDiValhallaThucTe(stops, (realRoadCoords) => {
                 if (this.duongTuyenModal && this.banDoModal) {
                     this.banDoModal.removeLayer(this.duongTuyenModal);
                 }
@@ -2306,18 +2306,18 @@ export default {
             return result;
         },
 
-        // Gọi OSRM qua Laravel proxy để tránh CORS/rate-limit — men theo lòng đường thực tế Đà Nẵng
-        async layDuongDiOsrmThucTe(stops, callback) {
+        // Gọi Valhalla qua Laravel proxy để tránh CORS/rate-limit — men theo lòng đường thực tế Đà Nẵng
+        async layDuongDiValhallaThucTe(stops, callback) {
             if (!stops || stops.length < 2) return;
+            const coordStr = stops.map(s => `${s.lng},${s.lat}`).join(';');
             try {
-                const coordStr = stops.map(s => `${s.lng},${s.lat}`).join(';');
-                // 1. Gọi qua Laravel BE proxy (tránh CORS + rate-limit của OSRM public)
-                const res = await api.get('/api/thoi-tiet/osrm-route', {
+                // 1. Gọi qua Laravel BE proxy (tránh CORS + rate-limit + cache)
+                const res = await api.get('/api/thoi-tiet/valhalla-route', {
                     params: { coords: coordStr },
                     timeout: 8000
                 });
                 if (res.data?.success && res.data.data?.coordinates?.length > 0) {
-                    // BE trả về [lng, lat] → Leaflet cần [lat, lng]
+                    // BE trả về [lng, lat] → wrapper cần [lat, lng]
                     const coords = res.data.data.coordinates.map(c => [c[1], c[0]]);
                     if (typeof callback === 'function') {
                         callback(coords);
@@ -2325,26 +2325,21 @@ export default {
                     return;
                 }
             } catch (err) {
-                console.warn('Lỗi proxy OSRM qua BE, thử OSRM trực tiếp:', err);
+                console.warn('Lỗi proxy Valhalla qua BE, thử Valhalla trực tiếp:', err);
             }
 
-            // 2. Fallback: gọi OSRM trực tiếp nếu proxy thất bại
+            // 2. Fallback: gọi Valhalla trực tiếp nếu proxy thất bại
             try {
-                const coordStr = stops.map(s => `${s.lng},${s.lat}`).join(';');
-                const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
-                const res = await fetch(url);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.code === 'Ok' && data.routes?.[0]?.geometry?.coordinates) {
-                        const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-                        if (coords.length > 0 && typeof callback === 'function') {
-                            callback(coords);
-                            return;
-                        }
+                const data = await fetchValhallaDirectRoute(coordStr);
+                if (data?.coordinates?.length > 0) {
+                    const coords = data.coordinates.map(c => [c[1], c[0]]);
+                    if (typeof callback === 'function') {
+                        callback(coords);
+                        return;
                     }
                 }
             } catch (err2) {
-                console.warn('Lỗi kết nối OSRM trực tiếp, chuyển sang dữ liệu đường phố Đà Nẵng OSRM tích hợp sẵn:', err2);
+                console.warn('Lỗi kết nối Valhalla trực tiếp, chuyển sang dữ liệu đường phố Đà Nẵng tích hợp sẵn:', err2);
             }
 
             // 3. Fallback thông minh: Tự động kết nối đường đi an toàn qua các cây cầu sông Hàn theo đúng các điểm dừng thực tế

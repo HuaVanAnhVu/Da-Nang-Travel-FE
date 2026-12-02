@@ -365,7 +365,7 @@
                 </div>
             </div>
 
-            <!-- RIGHT COLUMN: ROUTE CONNECTIONS & OSRM LIVE MAP -->
+            <!-- RIGHT COLUMN: ROUTE CONNECTIONS & VALHALLA LIVE MAP -->
             <div class="col-12 col-xl-4">
                 <div class="sticky-route-sidebar">
                     <!-- 1. KẾT NỐI TUYẾN ĐƯỜNG CARD -->
@@ -375,7 +375,7 @@
                                 <i class="bx bx-navigation text-pink me-1"></i>
                                 <h4 class="connector-heading">Kết Nối Tuyến Đường</h4>
                             </div>
-                            <span class="osrm-engine-pill">OpenFreeMap</span>
+                            <span class="valhalla-engine-pill">OpenFreeMap</span>
                         </div>
 
                         <!-- Distance Highlight Card -->
@@ -847,7 +847,7 @@ export default {
                     }
                 });
 
-                // VẼ ĐƯỜNG ĐI OSRM THỰC TẾ THEO MẠNG LƯỚI ĐƯỜNG BỘ
+                // VẼ ĐƯỜNG ĐI VALHALLA THỰC TẾ THEO MẠNG LƯỚI ĐƯỜNG BỘ
                 if (danhSachLanCanHopLe.length > 0) {
                     // Lộ trình tham quan liên hoàn: Điểm chính -> Lân cận 1 -> Lân cận 2 -> ...
                     const danhSachDiemTuyen = [[viDo, kinhDo], ...danhSachLanCanHopLe.map(diem => [diem.viDo, diem.kinhDo])];
@@ -860,9 +860,9 @@ export default {
                         opacity: 0.75
                     }).addTo(this.lopDiemBanDo);
 
-                    // Gọi OSRM Route API để lấy tọa độ thực tế uốn lượn theo đường phố Đà Nẵng
+                    // Gọi Valhalla Route API để lấy tọa độ thực tế uốn lượn theo đường phố Đà Nẵng
                     const chuoiToaDo = [[kinhDo, viDo], ...danhSachLanCanHopLe.map(diem => [diem.kinhDo, diem.viDo])].map(cap => `${cap[0]},${cap[1]}`).join(';');
-                    api.get('/api/thoi-tiet/osrm-route', { params: { coords: chuoiToaDo }, timeout: 6000 })
+                    api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 6000 })
                         .then(res => {
                             if (res.data?.success && res.data.data?.coordinates?.length > 0) {
                                 if (this.lopDiemBanDo) {
@@ -905,7 +905,7 @@ export default {
             const kinhDo = Number(this.duLieuDiaDiem ? this.duLieuDiaDiem.kinh_do : 108.2278);
 
             const toaDoTrucTiep = `${kinhDo},${viDo};${kinhDoDich},${viDoDich}`;
-            api.get('/api/thoi-tiet/osrm-route', { params: { coords: toaDoTrucTiep }, timeout: 6000 })
+            api.get('/api/thoi-tiet/valhalla-route', { params: { coords: toaDoTrucTiep }, timeout: 6000 })
                 .then(res => {
                     if (res.data?.success && res.data.data?.coordinates?.length > 0) {
                         const toaDoDuongBo = res.data.data.coordinates.map(toaDo => [toaDo[1], toaDo[0]]);
@@ -2127,7 +2127,7 @@ export default {
     margin: 0;
 }
 
-.osrm-engine-pill {
+.valhalla-engine-pill {
     background: #F5FAFC;
     color: #126782;
     border: 1px solid #D2E5EE;

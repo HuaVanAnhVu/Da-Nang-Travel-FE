@@ -962,7 +962,7 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 import ThoiTietWidget from '@/components/ThoiTiet/index.vue';
 
 export default {
@@ -1425,31 +1425,29 @@ export default {
             let khoangCachMet = 0;
             let thoiLuongGiay = 0;
 
-            // 1. Backend proxy OSRM đã cache
+            // 1. Backend proxy Valhalla đã cache
             try {
-                const res = await api.get('/api/thoi-tiet/osrm-route', { params: { coords: chuoiToaDo } });
+                const res = await api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo } });
                 if (res.data?.success && res.data?.data?.coordinates?.length) {
                     dsToaDoTuyen = res.data.data.coordinates;
                     khoangCachMet = res.data.data.distance || 0;
                     thoiLuongGiay = res.data.data.duration || 0;
                 }
             } catch (e) {
-                console.warn('Backend OSRM route error, thử direct OSRM...', e);
+                console.warn('Backend Valhalla route error, thử direct Valhalla...', e);
             }
 
-            // 2. Direct OSRM public router
+            // 2. Direct Valhalla public router
             if (!dsToaDoTuyen || !dsToaDoTuyen.length) {
                 try {
-                    const duongDanTrucTiep = `https://router.project-osrm.org/route/v1/driving/${chuoiToaDo}?overview=full&geometries=geojson`;
-                    const phanHoi = await fetch(duongDanTrucTiep);
-                    const duLieu = await phanHoi.json();
-                    if (duLieu?.code === 'Ok' && duLieu?.routes?.[0]?.geometry?.coordinates?.length) {
-                        dsToaDoTuyen = duLieu.routes[0].geometry.coordinates;
-                        khoangCachMet = duLieu.routes[0].distance || 0;
-                        thoiLuongGiay = duLieu.routes[0].duration || 0;
+                    const duLieu = await fetchValhallaDirectRoute(chuoiToaDo);
+                    if (duLieu?.coordinates?.length) {
+                        dsToaDoTuyen = duLieu.coordinates;
+                        khoangCachMet = duLieu.distance || 0;
+                        thoiLuongGiay = duLieu.duration || 0;
                     }
                 } catch (err) {
-                    console.warn('Direct OSRM route error, dùng fallback qua cầu...', err);
+                    console.warn('Direct Valhalla route error, dùng fallback qua cầu...', err);
                 }
             }
 

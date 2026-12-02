@@ -586,5 +586,86 @@ export function createOpenFreeMapLayer(style = OPENFREEMAP_STYLE) {
     }
 }
 
+export function decodePolyline6(encoded) {
+    if (!encoded) return []
+    const points = []
+    let index = 0
+    let lat = 0
+    let lng = 0
+    const len = encoded.length
+
+    while (index < len) {
+        let b
+        let shift = 0
+        let result = 0
+        do {
+            b = encoded.charCodeAt(index++) - 63
+            result |= (b & 0x1f) << shift
+            shift += 5
+        } while (b >= 0x20 && index < len)
+        const dlat = (result & 1) ? ~(result >> 1) : (result >> 1)
+        lat += dlat
+
+        shift = 0
+        result = 0
+        do {
+            b = encoded.charCodeAt(index++) - 63
+            result |= (b & 0x1f) << shift
+            shift += 5
+        } while (b >= 0x20 && index < len)
+        const dlng = (result & 1) ? ~(result >> 1) : (result >> 1)
+        lng += dlng
+
+        points.push([Number((lng / 1e6).toFixed(6)), Number((lat / 1e6).toFixed(6))])
+    }
+
+    return points
+}
+
+export async function fetchValhallaDirectRoute(coordStr, costing = 'auto') {
+    if (!coordStr) return null
+    const locations = coordStr.split(';').map(pair => {
+        const [lon, lat] = pair.trim().split(',').map(Number)
+        return Number.isFinite(lon) && Number.isFinite(lat) ? { lon, lat } : null
+    }).filter(Boolean)
+
+    if (locations.length < 2) return null
+
+    const res = await fetch('https://valhalla1.openstreetmap.de/route', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            locations,
+            costing,
+            units: 'kilometers',
+        }),
+    })
+
+    if (!res.ok) return null
+    const data = await res.json()
+    const legs = data?.trip?.legs || []
+    const coordinates = []
+
+    for (const leg of legs) {
+        if (!leg?.shape) continue
+        const decoded = decodePolyline6(leg.shape)
+        decoded.forEach((pt, idx) => {
+            if (idx === 0 && coordinates.length > 0) {
+                const last = coordinates[coordinates.length - 1]
+                if (Math.abs(last[0] - pt[0]) < 1e-6 && Math.abs(last[1] - pt[1]) < 1e-6) return
+            }
+            coordinates.push(pt)
+        })
+    }
+
+    if (coordinates.length === 0) return null
+    const summary = data?.trip?.summary || {}
+    return {
+        coordinates,
+        distance: Math.round((Number(summary.length || 0) * 1000) * 10) / 10,
+        duration: Math.round(Number(summary.time || 0) * 10) / 10,
+    }
+}
+
 export { maplibregl }
 export default banDoLib

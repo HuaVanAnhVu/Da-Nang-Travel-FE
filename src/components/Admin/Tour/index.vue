@@ -474,8 +474,8 @@
                                 <div>
                                     <div class="d-flex align-items-center gap-2">
                                         <h6 class="fw-bold text-dark mb-0 font-14">Lộ Trình Tuyến Điểm & Tối Ưu OpenFreeMap</h6>
-                                        <span v-if="dang_tai_osrm" class="badge rounded-pill bg-light text-primary border font-10">
-                                            <i class="bx bx-loader-alt bx-spin me-1"></i> Đang tải OpenFreeMap...
+                                        <span v-if="dang_tai_valhalla" class="badge rounded-pill bg-light text-primary border font-10">
+                                            <i class="bx bx-loader-alt bx-spin me-1"></i> Đang tải định tuyến Valhalla...
                                         </span>
                                     </div>
                                     <span class="font-11 text-muted">
@@ -489,7 +489,7 @@
                         </div>
 
                         <!-- Real Interactive OpenFreeMap Preview Container -->
-                        <div class="osrm-map-box rounded-4 overflow-hidden position-relative mb-3 border shadow-2xs" style="height: 380px; z-index: 1;">
+                        <div class="valhalla-map-box rounded-4 overflow-hidden position-relative mb-3 border shadow-2xs" style="height: 380px; z-index: 1;">
                             <div id="tourOsmMap" style="width: 100%; height: 100%;"></div>
                             <div class="position-absolute top-0 end-0 m-2 d-flex align-items-center gap-1" style="z-index: 1000;">
                                 <button class="btn btn-light btn-sm rounded-circle shadow-xs border p-0 d-flex align-items-center justify-content-center"
@@ -750,7 +750,7 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 
 export default {
     name: 'KiemDuyetTourAdminComponent',
@@ -770,7 +770,7 @@ export default {
             banDoTour: null,
             lopDanhDauTour: null,
             duongTuyenTour: null,
-            dang_tai_osrm: false
+            dang_tai_valhalla: false
         };
     },
     computed: {
@@ -1084,8 +1084,8 @@ export default {
                         lineCap: 'round'
                     }).addTo(this.banDoTour);
 
-                    // 2. Tự động định tuyến OSRM theo đúng mạng lưới giao thông đường bộ thực tế Đà Nẵng
-                    this.layDuongDiOsrmThucTe(points, (realRoadCoords) => {
+                    // 2. Tự động định tuyến Valhalla theo đúng mạng lưới giao thông đường bộ thực tế Đà Nẵng
+                    this.layDuongDiValhallaThucTe(points, (realRoadCoords) => {
                         if (this.duongTuyenTour && this.banDoTour) {
                             this.banDoTour.removeLayer(this.duongTuyenTour);
                         }
@@ -1163,59 +1163,50 @@ export default {
             }
             return result;
         },
-        // Gọi OSRM qua Laravel proxy hoặc OSRM direct — men theo đúng lòng đường phố thực tế Đà Nẵng
-        async layDuongDiOsrmThucTe(points, callback) {
+        // Gọi Valhalla qua Laravel proxy hoặc Valhalla direct — men theo đúng lòng đường phố thực tế Đà Nẵng
+        async layDuongDiValhallaThucTe(points, callback) {
             if (!points || points.length < 2) return;
-            this.dang_tai_osrm = true;
-            try {
-                const coordStr = points.map(p => {
-                    const lng = p.kinh_do !== undefined ? p.kinh_do : p.lng;
-                    const lat = p.vi_do !== undefined ? p.vi_do : p.lat;
-                    return `${lng},${lat}`;
-                }).join(';');
+            this.dang_tai_valhalla = true;
+            const coordStr = points.map(p => {
+                const lng = p.kinh_do !== undefined ? p.kinh_do : p.lng;
+                const lat = p.vi_do !== undefined ? p.vi_do : p.lat;
+                return `${lng},${lat}`;
+            }).join(';');
 
+            try {
                 // 1. Gọi qua Laravel BE proxy (tránh CORS + có cache 12h)
-                const res = await api.get('/api/thoi-tiet/osrm-route', {
+                const res = await api.get('/api/thoi-tiet/valhalla-route', {
                     params: { coords: coordStr },
                     timeout: 8000
                 });
                 if (res.data?.success && res.data.data?.coordinates?.length > 0) {
-                    // BE trả về [lng, lat] → Leaflet cần [lat, lng]
+                    // BE trả về [lng, lat] → wrapper cần [lat, lng]
                     const coords = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                    this.dang_tai_osrm = false;
+                    this.dang_tai_valhalla = false;
                     if (typeof callback === 'function') {
                         callback(coords);
                     }
                     return;
                 }
             } catch (err) {
-                console.warn('Lỗi proxy OSRM qua BE, thử OSRM trực tiếp:', err);
+                console.warn('Lỗi proxy Valhalla qua BE, thử Valhalla trực tiếp:', err);
             }
 
-            // 2. Fallback: gọi OSRM trực tiếp nếu proxy BE lỗi
+            // 2. Fallback: gọi Valhalla trực tiếp nếu proxy BE lỗi
             try {
-                const coordStr = points.map(p => {
-                    const lng = p.kinh_do !== undefined ? p.kinh_do : p.lng;
-                    const lat = p.vi_do !== undefined ? p.vi_do : p.lat;
-                    return `${lng},${lat}`;
-                }).join(';');
-                const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
-                const res = await fetch(url);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.code === 'Ok' && data.routes?.[0]?.geometry?.coordinates) {
-                        const coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
-                        this.dang_tai_osrm = false;
-                        if (coords.length > 0 && typeof callback === 'function') {
-                            callback(coords);
-                            return;
-                        }
+                const data = await fetchValhallaDirectRoute(coordStr);
+                if (data?.coordinates?.length > 0) {
+                    const coords = data.coordinates.map(c => [c[1], c[0]]);
+                    this.dang_tai_valhalla = false;
+                    if (typeof callback === 'function') {
+                        callback(coords);
+                        return;
                     }
                 }
             } catch (err2) {
-                console.warn('Lỗi kết nối OSRM trực tiếp:', err2);
+                console.warn('Lỗi kết nối Valhalla trực tiếp:', err2);
             }
-            this.dang_tai_osrm = false;
+            this.dang_tai_valhalla = false;
         },
         moModalQuyChuan() {
             this.hien_modal_quy_chuan = true;

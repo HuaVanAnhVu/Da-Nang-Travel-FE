@@ -1194,7 +1194,7 @@ export default {
                     }).addTo(banDo);
 
                     const chuoiToaDo = danhSachDiem.map(c => `${c.kinh_do},${c.vi_do}`).join(';');
-                    api.get('/api/thoi-tiet/osrm-route', { params: { coords: chuoiToaDo }, timeout: 5000 })
+                    api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 5000 })
                         .then(res => {
                             if (res.data?.success && res.data.data?.coordinates?.length > 0 && this.banDoChiTietTour) {
                                 banDo.removeLayer(duongNoiDuPhong);

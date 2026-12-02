@@ -482,7 +482,7 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 
 export default {
     name: 'DiemDenYeuThichComponent',
@@ -817,14 +817,13 @@ export default {
                         dashArray: '6, 6'
                     }).addTo(this._lopTuyenBanDoNho);
 
-                    // Thử lấy đường đi thực tế từ OSRM nếu khả dụng
+                    // Thử lấy đường đi thực tế từ Valhalla nếu khả dụng
                     const chuoiToaDo = dsDiemDaSapXep.map(p => `${p.kinh_do},${p.vi_do}`).join(';');
-                    fetch(`https://router.project-osrm.org/route/v1/driving/${chuoiToaDo}?overview=full&geometries=geojson`)
-                        .then(r => r.json())
+                    fetchValhallaDirectRoute(chuoiToaDo)
                         .then(duLieu => {
                             if (!this.daToiUuLoTrinh || !this._lopTuyenBanDoNho) return;
-                            if (duLieu && duLieu.routes && duLieu.routes[0] && duLieu.routes[0].geometry && duLieu.routes[0].geometry.coordinates) {
-                                const toaDoDuong = duLieu.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+                            if (duLieu && duLieu.coordinates && duLieu.coordinates.length > 0) {
+                                const toaDoDuong = duLieu.coordinates.map(c => [c[1], c[0]]);
                                 this._lopTuyenBanDoNho.clearLayers();
                                 banDoLib.polyline(toaDoDuong, {
                                     color: '#0284C7',
@@ -833,13 +832,13 @@ export default {
                                     lineJoin: 'round',
                                     lineCap: 'round'
                                 }).addTo(this._lopTuyenBanDoNho);
-                                if (duLieu.routes[0].distance) {
-                                    this.soKmToiUu = duLieu.routes[0].distance / 1000;
+                                if (duLieu.distance) {
+                                    this.soKmToiUu = duLieu.distance / 1000;
                                 }
                             }
                         })
                         .catch(() => {
-                            // Giữ nguyên đường nối duongNoiDuPhong nếu OSRM không phản hồi
+                            // Giữ nguyên đường nối duongNoiDuPhong nếu Valhalla không phản hồi
                             void duongNoiDuPhong;
                         });
                 }

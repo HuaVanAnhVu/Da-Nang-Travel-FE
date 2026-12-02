@@ -1,11 +1,8 @@
 <template>
-    <aside 
-        class="capsule-sidebar" 
-        :class="{ 
-            'capsule-expanded': isExpanded, 
-            'capsule-mobile-open': isOpen 
-        }"
-    >
+    <aside class="capsule-sidebar" :class="{
+        'capsule-expanded': isExpanded,
+        'capsule-mobile-open': isOpen
+    }">
         <!-- 1. Top Header: Logo & Toggle Button -->
         <div class="capsule-header">
             <router-link to="/admin/thong-ke" class="brand-box text-decoration-none" title="Trang chủ Quản trị viên">
@@ -26,12 +23,8 @@
             </router-link>
 
             <!-- Toggle Button ">" at top beside logo -->
-            <button 
-                class="capsule-toggle-tab" 
-                type="button" 
-                @click="isOpen ? dongThanhBen() : chuyenTrangThaiMoRong()"
-                :title="hienDayDu ? 'Thu gọn menu (<)' : 'Mở rộng menu (>)'"
-            >
+            <button class="capsule-toggle-tab" type="button" @click="isOpen ? dongThanhBen() : chuyenTrangThaiMoRong()"
+                :title="hienDayDu ? 'Thu gọn menu (<)' : 'Mở rộng menu (>)'">
                 <i class="bx" :class="hienDayDu ? 'bx-chevron-left' : 'bx-chevron-right'"></i>
             </button>
         </div>
@@ -41,8 +34,10 @@
             <nav class="capsule-nav">
                 <!-- GROUP 1: TỔNG QUAN -->
                 <div class="capsule-section-title" v-show="hienDayDu">TỔNG QUAN</div>
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Thống Kê & Báo Cáo')" @mouseleave="anChuThich">
-                    <router-link to="/admin/thong-ke" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Thống Kê & Báo Cáo' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Thống Kê & Báo Cáo')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/thong-ke" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Thống Kê & Báo Cáo' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-bar-chart-alt-2"></i>
                         </span>
@@ -52,8 +47,10 @@
 
                 <!-- GROUP 2: TÀI KHOẢN & PHÂN QUYỀN -->
                 <div class="capsule-section-title" v-show="hienDayDu">TÀI KHOẢN &amp; PHÂN QUYỀN</div>
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Hồ Sơ Của Tôi')" @mouseleave="anChuThich">
-                    <router-link to="/admin/ho-so-ca-nhan" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Hồ Sơ Của Tôi' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Hồ Sơ Của Tôi')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/ho-so-ca-nhan" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Hồ Sơ Của Tôi' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-user-circle"></i>
                         </span>
@@ -61,8 +58,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Quản Lý Quản Trị Viên')" @mouseleave="anChuThich">
-                    <router-link to="/admin/tai-khoan-admin" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Quản Lý Quản Trị Viên' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Quản Lý Quản Trị Viên')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/tai-khoan-admin" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Quản Lý Quản Trị Viên' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-user-pin"></i>
                         </span>
@@ -70,8 +69,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Quản Lý Chức Vụ')" @mouseleave="anChuThich">
-                    <router-link to="/admin/chuc-vu" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Quản Lý Chức Vụ' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Quản Lý Chức Vụ')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/chuc-vu" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc"
+                        :title="!hienDayDu ? 'Quản Lý Chức Vụ' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-id-card"></i>
                         </span>
@@ -79,8 +80,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Phân Quyền Hệ Thống')" @mouseleave="anChuThich">
-                    <router-link to="/admin/phan-quyen" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Phân Quyền Hệ Thống' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Phân Quyền Hệ Thống')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/phan-quyen" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Phân Quyền Hệ Thống' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-shield-quarter"></i>
                         </span>
@@ -88,8 +91,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Chức Năng Hệ Thống')" @mouseleave="anChuThich">
-                    <router-link to="/admin/chuc-nang" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Chức Năng Hệ Thống' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Chức Năng Hệ Thống')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/chuc-nang" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Chức Năng Hệ Thống' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-layer"></i>
                         </span>
@@ -97,8 +102,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Tài Khoản Người Dùng')" @mouseleave="anChuThich">
-                    <router-link to="/admin/nguoi-dung" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Tài Khoản Người Dùng' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Tài Khoản Người Dùng')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/nguoi-dung" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Tài Khoản Người Dùng' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-group"></i>
                         </span>
@@ -108,8 +115,10 @@
 
                 <!-- GROUP 3: ĐỐI TÁC & KIỂM DUYỆT -->
                 <div class="capsule-section-title" v-show="hienDayDu">ĐỐI TÁC &amp; KIỂM DUYỆT</div>
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Xét Duyệt Đối Tác')" @mouseleave="anChuThich">
-                    <router-link to="/admin/doi-tac" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Xét Duyệt Đối Tác' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Xét Duyệt Đối Tác')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/doi-tac" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc"
+                        :title="!hienDayDu ? 'Xét Duyệt Đối Tác' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-building-house"></i>
                         </span>
@@ -117,8 +126,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Kiểm Duyệt Tour Du Lịch')" @mouseleave="anChuThich">
-                    <router-link to="/admin/tour" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Kiểm Duyệt Tour Du Lịch' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Kiểm Duyệt Tour Du Lịch')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/tour" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc"
+                        :title="!hienDayDu ? 'Kiểm Duyệt Tour Du Lịch' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-flag"></i>
                         </span>
@@ -126,8 +137,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Địa Điểm Đề Xuất (POI)')" @mouseleave="anChuThich">
-                    <router-link to="/admin/de-xuat-dia-diem" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Địa Điểm Đề Xuất (POI)' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Địa Điểm Đề Xuất (POI)')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/de-xuat-dia-diem" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Địa Điểm Đề Xuất (POI)' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-map-pin"></i>
                         </span>
@@ -135,8 +148,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Đánh Giá & Bình Luận')" @mouseleave="anChuThich">
-                    <router-link to="/admin/danh-gia" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Đánh Giá & Bình Luận' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Đánh Giá & Bình Luận')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/danh-gia" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Đánh Giá & Bình Luận' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-message-square-detail"></i>
                         </span>
@@ -144,8 +159,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Báo Cáo Vi Phạm')" @mouseleave="anChuThich">
-                    <router-link to="/admin/bao-cao-vi-pham" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Báo Cáo Vi Phạm' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Báo Cáo Vi Phạm')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/bao-cao-vi-pham" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Báo Cáo Vi Phạm' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-error-circle"></i>
                         </span>
@@ -155,8 +172,10 @@
 
                 <!-- GROUP 4: KHO DỮ LIỆU ĐÀ NẴNG -->
                 <div class="capsule-section-title" v-show="hienDayDu">KHO DỮ LIỆU ĐÀ NẴNG</div>
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Kho Địa Điểm')" @mouseleave="anChuThich">
-                    <router-link to="/admin/kho-dia-diem" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Kho Địa Điểm' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Kho Địa Điểm')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/kho-dia-diem" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Kho Địa Điểm' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-map-alt"></i>
                         </span>
@@ -164,8 +183,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Danh Mục Địa Điểm')" @mouseleave="anChuThich">
-                    <router-link to="/admin/danh-muc-dia-diem" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Danh Mục Địa Điểm' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Danh Mục Địa Điểm')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/danh-muc-dia-diem" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Danh Mục Địa Điểm' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-category-alt"></i>
                         </span>
@@ -173,8 +194,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Thẻ Sở Thích (Tags)')" @mouseleave="anChuThich">
-                    <router-link to="/admin/tag" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Thẻ Sở Thích (Tags)' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Thẻ Sở Thích (Tags)')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/tag" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc"
+                        :title="!hienDayDu ? 'Thẻ Sở Thích (Tags)' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-purchase-tag-alt"></i>
                         </span>
@@ -182,8 +205,10 @@
                     </router-link>
                 </div>
 
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Voucher Sàn')" @mouseleave="anChuThich">
-                    <router-link to="/admin/voucher" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Voucher Sàn' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Voucher Sàn')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/voucher" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc"
+                        :title="!hienDayDu ? 'Voucher Sàn' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-gift"></i>
                         </span>
@@ -193,8 +218,10 @@
 
                 <!-- GROUP 5: CẤU HÌNH & HỆ THỐNG -->
                 <div class="capsule-section-title" v-show="hienDayDu">CẤU HÌNH &amp; HỆ THỐNG</div>
-                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Tham Số Thuật Toán AI')" @mouseleave="anChuThich">
-                    <router-link to="/admin/thuat-toan-ai" class="capsule-nav-link" active-class="active" @click="xuLyChonMuc" :title="!hienDayDu ? 'Tham Số Thuật Toán AI' : ''">
+                <div class="nav-item-wrapper" @mouseenter="hienChuThich($event, 'Tham Số Thuật Toán AI')"
+                    @mouseleave="anChuThich">
+                    <router-link to="/admin/thuat-toan-ai" class="capsule-nav-link" active-class="active"
+                        @click="xuLyChonMuc" :title="!hienDayDu ? 'Tham Số Thuật Toán AI' : ''">
                         <span class="nav-icon-circle">
                             <i class="bx bx-chip"></i>
                         </span>
@@ -206,8 +233,10 @@
 
         <!-- 3. Bottom Footer: Logout Button -->
         <div class="capsule-footer">
-            <div class="nav-item-wrapper w-100" @mouseenter="hienChuThich($event, 'Đăng Xuất An Toàn')" @mouseleave="anChuThich">
-                <a href="javascript:;" class="capsule-nav-link logout-link" @click="xuLyDangXuat" :title="!hienDayDu ? 'Đăng Xuất An Toàn' : ''">
+            <div class="nav-item-wrapper w-100" @mouseenter="hienChuThich($event, 'Đăng Xuất An Toàn')"
+                @mouseleave="anChuThich">
+                <a href="javascript:;" class="capsule-nav-link logout-link" @click="xuLyDangXuat"
+                    :title="!hienDayDu ? 'Đăng Xuất An Toàn' : ''">
                     <span class="nav-icon-circle">
                         <i class="bx bx-log-out"></i>
                     </span>
@@ -217,12 +246,8 @@
         </div>
 
         <!-- Floating Pill Tooltip in Collapsed Mode (Direct child of capsule-sidebar to prevent overflow clipping) -->
-        <div 
-            class="capsule-floating-tooltip" 
-            :class="{ 'show': chuThichDangHien.hienThi }"
-            :style="{ top: chuThichDangHien.viTriTren + 'px' }"
-            v-if="!isExpanded"
-        >
+        <div class="capsule-floating-tooltip" :class="{ 'show': chuThichDangHien.hienThi }"
+            :style="{ top: chuThichDangHien.viTriTren + 'px' }" v-if="!isExpanded">
             {{ chuThichDangHien.noiDung }}
         </div>
     </aside>
@@ -249,7 +274,8 @@ export default {
                 viTriTren: 0
             }
         };
-    },    computed: {
+    },
+    computed: {
         hienDayDu() {
             return Boolean(this.isExpanded || this.isOpen);
         }
@@ -320,8 +346,8 @@ export default {
     flex-direction: column;
     z-index: 1040;
     transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                border-radius 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        border-radius 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     border: 1px solid rgba(23, 190, 187, 0.24);
     color: #F5F7FA;
 }
@@ -438,6 +464,7 @@ export default {
 .capsule-scrollable::-webkit-scrollbar {
     width: 3px;
 }
+
 .capsule-scrollable::-webkit-scrollbar-thumb {
     background-color: rgba(23, 190, 187, 0.35);
     border-radius: 3px;
@@ -618,6 +645,10 @@ export default {
     .capsule-sidebar.capsule-mobile-open {
         transform: translateX(0);
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .capsule-toggle-tab {
+        display: none !important;
     }
 }
 </style>

@@ -87,7 +87,22 @@
                                 msg.role === 'user' ? 'chat-bubble-user text-white' : 'chat-bubble-bot border text-dark'
                             ]"
                         >
-                            {{ msg.content }}
+                            <template v-if="msg.role === 'assistant' && msg.places && msg.places.length">
+                                <template v-for="(part, pIdx) in parseMessageParts(msg)" :key="pIdx">
+                                    <button
+                                        v-if="part.type === 'place'"
+                                        type="button"
+                                        class="inline-place-link"
+                                        :title="'Xem chi tiết ' + part.place.ten_dia_diem"
+                                        @click="goToPlace(part.place)"
+                                    >
+                                        <i class="bx bx-map-pin"></i>
+                                        <span>{{ part.text }}</span>
+                                    </button>
+                                    <span v-else>{{ part.text }}</span>
+                                </template>
+                            </template>
+                            <template v-else>{{ msg.content }}</template>
                         </div>
 
                         <!-- Related Places from DB -->
@@ -95,23 +110,32 @@
                             <div
                                 v-for="place in msg.places"
                                 :key="place.ma_dia_diem"
-                                class="chat-rec-card p-2 flex-shrink-0 border bg-white"
+                                class="chat-rec-card p-2 flex-shrink-0 border bg-white d-flex flex-column justify-content-between"
                                 @click="goToPlace(place)"
                             >
-                                <div class="fw-bold text-truncate font-12 text-dark">{{ place.ten_dia_diem }}</div>
-                                <div class="text-muted text-truncate font-11 mb-1">{{ place.dia_chi || 'Đà Nẵng' }}</div>
-                                <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
-                                    <span class="badge bg-warning text-dark font-10 rounded-pill">
-                                        ★ {{ place.rating || 4.8 }}
-                                    </span>
-                                    <span class="font-10 fw-semibold text-primary">
-                                        {{ place.gia_tham_khao > 0 ? formatVnd(place.gia_tham_khao) : 'Miễn phí' }}
-                                    </span>
+                                <div>
+                                    <div v-if="place.hinh_anh" class="chat-place-thumb-wrap mb-1">
+                                        <img :src="place.hinh_anh" :alt="place.ten_dia_diem" class="chat-place-thumb" loading="lazy" />
+                                    </div>
+                                    <div class="fw-bold text-truncate font-12 text-dark" :title="place.ten_dia_diem">{{ place.ten_dia_diem }}</div>
+                                    <div class="text-muted text-truncate font-11 mb-1" :title="place.dia_chi">{{ place.dia_chi || 'Đà Nẵng' }}</div>
+                                    <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                                        <span class="badge bg-warning text-dark font-10 rounded-pill">
+                                            ★ {{ place.rating || 4.8 }}
+                                        </span>
+                                        <span class="font-10 fw-semibold text-primary">
+                                            {{ place.gia_tham_khao > 0 ? formatVnd(place.gia_tham_khao) : 'Miễn phí' }}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div class="font-10 fw-semibold text-primary d-flex align-items-center justify-content-between pt-1 border-top">
-                                    <span>{{ place.gio_mo_cua ? `${place.gio_mo_cua} - ${place.gio_dong_cua || 'Tối'}` : 'Xem điểm đến' }}</span>
-                                    <span>Chi tiết →</span>
-                                </div>
+                                <button
+                                    type="button"
+                                    class="btn btn-xs btn-place-detail w-100 rounded-pill font-10 fw-bold mt-1 d-flex align-items-center justify-content-center gap-1"
+                                    @click.stop="goToPlace(place)"
+                                >
+                                    <span>Xem chi tiết</span>
+                                    <i class="bx bx-right-arrow-alt font-12"></i>
+                                </button>
                             </div>
                         </div>
 
@@ -219,6 +243,57 @@ export default {
             const num = Number(val || 0);
             if (!num) return '0đ';
             return new Intl.NumberFormat('vi-VN').format(num) + 'đ';
+        },
+        parseMessageParts(msg) {
+            const text = String(msg?.content || '');
+            const places = Array.isArray(msg?.places) ? msg.places : [];
+            if (!text || places.length === 0) {
+                return [{ type: 'text', text }];
+            }
+
+            const candidates = [];
+            for (const place of places) {
+                const fullName = String(place?.ten_dia_diem || '').trim();
+                if (!fullName) continue;
+                candidates.push({ term: fullName, place });
+                const shortMatch = fullName.match(/^([^-–(]+)/);
+                if (shortMatch && shortMatch[1]) {
+                    const shortName = shortMatch[1].trim();
+                    if (shortName.length >= 4 && shortName.toLowerCase() !== fullName.toLowerCase()) {
+                        candidates.push({ term: shortName, place });
+                    }
+                }
+            }
+
+            if (candidates.length === 0) {
+                return [{ type: 'text', text }];
+            }
+
+            candidates.sort((a, b) => b.term.length - a.term.length);
+            const escapedTerms = candidates.map(c => c.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+
+            const parts = [];
+            let lastIdx = 0;
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                if (match.index > lastIdx) {
+                    parts.push({ type: 'text', text: text.slice(lastIdx, match.index) });
+                }
+                const matchedText = match[0];
+                const found = candidates.find(c => c.term.toLowerCase() === matchedText.toLowerCase());
+                if (found) {
+                    parts.push({ type: 'place', text: matchedText, place: found.place });
+                } else {
+                    parts.push({ type: 'text', text: matchedText });
+                }
+                lastIdx = regex.lastIndex;
+            }
+            if (lastIdx < text.length) {
+                parts.push({ type: 'text', text: text.slice(lastIdx) });
+            }
+
+            return parts.length ? parts : [{ type: 'text', text }];
         },
         goToPlace(place) {
             if (!place?.ma_dia_diem) return;
@@ -376,7 +451,7 @@ export default {
 }
 
 .chat-rec-card {
-    width: 176px;
+    width: 184px;
     border-radius: 16px !important;
     border-color: #D2E5EE !important;
     cursor: pointer;
@@ -387,6 +462,59 @@ export default {
     border-color: #17BEBB !important;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(18, 103, 130, 0.14);
+}
+
+.inline-place-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+    margin: 0 1px;
+    border: 1px solid #BAE6FD;
+    border-radius: 999px;
+    background-color: #F0F9FF;
+    color: #0369A1;
+    font-weight: 700;
+    font-size: inherit;
+    line-height: 1.35;
+    cursor: pointer;
+    vertical-align: baseline;
+    transition: all 0.15s ease;
+}
+
+.inline-place-link:hover {
+    background-color: #0284C7;
+    border-color: #0284C7;
+    color: #FFFFFF;
+}
+
+.chat-place-thumb-wrap {
+    width: 100%;
+    height: 76px;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #E7F5F9;
+}
+
+.chat-place-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.btn-place-detail {
+    background-color: #E7F5F9;
+    color: #126782;
+    border: 1px solid #CBE5EE;
+    padding: 4px 8px;
+    transition: all 0.15s ease;
+}
+
+.btn-place-detail:hover {
+    background-color: #126782;
+    color: #FFFFFF;
+    border-color: #126782;
 }
 
 .chatbot-footer {
