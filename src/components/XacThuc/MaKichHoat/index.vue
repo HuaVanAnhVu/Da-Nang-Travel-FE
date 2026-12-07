@@ -97,7 +97,7 @@
               type="text"
               inputmode="numeric"
               pattern="[0-9]*"
-              maxlength="2"
+              maxlength="8"
               class="otp-single-box"
               :class="{ 'filled': cacSoOtp[chiSo] !== '' }"
               :value="cacSoOtp[chiSo]"
@@ -200,6 +200,30 @@ export default {
         return;
       }
 
+      // Hỗ trợ tự rải nhiều chữ số khi người dùng dán hoặc trình duyệt tự điền (autofill)
+      if (chuSo.length > 1) {
+        const danhSach = chuSo.slice(0, 8 - viTri).split('');
+        danhSach.forEach((so, offset) => {
+          if (viTri + offset < 8) {
+            this.cacSoOtp[viTri + offset] = so;
+          }
+        });
+        this.$nextTick(() => {
+          const cacOInput = this.layDanhSachOInput();
+          if (cacOInput) {
+            cacOInput.forEach((oInput, chiSo) => {
+              oInput.value = this.cacSoOtp[chiSo] || '';
+            });
+            const dich = Math.min(viTri + danhSach.length, 7);
+            if (cacOInput[dich]) {
+              cacOInput[dich].focus();
+              cacOInput[dich].select();
+            }
+          }
+        });
+        return;
+      }
+
       // Chỉ lấy đúng 1 chữ số cuối cùng người dùng vừa bấm
       const kyTu = chuSo.slice(-1);
       this.cacSoOtp[viTri] = kyTu;
@@ -262,8 +286,13 @@ export default {
         return;
       }
 
-      // Các phím điều khiển hệ thống hợp lệ
-      if (['Tab', 'Enter', 'Delete', 'Home', 'End'].includes(suKien.key) || suKien.ctrlKey || suKien.metaKey) {
+      // Các phím điều khiển hệ thống và bộ gõ tiếng Việt (Unikey / EVKey / IME) hợp lệ
+      if (
+        ['Tab', 'Enter', 'Delete', 'Home', 'End', 'Process', 'Unidentified'].includes(suKien.key) ||
+        suKien.isComposing ||
+        suKien.ctrlKey ||
+        suKien.metaKey
+      ) {
         return;
       }
 
@@ -345,8 +374,11 @@ export default {
         if (phanHoi.data.status == 1) {
           this.hienThongBao(phanHoi.data.message || 'Xác thực tài khoản thành công! Bạn có thể đăng nhập ngay.', 'success');
           setTimeout(() => {
-            this.$router.push('/dang-nhap');
-          }, 1200);
+            this.$router.push({
+              path: '/dang-nhap',
+              query: { email: emailDaCat }
+            });
+          }, 1000);
         } else {
           this.hienThongBao(phanHoi.data.message || 'Mã xác thực không hợp lệ hoặc đã hết hạn.', 'error');
         }
@@ -373,8 +405,18 @@ export default {
       api.post('/api/gui-lai-ma', { email: emailDaCat })
         .then(phanHoi => {
           if (phanHoi.data.status == 1) {
-            this.hienThongBao(phanHoi.data.message || 'Đã gửi lại mã xác thực 8 số thành công! Vui lòng mở hộp thư email để kiểm tra.', 'success');
-            this.xoaHetMa();
+            if (phanHoi.data.auto_activated) {
+              this.hienThongBao(phanHoi.data.message, 'success');
+              setTimeout(() => {
+                this.$router.push({
+                  path: '/dang-nhap',
+                  query: { email: emailDaCat }
+                });
+              }, 1000);
+            } else {
+              this.hienThongBao(phanHoi.data.message || 'Đã gửi lại mã xác thực 8 số thành công! Vui lòng mở hộp thư email để kiểm tra.', 'success');
+              this.xoaHetMa();
+            }
           } else {
             this.hienThongBao(phanHoi.data.message || 'Không thể gửi lại mã!', 'error');
           }

@@ -13,12 +13,15 @@ const routes = [
         meta: { layout: 'blank' }
     },
     { path: '/login', redirect: '/dang-nhap' },
+    { path: '/client/dang-nhap', redirect: '/dang-nhap' },
     {
         path: '/dang-ky',
         name: 'DangKy',
         component: () => import('../components/XacThuc/DangNhap/index.vue'),
         meta: { layout: 'blank' }
     },
+    { path: '/register', redirect: '/dang-ky' },
+    { path: '/client/dang-ky', redirect: '/dang-ky' },
     {
         path: '/kich-hoat',
         name: 'KichHoat',

@@ -276,7 +276,12 @@ export default {
   },
   watch: {
     '$route.path'(duongDanMoi) {
-      this.laDangKy = (duongDanMoi === '/dang-ky');
+      this.laDangKy = (duongDanMoi === '/dang-ky' || (this.$route.query && this.$route.query.mode === 'register'));
+    },
+    '$route.query.email'(emailMoi) {
+      if (emailMoi && typeof emailMoi === 'string') {
+        this.dangNhap.email = emailMoi.trim();
+      }
     },
     '$route.query.redirect'(chuyenHuongMoi) {
       if (chuyenHuongMoi) {
@@ -285,7 +290,10 @@ export default {
     }
   },
   mounted() {
-    this.laDangKy = (this.$route.path === '/dang-ky');
+    this.laDangKy = (this.$route.path === '/dang-ky' || (this.$route.query && this.$route.query.mode === 'register'));
+    if (this.$route.query && typeof this.$route.query.email === 'string' && this.$route.query.email.trim()) {
+      this.dangNhap.email = this.$route.query.email.trim();
+    }
     if (this.$route.query && this.$route.query.redirect) {
       this.kiemTraThongBaoChuyenHuong(this.$route.query.redirect);
     }
@@ -421,7 +429,8 @@ export default {
     },
     dangKyTaiKhoan() {
       const hoTen = (this.dangKy.ho_va_ten || '').trim();
-      const email = (this.dangKy.email || '').trim();
+      const email = (this.dangKy.email || '').trim().toLowerCase();
+      const soDienThoai = (this.dangKy.so_dien_thoai || '').replace(/\s+/g, '').trim();
       const matKhau = this.dangKy.mat_khau || '';
       const xacNhan = this.dangKy.xac_nhan_mk || '';
 
@@ -436,6 +445,10 @@ export default {
       const bieuThucEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!bieuThucEmail.test(email)) {
         this.hienThongBao('Địa chỉ email không đúng định dạng!', 'warning');
+        return;
+      }
+      if (soDienThoai && soDienThoai.length > 20) {
+        this.hienThongBao('Số điện thoại không được vượt quá 20 ký tự!', 'warning');
         return;
       }
       if (!matKhau) {
@@ -461,20 +474,42 @@ export default {
 
       this.dangTai = true;
 
-      api.post('/api/dang-ky', this.dangKy)
+      api.post('/api/dang-ky', {
+        ho_va_ten: hoTen,
+        email: email,
+        so_dien_thoai: soDienThoai || null,
+        mat_khau: matKhau,
+        xac_nhan_mk: xacNhan
+      })
         .then(phanHoi => {
+          if (!phanHoi || typeof phanHoi.data !== 'object' || phanHoi.data === null) {
+            this.hienThongBao('Máy chủ API chưa phản hồi đúng định dạng JSON. Vui lòng kiểm tra kết nối Backend!', 'error');
+            return;
+          }
           if (phanHoi.data.status == 1) {
-            this.hienThongBao(phanHoi.data.message || 'Đăng ký tài khoản thành công! Mã xác thực 8 số đã gửi về email.', 'success');
-            setTimeout(() => {
-              this.$router.push({
-                path: '/kich-hoat',
-                query: {
-                  email: this.dangKy.email.trim()
-                }
-              });
-            }, 1200);
+            if (phanHoi.data.auto_activated) {
+              this.hienThongBao(phanHoi.data.message || 'Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay.', 'success');
+              this.dangNhap.email = email;
+              this.dangNhap.mat_khau = matKhau;
+              setTimeout(() => {
+                this.chuyenCheDo(false);
+              }, 800);
+            } else {
+              this.hienThongBao(phanHoi.data.message || 'Đăng ký tài khoản thành công! Mã xác thực 8 số đã gửi về email.', 'success');
+              setTimeout(() => {
+                this.$router.push({
+                  path: '/kich-hoat',
+                  query: {
+                    email: email
+                  }
+                });
+              }, 1000);
+            }
           } else {
             this.hienThongBao(phanHoi.data.message || 'Đăng ký thất bại!', 'error');
+            if (phanHoi.data.already_registered) {
+              this.dangNhap.email = email;
+            }
           }
         })
         .catch(loi => {
@@ -486,10 +521,10 @@ export default {
             } else if (duLieuLoi.message) {
               this.hienThongBao(duLieuLoi.message, 'error');
             } else {
-              this.hienThongBao('Đã có lỗi xảy ra, vui lòng thử lại sau!', 'error');
+              this.hienThongBao('Đã có lỗi xảy ra khi đăng ký, vui lòng thử lại!', 'error');
             }
           } else {
-            this.hienThongBao('Không thể kết nối đến máy chủ. Vui lòng thử lại sau!', 'error');
+            this.hienThongBao('Không thể kết nối đến máy chủ Backend (kiểm tra php artisan serve cổng 8000)!', 'error');
           }
         })
         .finally(() => {
@@ -566,7 +601,7 @@ export default {
   overflow: hidden;
   width: 100%;
   max-width: 900px;
-  min-height: 560px;
+  min-height: 620px;
 }
 
 /* Form Container Chung */
@@ -574,6 +609,7 @@ export default {
   position: absolute;
   top: 0;
   height: 100%;
+  overflow-y: auto;
   transition: all 0.65s cubic-bezier(0.77, 0, 0.175, 1);
   display: flex;
   align-items: center;
@@ -845,6 +881,7 @@ export default {
   width: 50%;
   height: 100%;
   overflow: hidden;
+  pointer-events: none;
   transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1), border-radius 0.65s cubic-bezier(0.77, 0, 0.175, 1);
   z-index: 100;
   /* Lượn cong bên trái khi ở chế độ Đăng Nhập */
@@ -907,6 +944,7 @@ export default {
 
 .overlay-content {
   max-width: 300px;
+  pointer-events: auto;
 }
 
 .overlay-badge {

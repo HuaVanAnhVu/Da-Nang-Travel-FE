@@ -382,12 +382,14 @@
                                 <template v-if="don.trang_thai === 'cho_xac_nhan'">
                                     <button 
                                         class="btn btn-outline-danger-semantic btn-sm rounded-3 px-3 font-12 fw-semibold"
+                                        :disabled="dangXuLyDonId === (don.id || don.ma_dat_tour)"
                                         @click.stop="tuChoiDon(don)"
                                     >
                                         <i class="bx bx-x me-1"></i> Từ Chối Đơn
                                     </button>
                                     <button 
                                         class="btn btn-emerald-primary btn-sm text-white rounded-3 px-3 font-12 fw-semibold shadow-sm"
+                                        :disabled="dangXuLyDonId === (don.id || don.ma_dat_tour)"
                                         @click.stop="xacNhanDatCho(don)"
                                     >
                                         <i class="bx bx-check-circle me-1"></i> Xác Nhận Đặt Chỗ (Xuất E-ticket QR)
@@ -398,15 +400,17 @@
                                 <template v-else-if="don.trang_thai === 'cho_doi_soat'">
                                     <button 
                                         class="btn btn-outline-secondary btn-sm rounded-3 px-3 font-12 fw-semibold"
+                                        :disabled="dangXuLyDonId === (don.id || don.ma_dat_tour)"
                                         @click.stop="kiemTraSaoKe(don)"
                                     >
                                         <i class="bx bx-receipt me-1"></i> Kiểm Tra Sao Kê
                                     </button>
                                     <button 
                                         class="btn btn-emerald-primary btn-sm text-white rounded-3 px-3 font-12 fw-semibold shadow-sm"
+                                        :disabled="dangXuLyDonId === (don.id || don.ma_dat_tour)"
                                         @click.stop="xacNhanNhanTien(don)"
                                     >
-                                        <i class="bx bx-check me-1"></i> Xác Nhận Đã Nhận Tiền
+                                        <i class="bx bx-check me-1"></i> {{ dangXuLyDonId === (don.id || don.ma_dat_tour) ? 'Đang xử lý...' : 'Xác Nhận Đã Nhận Tiền' }}
                                     </button>
                                 </template>
 
@@ -414,9 +418,10 @@
                                 <template v-else-if="don.trang_thai === 'da_xac_nhan'">
                                     <button 
                                         class="btn btn-outline-secondary btn-sm rounded-3 px-3 font-12 fw-semibold"
+                                        :disabled="dangXuLyDonId === (don.id || don.ma_dat_tour)"
                                         @click.stop="guiEmailVe(don)"
                                     >
-                                        <i class="bx bx-envelope me-1"></i> Gửi lại vé qua email
+                                        <i class="bx bx-envelope me-1"></i> {{ dangXuLyDonId === (don.id || don.ma_dat_tour) ? 'Đang gửi...' : 'Gửi lại vé qua email' }}
                                     </button>
                                 </template>
 
@@ -424,9 +429,10 @@
                                 <template v-else-if="don.trang_thai === 'yeu_cau_huy'">
                                     <button 
                                         class="btn btn-emerald-primary btn-sm text-white rounded-3 px-4 font-12 fw-semibold shadow-sm"
+                                        :disabled="dangXuLyDonId === (don.id || don.ma_dat_tour)"
                                         @click.stop="pheDuyetHoanTien(don)"
                                     >
-                                        <i class="bx bx-check-double me-1"></i> Phê Duyệt Hoàn Tiền Tự Động
+                                        <i class="bx bx-check-double me-1"></i> {{ dangXuLyDonId === (don.id || don.ma_dat_tour) ? 'Đang xử lý...' : 'Phê Duyệt Hoàn Tiền Tự Động' }}
                                     </button>
                                 </template>
                             </div>
@@ -743,7 +749,7 @@
         </div>
 
         <!-- MODAL 1: Quét Mã QR Check-in -->
-        <div class="modal fade" id="modalScanQR" ref="modalScanQR" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalScanQR" ref="modalScanQR" tabindex="-1" aria-hidden="true" @click.self="dongModalScanQR">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
                     <div class="modal-header p-4 bg-light border-bottom d-flex justify-content-between align-items-center">
@@ -756,7 +762,7 @@
                                 <small class="text-muted">Kiểm soát vé du khách tại bến xe / cảng tàu</small>
                             </div>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="dongModalScanQR"></button>
                     </div>
 
                     <div class="modal-body p-4 text-center">
@@ -769,21 +775,23 @@
                         <div class="mb-3">
                             <label class="form-label font-12 fw-bold text-dark text-start w-100">Hoặc nhập mã vé E-ticket thủ công:</label>
                             <div class="input-group input-group-sm">
-                                <input type="text" class="form-control font-monospace text-uppercase" v-model="maTicketNhapTay" placeholder="ETK-..." />
-                                <button class="btn btn-emerald-primary text-white px-3" @click="kiemTraMaTicket">Kiểm Tra</button>
+                                <input type="text" class="form-control font-monospace text-uppercase" v-model="maTicketNhapTay" placeholder="ETK-..." @keyup.enter="kiemTraMaTicket" />
+                                <button class="btn btn-emerald-primary text-white px-3" :disabled="dangKiemTraTicket" @click="kiemTraMaTicket">
+                                    {{ dangKiemTraTicket ? 'Đang kiểm tra...' : 'Kiểm Tra' }}
+                                </button>
                             </div>
                         </div>
                     </div>
 
                     <div class="modal-footer p-3 bg-light border-top d-flex justify-content-end">
-                        <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Đóng</button>
+                        <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal" @click="dongModalScanQR">Đóng</button>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- MODAL 2: Xác Nhận Đặt Chỗ (Xuất E-ticket) -->
-        <div class="modal fade" id="modalXacNhan" ref="modalXacNhan" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalXacNhan" ref="modalXacNhan" tabindex="-1" aria-hidden="true" @click.self="dongModalXacNhan">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
                     <div class="modal-header p-4 bg-light border-bottom d-flex justify-content-between align-items-center">
@@ -796,7 +804,7 @@
                                 <small class="text-muted">Đơn {{ donThaoTac?.ma_don }}</small>
                             </div>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="dongModalXacNhan"></button>
                     </div>
 
                     <div class="modal-body p-4">
@@ -816,9 +824,9 @@
                     </div>
 
                     <div class="modal-footer p-3 bg-light border-top d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Hủy</button>
-                        <button type="button" class="btn btn-sm btn-emerald-primary text-white px-4 fw-semibold" @click="xacNhanXuatVe">
-                            <i class="bx bx-check me-1"></i> Đồng Ý Xuất Vé Ngay
+                        <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal" @click="dongModalXacNhan">Hủy</button>
+                        <button type="button" class="btn btn-sm btn-emerald-primary text-white px-4 fw-semibold" :disabled="!!dangXuLyDonId" @click="xacNhanXuatVe">
+                            <i class="bx bx-check me-1"></i> {{ dangXuLyDonId ? 'Đang xử lý...' : 'Đồng Ý Xuất Vé Ngay' }}
                         </button>
                     </div>
                 </div>
@@ -826,7 +834,7 @@
         </div>
 
         <!-- MODAL 3: Từ Chối Đơn -->
-        <div class="modal fade" id="modalTuChoi" ref="modalTuChoi" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="modalTuChoi" ref="modalTuChoi" tabindex="-1" aria-hidden="true" @click.self="dongModalTuChoi">
             <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
                     <div class="modal-header p-4 bg-light border-bottom d-flex justify-content-between align-items-center">
@@ -839,7 +847,7 @@
                                 <small class="text-muted">Đơn {{ donThaoTac?.ma_don }}</small>
                             </div>
                         </div>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="dongModalTuChoi"></button>
                     </div>
 
                     <div class="modal-body p-4">
@@ -858,9 +866,9 @@
                     </div>
 
                     <div class="modal-footer p-3 bg-light border-top d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal">Hủy</button>
-                        <button type="button" class="btn btn-sm btn-danger-semantic text-white px-4 fw-semibold" @click="xacNhanTuChoi">
-                            Xác Nhận Từ Chối
+                        <button type="button" class="btn btn-sm btn-outline-secondary px-3" data-bs-dismiss="modal" @click="dongModalTuChoi">Hủy</button>
+                        <button type="button" class="btn btn-sm btn-danger-semantic text-white px-4 fw-semibold" :disabled="!!dangXuLyDonId" @click="xacNhanTuChoi">
+                            {{ dangXuLyDonId ? 'Đang xử lý...' : 'Xác Nhận Từ Chối' }}
                         </button>
                     </div>
                 </div>
@@ -878,6 +886,8 @@ export default {
     data() {
         return {
             dangTai: false,
+            dangXuLyDonId: null,
+            dangKiemTraTicket: false,
             tuKhoaTimKiem: '',
             locTourTuyen: '',
             locNgay: '',
@@ -1200,7 +1210,7 @@ export default {
                                 bieuTuongGhiChuHeThong: 'bx bx-time',
                                 thong_tin_hoan_tien: (trangThai === 'yeu_cau_huy' || trangThai === 'da_huy') ? {
                                     ten_chu_tk: item.ten_khach || 'Khách Hàng',
-                                    stk: 'STK: ' + String(item.ma_nguoi_dung ? (item.ma_nguoi_dung * 1928374) : '1903482910').slice(0, 10) + '...',
+                                    stk: 'STK: ' + this.taoSoTaiKhoanGiaLap(item.ma_nguoi_dung || item.ma_dat_tour || item.id) + '...',
                                     ngan_hang: 'Ngân hàng thụ hưởng'
                                 } : null,
                                 danh_sach_khach: danhSachKhachDaChuanHoa
@@ -1257,17 +1267,38 @@ export default {
             });
         },
 
-        moModalDanhSachKhach() {
-            const phanTuModal = document.getElementById('modalDanhSachKhach') || this.$refs.modalDanhSachKhach;
+        taoSoTaiKhoanGiaLap(seed) {
+            const src = String(seed || '1903482910');
+            let digits = '';
+            for (let i = 0; i < src.length; i++) {
+                digits += String(src.charCodeAt(i) % 10);
+            }
+            while (digits.length < 10) {
+                digits += String((digits.length * 7 + 3) % 10);
+            }
+            return digits.slice(0, 10);
+        },
+
+        layThongBaoLoi(loi, fallback = 'Lỗi kết nối máy chủ!') {
+            if (loi?.response?.data?.errors) {
+                const cacLoi = loi.response.data.errors;
+                const khoaDau = Object.keys(cacLoi)[0];
+                if (khoaDau && cacLoi[khoaDau]?.[0]) return cacLoi[khoaDau][0];
+            }
+            if (loi?.response?.data?.message) return loi.response.data.message;
+            return fallback;
+        },
+
+        moModalTheoId(modalId, refName, instanceProp, backdropId, closeFn) {
+            const phanTuModal = document.getElementById(modalId) || this.$refs[refName];
             if (!phanTuModal) return;
 
-            // 1. Dùng instance có sẵn hoặc khởi tạo qua window.bootstrap
             if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
                 try {
-                    const hopThoai = window.bootstrap.Modal.getOrCreateInstance 
-                        ? window.bootstrap.Modal.getOrCreateInstance(phanTuModal) 
-                        : (this.hopThoaiDanhSachKhach || new window.bootstrap.Modal(phanTuModal));
-                    this.hopThoaiDanhSachKhach = hopThoai;
+                    const hopThoai = window.bootstrap.Modal.getOrCreateInstance
+                        ? window.bootstrap.Modal.getOrCreateInstance(phanTuModal)
+                        : (this[instanceProp] || new window.bootstrap.Modal(phanTuModal));
+                    this[instanceProp] = hopThoai;
                     hopThoai.show();
                     return;
                 } catch (e) {
@@ -1275,55 +1306,58 @@ export default {
                 }
             }
 
-            // 2. Dùng jQuery nếu có
             if (typeof window !== 'undefined' && window.$ && typeof window.$.fn?.modal === 'function') {
                 window.$(phanTuModal).modal('show');
                 return;
             }
 
-            // 3. Fallback CSS / DOM thuần để luôn hiển thị modal
             phanTuModal.classList.add('show');
             phanTuModal.style.display = 'block';
             phanTuModal.removeAttribute('aria-hidden');
             phanTuModal.setAttribute('aria-modal', 'true');
-            if (!document.getElementById('backdropDanhSachKhach')) {
+            if (!document.getElementById(backdropId)) {
                 const lopNen = document.createElement('div');
                 lopNen.className = 'modal-backdrop fade show';
-                lopNen.id = 'backdropDanhSachKhach';
-                lopNen.onclick = () => this.dongModalDanhSachKhach();
+                lopNen.id = backdropId;
+                lopNen.onclick = () => closeFn();
                 document.body.appendChild(lopNen);
             }
             document.body.classList.add('modal-open');
         },
 
-        dongModalDanhSachKhach() {
-            const phanTuModal = document.getElementById('modalDanhSachKhach') || this.$refs.modalDanhSachKhach;
+        dongModalTheoId(modalId, refName, instanceProp, backdropId) {
+            const phanTuModal = document.getElementById(modalId) || this.$refs[refName];
             if (!phanTuModal) return;
 
-            // 1. Đóng qua bootstrap instance
             if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
                 try {
-                    const hopThoai = window.bootstrap.Modal.getInstance ? window.bootstrap.Modal.getInstance(phanTuModal) : this.hopThoaiDanhSachKhach;
-                    if (hopThoai) {
-                        hopThoai.hide();
-                    }
+                    const hopThoai = window.bootstrap.Modal.getInstance
+                        ? window.bootstrap.Modal.getInstance(phanTuModal)
+                        : this[instanceProp];
+                    if (hopThoai) hopThoai.hide();
                 } catch (e) {}
             }
 
-            // 2. Đóng qua jQuery
             if (typeof window !== 'undefined' && window.$ && typeof window.$.fn?.modal === 'function') {
                 window.$(phanTuModal).modal('hide');
             }
 
-            // 3. Xóa class fallback
             phanTuModal.classList.remove('show');
             phanTuModal.style.display = 'none';
             phanTuModal.setAttribute('aria-hidden', 'true');
             phanTuModal.removeAttribute('aria-modal');
-            const lopNen = document.getElementById('backdropDanhSachKhach');
+            const lopNen = document.getElementById(backdropId);
             if (lopNen) lopNen.remove();
             document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
             document.body.classList.remove('modal-open');
+        },
+
+        moModalDanhSachKhach() {
+            this.moModalTheoId('modalDanhSachKhach', 'modalDanhSachKhach', 'hopThoaiDanhSachKhach', 'backdropDanhSachKhach', () => this.dongModalDanhSachKhach());
+        },
+
+        dongModalDanhSachKhach() {
+            this.dongModalTheoId('modalDanhSachKhach', 'modalDanhSachKhach', 'hopThoaiDanhSachKhach', 'backdropDanhSachKhach');
         },
 
         boDauTiengViet(str) {
@@ -1427,112 +1461,112 @@ export default {
         },
 
         moModalScanQR() {
-            if (this.hopThoaiQuetQR) {
-                this.hopThoaiQuetQR.show();
-            }
+            this.hienModalQuetQR = true;
+            this.moModalTheoId('modalScanQR', 'modalScanQR', 'hopThoaiQuetQR', 'backdropScanQR', () => this.dongModalScanQR());
+        },
+
+        dongModalScanQR() {
+            this.hienModalQuetQR = false;
+            this.dongModalTheoId('modalScanQR', 'modalScanQR', 'hopThoaiQuetQR', 'backdropScanQR');
         },
 
         kiemTraMaTicket() {
-            if (!this.maTicketNhapTay) {
+            if (!this.maTicketNhapTay || !this.maTicketNhapTay.trim()) {
                 this.hienThongBao('Vui lòng nhập mã vé điện tử cần kiểm tra!', 'warning');
                 return;
             }
-            api.post('/api/doi-tac/dat-tour/check-in', { ma_ve: this.maTicketNhapTay })
+            this.dangKiemTraTicket = true;
+            api.post('/api/doi-tac/dat-tour/check-in', { ma_ve: this.maTicketNhapTay.trim() })
                 .then(res => {
-                    if (res.data.status) {
+                    if (res.data && res.data.status) {
                         this.hienThongBao(res.data.message || `Mã vé "${this.maTicketNhapTay}" hợp lệ! Khách đã được check-in.`, 'success');
-                        if (this.hopThoaiQuetQR) this.hopThoaiQuetQR.hide();
+                        this.dongModalScanQR();
                         this.maTicketNhapTay = '';
                         this.taiDuLieu();
                     } else {
-                        this.hienThongBao(res.data.message || 'Mã vé không hợp lệ hoặc đã sử dụng', 'error');
+                        this.hienThongBao(res.data?.message || 'Mã vé không hợp lệ hoặc đã sử dụng', 'error');
                     }
                 })
                 .catch(loi => {
-                    if (loi.response && loi.response.data && loi.response.data.errors) {
-                        const cacLoi = loi.response.data.errors;
-                        const khoaDau = Object.keys(cacLoi)[0];
-                        this.hienThongBao(cacLoi[khoaDau][0], 'error');
-                    } else if (loi.response && loi.response.data && loi.response.data.message) {
-                        this.hienThongBao(loi.response.data.message, 'error');
-                    } else {
-                        this.hienThongBao('Lỗi máy chủ khi kiểm tra vé!', 'error');
-                    }
+                    this.hienThongBao(this.layThongBaoLoi(loi, 'Lỗi máy chủ khi kiểm tra vé!'), 'error');
+                })
+                .finally(() => {
+                    this.dangKiemTraTicket = false;
                 });
         },
 
         xacNhanDatCho(don) {
             this.donThaoTac = don;
-            if (this.hopThoaiXacNhan) {
-                this.hopThoaiXacNhan.show();
-            }
+            this.hienModalXacNhan = true;
+            this.moModalTheoId('modalXacNhan', 'modalXacNhan', 'hopThoaiXacNhan', 'backdropXacNhan', () => this.dongModalXacNhan());
+        },
+
+        dongModalXacNhan() {
+            this.hienModalXacNhan = false;
+            this.dongModalTheoId('modalXacNhan', 'modalXacNhan', 'hopThoaiXacNhan', 'backdropXacNhan');
         },
 
         xacNhanXuatVe() {
-            if (this.donThaoTac) {
-                api.post('/api/doi-tac/dat-tour/xac-nhan', {
-                    id: this.donThaoTac.id || this.donThaoTac.ma_dat_tour,
-                    ma_dat_tour: this.donThaoTac.id || this.donThaoTac.ma_dat_tour
-                }).then(res => {
-                    if (res.data.status) {
-                        this.hienThongBao(res.data.message || `Đã xuất E-ticket QR và kích hoạt vé cho ${this.donThaoTac.ma_don}!`, 'success');
-                        if (this.hopThoaiXacNhan) this.hopThoaiXacNhan.hide();
-                        this.taiDuLieu();
-                    } else {
-                        this.hienThongBao(res.data.message || 'Lỗi khi xác nhận đơn', 'error');
-                    }
-                }).catch(loi => {
-                    if (loi.response && loi.response.data && loi.response.data.errors) {
-                        const cacLoi = loi.response.data.errors;
-                        const khoaDau = Object.keys(cacLoi)[0];
-                        this.hienThongBao(cacLoi[khoaDau][0], 'error');
-                    } else if (loi.response && loi.response.data && loi.response.data.message) {
-                        this.hienThongBao(loi.response.data.message, 'error');
-                    } else {
-                        this.hienThongBao('Lỗi kết nối máy chủ!', 'error');
-                    }
-                });
-            } else {
-                if (this.hopThoaiXacNhan) this.hopThoaiXacNhan.hide();
+            if (!this.donThaoTac) {
+                this.dongModalXacNhan();
+                return;
             }
+            const donId = this.donThaoTac.id || this.donThaoTac.ma_dat_tour;
+            this.dangXuLyDonId = donId;
+            api.post('/api/doi-tac/dat-tour/xac-nhan', {
+                id: donId,
+                ma_dat_tour: donId
+            }).then(res => {
+                if (res.data && res.data.status) {
+                    this.hienThongBao(res.data.message || `Đã xuất E-ticket QR và kích hoạt vé cho ${this.donThaoTac.ma_don}!`, 'success');
+                    this.dongModalXacNhan();
+                    this.taiDuLieu();
+                } else {
+                    this.hienThongBao(res.data?.message || 'Lỗi khi xác nhận đơn', 'error');
+                }
+            }).catch(loi => {
+                this.hienThongBao(this.layThongBaoLoi(loi, 'Lỗi kết nối máy chủ!'), 'error');
+            }).finally(() => {
+                this.dangXuLyDonId = null;
+            });
         },
 
         tuChoiDon(don) {
             this.donThaoTac = don;
-            if (this.hopThoaiTuChoi) {
-                this.hopThoaiTuChoi.show();
-            }
+            this.hienModalTuChoi = true;
+            this.moModalTheoId('modalTuChoi', 'modalTuChoi', 'hopThoaiTuChoi', 'backdropTuChoi', () => this.dongModalTuChoi());
+        },
+
+        dongModalTuChoi() {
+            this.hienModalTuChoi = false;
+            this.dongModalTheoId('modalTuChoi', 'modalTuChoi', 'hopThoaiTuChoi', 'backdropTuChoi');
         },
 
         xacNhanTuChoi() {
-            if (this.donThaoTac) {
-                api.post('/api/doi-tac/dat-tour/tu-choi', {
-                    id: this.donThaoTac.id || this.donThaoTac.ma_dat_tour,
-                    ma_dat_tour: this.donThaoTac.id || this.donThaoTac.ma_dat_tour,
-                    ly_do: this.lyDoTuChoi,
-                    ly_do_huy: this.lyDoTuChoi
-                }).then(res => {
-                    if (res.data.status) {
-                        this.hienThongBao(res.data.message || `Đã từ chối đơn ${this.donThaoTac.ma_don}.`, 'success');
-                        if (this.hopThoaiTuChoi) this.hopThoaiTuChoi.hide();
-                        this.taiDuLieu();
-                    } else {
-                        this.hienThongBao(res.data.message || 'Lỗi khi từ chối đơn', 'error');
-                    }
-                }).catch(loi => {
-                    if (loi.response && loi.response.data && loi.response.data.errors) {
-                        const cacLoi = loi.response.data.errors;
-                        const khoaDau = Object.keys(cacLoi)[0];
-                        this.hienThongBao(cacLoi[khoaDau][0], 'error');
-                    } else if (loi.response && loi.response.data && loi.response.data.message) {
-                        this.hienThongBao(loi.response.data.message, 'error');
-                    } else {
-                        this.hienThongBao('Lỗi kết nối máy chủ!', 'error');
-                    }
-                });
-            } else {
-                if (this.hopThoaiTuChoi) this.hopThoaiTuChoi.hide();
+            if (!this.donThaoTac) {
+                this.dongModalTuChoi();
+                return;
             }
+            const donId = this.donThaoTac.id || this.donThaoTac.ma_dat_tour;
+            this.dangXuLyDonId = donId;
+            api.post('/api/doi-tac/dat-tour/tu-choi', {
+                id: donId,
+                ma_dat_tour: donId,
+                ly_do: this.lyDoTuChoi,
+                ly_do_huy: this.lyDoTuChoi
+            }).then(res => {
+                if (res.data && res.data.status) {
+                    this.hienThongBao(res.data.message || `Đã từ chối đơn ${this.donThaoTac.ma_don}.`, 'success');
+                    this.dongModalTuChoi();
+                    this.taiDuLieu();
+                } else {
+                    this.hienThongBao(res.data?.message || 'Lỗi khi từ chối đơn', 'error');
+                }
+            }).catch(loi => {
+                this.hienThongBao(this.layThongBaoLoi(loi, 'Lỗi kết nối máy chủ!'), 'error');
+            }).finally(() => {
+                this.dangXuLyDonId = null;
+            });
         },
 
         kiemTraSaoKe(don) {
@@ -1540,12 +1574,22 @@ export default {
         },
 
         xacNhanNhanTien(don) {
+            const donId = don.id || don.ma_dat_tour;
+            this.dangXuLyDonId = donId;
             api.post('/api/doi-tac/dat-tour/xac-nhan', {
-                id: don.id || don.ma_dat_tour,
-                ma_dat_tour: don.id || don.ma_dat_tour
+                id: donId,
+                ma_dat_tour: donId
             }).then(res => {
-                this.hienThongBao(res.data.message || `Đã xác nhận tiền vào tài khoản và cấp mã vé cho đơn ${don.ma_don}!`, 'success');
-                this.taiDuLieu();
+                if (res.data && res.data.status) {
+                    this.hienThongBao(res.data.message || `Đã xác nhận tiền vào tài khoản và cấp mã vé cho đơn ${don.ma_don}!`, 'success');
+                    this.taiDuLieu();
+                } else {
+                    this.hienThongBao(res.data?.message || 'Không thể xác nhận nhận tiền cho đơn này.', 'error');
+                }
+            }).catch(loi => {
+                this.hienThongBao(this.layThongBaoLoi(loi, 'Lỗi kết nối máy chủ khi xác nhận thanh toán!'), 'error');
+            }).finally(() => {
+                this.dangXuLyDonId = null;
             });
         },
 
@@ -1554,21 +1598,36 @@ export default {
         },
 
         guiEmailVe(don) {
-            this.hienThongBao(`Đã gửi tệp PDF vé điện tử có mã QR qua Email cho khách của đơn ${don.ma_don}!`, 'success');
+            const donId = don.id || don.ma_dat_tour;
+            this.dangXuLyDonId = donId;
+            api.post('/api/doi-tac/dat-tour/gui-lai-ve', {
+                ma_dat_tour: donId
+            }).then(res => {
+                if (res.data && res.data.status) {
+                    this.hienThongBao(res.data.message || `Đã gửi lại vé điện tử qua Email cho đơn ${don.ma_don}!`, 'success');
+                } else {
+                    this.hienThongBao(res.data?.message || 'Không thể gửi lại vé qua email lúc này.', 'error');
+                }
+            }).catch(loi => {
+                this.hienThongBao(this.layThongBaoLoi(loi, 'Lỗi kết nối máy chủ khi gửi lại vé!'), 'error');
+            }).finally(() => {
+                this.dangXuLyDonId = null;
+            });
         },
 
         quetCheckIn(don) {
-            if (this.hopThoaiQuetQR) {
-                this.hopThoaiQuetQR.show();
-            }
+            this.maTicketNhapTay = don?.ma_ve || '';
+            this.moModalScanQR();
         },
 
         async pheDuyetHoanTien(don) {
             const tienHoan = don.gia_tien_don_gian?.gia_tri || don.chi_tiet_thanh_toan?.tong_tien || 0;
             if (await this.$xacNhan({ title: 'Phê duyệt hoàn tiền', message: `Xác nhận phê duyệt hoàn tiền ${this.dinhDangVND(tienHoan)} cho du khách của đơn ${don.ma_don}?`, confirmText: 'Phê duyệt hoàn tiền', variant: 'primary' })) {
+                const donId = don.id || don.ma_dat_tour;
+                this.dangXuLyDonId = donId;
                 api.post('/api/doi-tac/dat-tour/hoan-tien', {
-                    id: don.id || don.ma_dat_tour,
-                    ma_dat_tour: don.id || don.ma_dat_tour
+                    id: donId,
+                    ma_dat_tour: donId
                 }).then(res => {
                     if (res.data && res.data.status) {
                         this.hienThongBao(res.data.message || `Đã giải ngân hoàn tiền thành công cho đơn ${don.ma_don}!`, 'success');
@@ -1576,8 +1635,10 @@ export default {
                     } else {
                         this.hienThongBao(res.data?.message || 'Lỗi khi xử lý hoàn tiền', 'error');
                     }
-                }).catch(() => {
-                    this.hienThongBao('Lỗi máy chủ khi hoàn tiền!', 'error');
+                }).catch(loi => {
+                    this.hienThongBao(this.layThongBaoLoi(loi, 'Lỗi máy chủ khi hoàn tiền!'), 'error');
+                }).finally(() => {
+                    this.dangXuLyDonId = null;
                 });
             }
         },

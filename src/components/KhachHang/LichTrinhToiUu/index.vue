@@ -7,12 +7,12 @@
                     <i class="bx bx-bolt-circle"></i>
                 </div>
                 <div class="status-main-text">
-                    <strong>AI Optimizer v3.4:</strong> Giải thuật di truyền kết hợp Ma trận khoảng cách Bản đồ OpenFreeMap.
+                    <strong>AI Optimizer V4.2:</strong> Giải thuật di truyền đa mục tiêu kết hợp Ma trận khoảng cách OpenFreeMap &amp; Thời tiết Open-Meteo.
                 </div>
             </div>
             <div class="status-badges-group">
                 <span class="status-pill pill-pink">
-                    <i class="bx bx-check me-1"></i> {{ thongTinChuyenDi.tiLePhuHop }}% Tương thích sở thích
+                    <i class="bx bx-check me-1"></i> {{ thongTinChuyenDi.tiLePhuHop }}% Độ phù hợp AI
                 </span>
                 <span class="status-pill pill-cyan">
                     <i class="bx bx-tachometer me-1"></i> {{ thongTinChuyenDi.tongQuangDuongKm }} km tổng OpenFreeMap
@@ -57,14 +57,14 @@
             <div class="trip-header-top">
                 <div class="trip-tags-row">
                     <span class="badge-code">MÃ LỊCH TRÌNH: {{ thongTinChuyenDi.maHienThi }}</span>
-                    <span class="badge-pref">Nhịp độ: {{ thongTinChuyenDi.nhanNhipDo }} • Ngân sách {{ dinhDangTienVND(thongTinChuyenDi.nganSach) }}</span>
+                    <span class="badge-pref">Nhịp độ: {{ thongTinChuyenDi.nhanNhipDo }} ({{ nhanKhungGioNhipDo }}) • Ngân sách chung {{ dinhDangTienVND(thongTinChuyenDi.nganSach) }}</span>
                     <span class="badge-time"><i class="bx bx-time me-1"></i> {{ thongTinChuyenDi.nhanTrangThai }}</span>
                 </div>
 
                 <div class="trip-actions-row">
                     <button type="button" class="btn-trip-primary" @click="xuLyTinhToanLai" :disabled="dangTinhToanLai">
                         <i class="bx bx-refresh me-1 font-18" :class="{ 'bx-spin': dangTinhToanLai }"></i>
-                        <span>Tính toán lại lộ trình</span>
+                        <span>{{ dangTinhToanLai ? 'Đang tối ưu lại...' : 'Tính toán lại lộ trình' }}</span>
                     </button>
                     <button type="button" class="btn-trip-outline" @click="moModalCongDong">
                         <i class="bx bx-world me-1"></i>
@@ -106,7 +106,15 @@
                 </div>
                 <div class="meta-item">
                     <i class="bx bx-cycling text-pink me-1"></i>
-                    <span>Phương tiện: {{ thongTinChuyenDi.nhanPhuongTien }}</span>
+                    <span>Phương tiện: {{ thongTinChuyenDi.nhanPhuongTien }} ({{ costingValhalla }})</span>
+                </div>
+                <div v-if="phanTichThoiTietServer" class="meta-item">
+                    <i class="bx bx-cloud-lightning text-pink me-1"></i>
+                    <span>Dự báo thời tiết: {{ phanTichThoiTietServer.so_ngay_co_du_bao }}/{{ phanTichThoiTietServer.so_ngay_tong }} ngày</span>
+                </div>
+                <div v-if="phanTichMuaServer" class="meta-item">
+                    <span class="me-1">{{ phanTichMuaServer.emoji_mua || '🌤️' }}</span>
+                    <span>{{ phanTichMuaServer.ten_mua_chinh }} (Hợp mùa {{ phanTichMuaServer.ty_le_diem_hop_mua_pct ?? 0 }}%)</span>
                 </div>
             </div>
         </div>
@@ -125,12 +133,16 @@
                     >
                         <i class="bx" :class="dayNum === 1 ? 'bx-sun me-1' : (dayNum === 2 ? 'bx-water me-1' : 'bx-moon me-1')"></i>
                         <span>Ngày {{ dayNum }}</span>
+                        <span v-if="duLieuTheoNgay[dayNum]?.coSuKienCauRong" class="ms-1" title="Cầu Rồng phun lửa 21:00">🔥</span>
                     </button>
                 </div>
 
                 <div class="day-stats-right">
                     <span class="day-stat-badge">
-                        <i class="bx bx-map-pin me-1 text-pink"></i> {{ duLieuNgayDangChon.danhSachDiem.length }} điểm dừng
+                        <i class="bx bx-time-five me-1 text-pink"></i> {{ duLieuNgayDangChon.gioBatDauNgay }} – {{ duLieuNgayDangChon.gioKetThucNgay }}
+                    </span>
+                    <span class="day-stat-badge">
+                        <i class="bx bx-map-pin me-1 text-pink"></i> {{ duLieuNgayDangChon.danhSachDiem.length }} chặng
                     </span>
                     <span class="day-stat-badge">
                         <i class="bx bx-car me-1 text-cyan"></i> {{ duLieuNgayDangChon.tongQuangDuong }} km
@@ -160,21 +172,40 @@
         <div class="row g-4 mt-1">
             <!-- LEFT COLUMN: TIMELINE LỘ TRÌNH CHI TIẾT -->
             <div class="col-12 col-xl-7">
-                <!-- 1. Điểm xuất phát (Departure Point) -->
+                <!-- 1. Điểm xuất phát (Departure Point - Dynamic time, NO hardcoded 08:00 Sáng) -->
                 <div class="departure-point-card">
                     <div class="departure-icon-box">
                         <i class="bx bx-trip"></i>
                     </div>
                     <div class="departure-content">
-                        <div class="departure-label-row">
-                            <span class="label-text">ĐIỂM XUẤT PHÁT NGÀY {{ ngayHienTai }}</span>
-                            <span class="label-time">08:00 Sáng</span>
+                        <div class="departure-label-row flex-wrap">
+                            <span class="label-text">KHỞI HÀNH NGÀY {{ ngayHienTai }}</span>
+                            <span class="label-time">
+                                <i class="bx bx-time me-1"></i>{{ duLieuNgayDangChon.gioBatDauNgay }} – {{ duLieuNgayDangChon.gioKetThucNgay }}
+                            </span>
+                            <span v-if="duLieuNgayDangChon.coSuKienCauRong" class="badge rounded-pill font-10 px-2 py-0-5 fw-bold" style="background-color: #EA580C; color: #FFFFFF;">
+                                🔥 Cầu Rồng phun lửa 21:00
+                            </span>
+                            <span v-if="duLieuNgayDangChon.thoiTiet && duLieuNgayDangChon.thoiTiet.co_du_bao" class="badge rounded-pill font-10 px-2 py-0-5 fw-semibold border" style="background-color: #FEF3C7; color: #92400E; border-color: #FDE68A;">
+                                {{ duLieuNgayDangChon.thoiTiet.emoji || '🌤️' }} {{ duLieuNgayDangChon.thoiTiet.trang_thai }}
+                            </span>
                         </div>
                         <h4 class="departure-title">{{ duLieuNgayDangChon.diemXuatPhat.ten }}</h4>
                         <p class="departure-desc">{{ duLieuNgayDangChon.diemXuatPhat.ghiChu }}</p>
                     </div>
-                    <div class="departure-action">
+                    <div class="departure-action d-flex flex-column align-items-end gap-1">
                         <span class="badge-anchor">Điểm neo</span>
+                        <a
+                            v-if="khachSanChonServer && khachSanChonServer.link_dat_phong"
+                            :href="khachSanChonServer.link_dat_phong"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="badge rounded-pill font-10 px-2 py-0-5 fw-bold text-white text-decoration-none d-inline-flex align-items-center gap-1"
+                            style="background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);"
+                        >
+                            <i class="bx bx-link-external"></i>
+                            <span>Đặt phòng</span>
+                        </a>
                     </div>
                 </div>
 
@@ -184,8 +215,8 @@
                 </div>
 
                 <div v-else class="timeline-pois-container">
-                    <div 
-                        v-for="(item, index) in duLieuNgayDangChon.danhSachDiem" 
+                    <div
+                        v-for="(item, index) in duLieuNgayDangChon.danhSachDiem"
                         :key="item.id + '-' + index"
                         class="timeline-poi-block"
                     >
@@ -193,8 +224,16 @@
                         <div class="transit-connector-wrap">
                             <div class="connector-line"></div>
                             <div class="transit-pill-box">
-                                <i class="bx bx-car transit-car-icon"></i>
-                                <span class="transit-text">{{ item.diChuyen.khoangCach }} • {{ item.diChuyen.thoiGian }} • {{ item.diChuyen.tuyenDuong }}</span>
+                                <i class="bx transit-car-icon" :class="item.laDiemNghiTaiCho ? 'bx-coffee' : 'bx-car'"></i>
+                                <span v-if="index === 0 && Number(item.diChuyen.khoangCachKm || 0) === 0 && Number(item.diChuyen.thoiGianPhut || 0) === 0" class="transit-text">
+                                    Điểm bắt đầu ngày {{ ngayHienTai }} • {{ item.gio_den }}
+                                </span>
+                                <span v-else-if="item.laDiemNghiTaiCho && Number(item.diChuyen.khoangCachKm || 0) === 0" class="transit-text">
+                                    Tại chỗ (0 km) • {{ item.diChuyen.tuyenDuong }}
+                                </span>
+                                <span v-else class="transit-text">
+                                    {{ item.diChuyen.khoangCach }} • {{ item.diChuyen.thoiGian }} • {{ item.diChuyen.tuyenDuong }}
+                                </span>
                                 <span class="transit-status-badge" v-if="item.diChuyen.trangThai">
                                     {{ item.diChuyen.trangThai }}
                                 </span>
@@ -202,10 +241,21 @@
                         </div>
 
                         <!-- POI Card -->
-                        <div class="poi-card-item" :class="{ 'is-locked': item.daKhoa }">
+                        <div
+                            class="poi-card-item"
+                            :class="{
+                                'is-locked': item.daKhoa,
+                                'is-hotel-block': item.laDiemNghiKhachSan,
+                                'is-onsite-rest': item.laDiemNghiTaiCho,
+                                'is-dragon-event': item.laSuKienCauRong
+                            }"
+                        >
                             <div class="poi-card-left-number">
-                                <div class="poi-number-circle" :class="'circle-' + item.mauSac">
-                                    {{ index + 1 }}
+                                <div
+                                    class="poi-number-circle"
+                                    :class="item.laSuKienCauRong ? 'circle-dragon' : (item.laDiemNghiKhachSan ? 'circle-hotel' : (item.laDiemNghiTaiCho ? 'circle-onsite' : ('circle-' + item.mauSac)))"
+                                >
+                                    {{ item.laDiemNghiKhachSan ? '🏨' : (item.laDiemNghiTaiCho ? '🍽️' : (item.laSuKienCauRong ? '🔥' : (index + 1))) }}
                                 </div>
                                 <div class="poi-drag-handle" title="Thứ tự chặng">
                                     <i class="bx bx-dots-vertical-rounded"></i>
@@ -215,11 +265,31 @@
                             <div class="poi-card-main-content">
                                 <div class="poi-top-meta">
                                     <div class="poi-badges-left">
-                                        <span class="poi-category-badge" :class="'cat-' + item.mauSac">
-                                            {{ item.danhMuc }}
+                                        <span
+                                            class="poi-category-badge"
+                                            :class="item.laSuKienCauRong ? 'cat-dragon' : (item.laDiemNghiKhachSan ? 'cat-hotel' : (item.laDiemNghiTaiCho ? 'cat-onsite' : ('cat-' + item.mauSac)))"
+                                        >
+                                            {{ nhanBadgeDiemDung(item) }}
+                                        </span>
+                                        <span
+                                            v-if="item.loai_bua_an"
+                                            class="badge rounded-pill font-10 px-2 py-0-5 fw-bold"
+                                            :style="styleBadgeBuaAn(item.loai_bua_an)"
+                                        >
+                                            {{ item.badge_bua_an || nhanMacDinhBuaAn(item.loai_bua_an) }}
+                                        </span>
+                                        <span
+                                            v-if="item.khop_mua_label"
+                                            class="badge rounded-pill font-10 px-2 py-0-5 fw-bold border"
+                                            style="background-color: #F0FDFA; color: #0F766E; border-color: #99F6E4 !important;"
+                                        >
+                                            {{ item.khop_mua_label }}
                                         </span>
                                         <span class="poi-time-badge">
                                             <i class="bx bx-time-five me-1"></i> {{ item.khungGio }}
+                                        </span>
+                                        <span v-if="item.laSuKienCauRong" class="badge rounded-pill font-10 px-2 py-0-5 fw-bold" style="background-color: #EA580C; color: #FFFFFF;">
+                                            {{ item.badgeSuKien || '🔥 Phun lửa & nước 21:00' }}
                                         </span>
                                     </div>
 
@@ -227,31 +297,31 @@
                                         <span class="poi-lock-status" :class="{ 'is-locked-badge': item.daKhoa }" v-if="item.lyDoKhoa">
                                             <i v-if="item.daKhoa" class="bx bxs-lock-alt me-1 text-warning"></i>{{ item.lyDoKhoa }}
                                         </span>
-                                        <button 
-                                            type="button" 
-                                            class="btn-poi-icon" 
+                                        <button
+                                            type="button"
+                                            class="btn-poi-icon"
                                             :class="{ active: item.daKhoa }"
                                             :title="item.daKhoa ? 'Mở khóa điểm này' : 'Khóa cố định điểm này'"
                                             @click="batTatKhoaDiem(item)"
                                         >
                                             <i class="bx" :class="item.daKhoa ? 'bx-lock-alt' : 'bx-lock-open-alt'"></i>
                                         </button>
-                                        <button 
-                                            type="button" 
-                                            class="btn-poi-icon" 
+                                        <button
+                                            type="button"
+                                            class="btn-poi-icon"
                                             :class="{ 'poi-btn-disabled': item.daKhoa }"
                                             :disabled="item.daKhoa"
-                                            :title="item.daKhoa ? 'Địa điểm đã khóa cố định, không thể đổi' : 'Đổi sang địa điểm khác cùng khu vực'" 
+                                            :title="item.daKhoa ? 'Địa điểm đã khóa cố định, không thể đổi' : 'Đổi sang địa điểm khác cùng khu vực'"
                                             @click="doiDiaDiem(item, index)"
                                         >
                                             <i class="bx bx-sync"></i>
                                         </button>
-                                        <button 
-                                            type="button" 
-                                            class="btn-poi-icon text-muted-hover" 
+                                        <button
+                                            type="button"
+                                            class="btn-poi-icon text-muted-hover"
                                             :class="{ 'poi-btn-disabled': item.daKhoa }"
                                             :disabled="item.daKhoa"
-                                            :title="item.daKhoa ? 'Địa điểm đã khóa cố định, không thể xóa' : 'Xóa khỏi lịch trình'" 
+                                            :title="item.daKhoa ? 'Địa điểm đã khóa cố định, không thể xóa' : 'Xóa khỏi lịch trình'"
                                             @click="xoaDiaDiem(index)"
                                         >
                                             <i class="bx bx-x"></i>
@@ -262,10 +332,32 @@
                                 <h3 class="poi-name">{{ item.ten }}</h3>
                                 <p class="poi-desc">{{ item.moTa }}</p>
 
-                                <div class="poi-footer-tags">
-                                    <span class="poi-tag tag-price" v-if="item.thongTinVe">
-                                        <i class="bx bx-purchase-tag me-1 text-pink"></i> {{ item.thongTinVe }}
+                                <div v-if="theKhopNguoiDungList(item).length > 0" class="d-flex flex-wrap align-items-center gap-1 mb-2">
+                                    <span
+                                        v-for="(tagTxt, tIdx) in theKhopNguoiDungList(item)"
+                                        :key="tIdx"
+                                        class="badge rounded-pill font-10 px-2 py-0-5 fw-semibold border"
+                                        style="background-color: #E6F4F8; color: #126782; border-color: #BAE6FD !important;"
+                                    >
+                                        #{{ tagTxt }}
                                     </span>
+                                </div>
+
+                                <div class="poi-footer-tags">
+                                    <span class="poi-tag tag-price" v-if="item.chi_phi_hien_thi_label || item.thongTinVe" :style="styleChiPhiItem(item)">
+                                        💰 {{ hienThiChiPhiItem(item) }}
+                                    </span>
+                                    <a
+                                        v-if="item.link_dat_phong"
+                                        :href="item.link_dat_phong"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="badge rounded-pill font-10 px-2-5 py-0-5 fw-bold text-white text-decoration-none d-inline-flex align-items-center gap-1"
+                                        style="background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);"
+                                    >
+                                        <i class="bx bx-link-external"></i>
+                                        <span>Đặt phòng</span>
+                                    </a>
                                     <span class="poi-tag tag-address" v-if="item.diaChi">
                                         <i class="bx bx-map me-1 text-muted"></i> {{ item.diaChi }}
                                     </span>
@@ -289,13 +381,13 @@
                         <i class="bx bx-flag"></i>
                     </div>
                     <div class="summary-info-wrap">
-                        <h5 class="summary-title">Tổng kết ngày {{ ngayHienTai }}</h5>
+                        <h5 class="summary-title">Tổng kết ngày {{ ngayHienTai }} ({{ duLieuNgayDangChon.gioBatDauNgay }} – {{ duLieuNgayDangChon.gioKetThucNgay }})</h5>
                         <div class="summary-text">
                             Tổng quãng đường di chuyển: <strong>{{ duLieuNgayDangChon.tongQuangDuong }} km</strong> • Thời gian di chuyển dự kiến: <strong>{{ duLieuNgayDangChon.thoiGianDiChuyen }}</strong>
                         </div>
                     </div>
                     <div class="summary-fatigue-badge">
-                        <span>Mật độ: <strong>{{ duLieuNgayDangChon.danhSachDiem.length <= 3 ? 'Nhẹ nhàng' : (duLieuNgayDangChon.danhSachDiem.length <= 5 ? 'Cân bằng' : 'Năng động') }}</strong></span>
+                        <span>Nhịp độ: <strong>{{ thongTinChuyenDi.nhanNhipDo }}</strong></span>
                     </div>
                 </div>
             </div>
@@ -311,11 +403,11 @@
                                 <h4 class="map-heading">Bản Đồ OpenFreeMap Ngày {{ ngayHienTai }}</h4>
                             </div>
                             <div class="map-layer-badge">
-                                <i class="bx bx-layer me-1"></i> OpenFreeMap
+                                <i class="bx bx-layer me-1"></i> Valhalla ({{ costingValhalla }})
                             </div>
                         </div>
 
-                        <!-- Real Interactive Leaflet OpenFreeMap Container -->
+                        <!-- Real Interactive OpenFreeMap Container -->
                         <div class="map-viewport-container">
                             <div id="valhallaItineraryMap" style="width: 100%; height: 100%;"></div>
 
@@ -335,20 +427,20 @@
                             </div>
                             <div class="map-footer-item text-primary">
                                 <i class="bx bx-time-five me-1"></i>
-                                <span>Di chuyển dự kiến: <strong>{{ duLieuNgayDangChon.thoiGianDiChuyen }}</strong></span>
+                                <span>Di chuyển: <strong>{{ duLieuNgayDangChon.thoiGianDiChuyen }}</strong></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 2. CARD PHÂN TÍCH CHI PHÍ DỰ KIẾN -->
+                    <!-- 2. CARD PHÂN TÍCH CHI PHÍ DỰ KIẾN + NGÂN SÁCH DỰ PHÒNG -->
                     <div class="budget-card-vip">
                         <div class="budget-header-flex">
                             <div>
-                                <h4 class="budget-heading">Phân Tích Chi Phí Dự Kiến</h4>
-                                <span class="budget-sub-note">Tổng hợp từ {{ tongSoDiaDiem }} điểm dừng ({{ thongTinChuyenDi.soNgay }} ngày)</span>
+                                <h4 class="budget-heading">Phân Tích Chi Phí Toàn Chuyến Đi</h4>
+                                <span class="budget-sub-note">Tổng hợp {{ tongSoDiaDiem }} chặng ({{ thongTinChuyenDi.soNgay }} ngày • {{ thongTinChuyenDi.soKhach }} khách)</span>
                             </div>
-                            <div class="budget-saving-badge">
-                                {{ thongKeNganSach.tiLePhanTram <= 100 ? 'Trong định mức' : 'Vượt định mức' }}
+                            <div class="budget-saving-badge" :class="{ 'budget-over-badge': !thongKeNganSach.trongNganSach }">
+                                {{ thongKeNganSach.trongNganSach ? 'Trong ngân sách' : 'Vượt ngân sách' }}
                             </div>
                         </div>
 
@@ -365,6 +457,7 @@
                         <div class="segmented-progress-bar">
                             <div class="seg-fill seg-pink" :style="{ width: thongKeNganSach.phanTramVe + '%' }" title="Vé tham quan"></div>
                             <div class="seg-fill seg-purple" :style="{ width: thongKeNganSach.phanTramAnUong + '%' }" title="Ăn uống & trải nghiệm"></div>
+                            <div class="seg-fill seg-violet" :style="{ width: thongKeNganSach.phanTramLuuTru + '%' }" title="Lưu trú"></div>
                             <div class="seg-fill seg-cyan" :style="{ width: thongKeNganSach.phanTramDiChuyen + '%' }" title="Di chuyển"></div>
                             <div class="seg-fill seg-gray" :style="{ width: thongKeNganSach.phanTramDuPhong + '%' }" title="Ngân sách còn lại"></div>
                         </div>
@@ -379,7 +472,7 @@
                             <div class="breakdown-item">
                                 <div class="item-left">
                                     <span class="dot-indicator dot-pink"></span>
-                                    <span class="item-name">Vé điểm tham quan ({{ tongSoDiaDiem }} điểm)</span>
+                                    <span class="item-name">Vé điểm tham quan</span>
                                 </div>
                                 <span class="item-val">{{ dinhDangTienVND(thongKeNganSach.chiPhiVe) }}</span>
                             </div>
@@ -390,6 +483,13 @@
                                 </div>
                                 <span class="item-val">{{ dinhDangTienVND(thongKeNganSach.chiPhiAnUong) }}</span>
                             </div>
+                            <div class="breakdown-item" v-if="thongKeNganSach.chiPhiLuuTru > 0">
+                                <div class="item-left">
+                                    <span class="dot-indicator dot-violet"></span>
+                                    <span class="item-name">Lưu trú khách sạn ({{ Math.max(0, thongTinChuyenDi.soNgay - 1) }} đêm)</span>
+                                </div>
+                                <span class="item-val">{{ dinhDangTienVND(thongKeNganSach.chiPhiLuuTru) }}</span>
+                            </div>
                             <div class="breakdown-item">
                                 <div class="item-left">
                                     <span class="dot-indicator dot-cyan"></span>
@@ -398,9 +498,31 @@
                                 <span class="item-val">{{ dinhDangTienVND(thongKeNganSach.chiPhiDiChuyen) }}</span>
                             </div>
                         </div>
+
+                        <!-- Contingency Note Box (tối đa 1.000.000 đ) -->
+                        <div class="contingency-note-box mt-3 p-3 rounded-3">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                <span class="fw-bold font-12" style="color: #15803D;">
+                                    <i class="bx bx-shield-quarter me-1"></i>Ngân sách dự phòng đề xuất thêm
+                                </span>
+                                <span class="badge rounded-pill font-10 px-2 py-0-5" style="background: #DCFCE7; color: #15803D;">
+                                    tối đa 1.000.000 đ
+                                </span>
+                            </div>
+                            <div class="font-18 fw-bold mb-1" style="color: #15803D;">
+                                {{ dinhDangTienVND(thongKeNganSach.tienDuPhong) }}
+                            </div>
+                            <div class="font-11 text-muted">
+                                Khoản dự phòng phát sinh (~10% tổng chi phí, tối đa 1.000.000 đ) tách riêng khỏi ngân sách chính để dự trù gửi xe, nước uống &amp; chi tiêu đột xuất.
+                            </div>
+                        </div>
+
+                        <div v-if="thongKeNganSach.canhBaoNganSach" class="alert alert-warning py-2 px-3 rounded-3 font-11 fw-semibold mt-2 mb-0">
+                            <i class="bx bx-error me-1"></i>{{ thongKeNganSach.canhBaoNganSach }}
+                        </div>
                     </div>
 
-                    <!-- 3. CARD GỢI Ý THÔNG MINH TỪ TRỢ LÝ AI -->
+                    <!-- 3. CARD GỢI Ý THÔNG MINH -->
                     <div class="ai-smart-advice-card" v-if="diaDiemAiGoiY">
                         <div class="advice-header">
                             <div class="advice-icon-glow">
@@ -438,42 +560,186 @@
             </div>
         </div>
 
-        <!-- MODAL: THÊM ĐIỂM THAM QUAN -->
-        <div class="modal fade" id="addPoiModal" tabindex="-1" aria-hidden="true" ref="addPoiModalRef">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content rounded-4 border-0 shadow p-3">
-                    <div class="modal-header border-0 pb-0">
-                        <h5 class="fw-bold text-dark mb-0">Thêm Điểm Tham Quan (Ngày {{ ngayHienTai }})</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <!-- MODAL: THÊM ĐIỂM THAM QUAN (DB + BẢN ĐỒ TRỰC TIẾP + XEM TRƯỚC GHIM) -->
+        <div class="modal fade" id="addPoiModal" tabindex="-1" aria-hidden="true" ref="addPoiModalRef" @click.self="dongModalThemDiaDiem">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <div class="modal-content rounded-4 border-0 shadow-lg p-2 p-md-3">
+                    <div class="modal-header border-0 pb-2">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Thêm Điểm Tham Quan Vào Ngày {{ ngayHienTai }}</h5>
+                            <small class="text-muted">Tìm từ Database, gợi ý trực tiếp trên bản đồ hoặc chấm tọa độ tùy chỉnh</small>
+                        </div>
+                        <button type="button" class="btn-close" aria-label="Close" @click="dongModalThemDiaDiem"></button>
                     </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold">Chọn từ danh sách địa điểm Đà Nẵng:</label>
-                            <select class="form-select rounded-3" v-model="idDiaDiemDaChon" @change="khiChonDiaDiemTuKho">
-                                <option value="">-- Tự nhập tên điểm mới --</option>
-                                <option v-for="poi in danhSachDiaDiemKhaDung" :key="poi.ma_dia_diem" :value="poi.ma_dia_diem">
-                                    {{ poi.ten_dia_diem }} ({{ poi.ten_danh_muc || 'Khám phá' }})
-                                </option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold">Tên địa điểm:</label>
-                            <input type="text" class="form-control rounded-3" v-model="diaDiemMoi.ten" placeholder="Vd: Bảo tàng Đà Nẵng, Chùa Linh Ứng..." />
-                        </div>
-                        <div class="row g-2 mb-3">
-                            <div class="col-6">
-                                <label class="form-label small fw-bold">Giờ đến – Giờ rời:</label>
-                                <input type="text" class="form-control rounded-3" v-model="diaDiemMoi.khungGio" placeholder="14:00 – 15:30" />
+                    <div class="modal-body pt-2">
+                        <!-- Smart Search & Live Autocomplete Dropdown -->
+                        <div class="mb-3 position-relative">
+                            <label class="form-label small fw-bold text-dark mb-1">
+                                <i class="bx bx-search-alt text-primary me-1"></i>Tìm địa điểm nhanh (Database + Bản đồ trực tuyến)
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bx bx-map-pin text-primary"></i></span>
+                                <input
+                                    type="text"
+                                    class="form-control border-start-0"
+                                    v-model="tuKhoaThemDiem"
+                                    placeholder="Nhập tên địa điểm, quán ăn, khách sạn hoặc địa chỉ bất kỳ..."
+                                    @input="onNhapTimDiemModal"
+                                    @focus="moDropdownTimDiemModal = true"
+                                />
+                                <button
+                                    v-if="tuKhoaThemDiem"
+                                    type="button"
+                                    class="btn btn-outline-secondary"
+                                    @click="tuKhoaThemDiem = ''; goiYBanDoModal = []; goiYDbModal = []; moDropdownTimDiemModal = false"
+                                >
+                                    <i class="bx bx-x"></i>
+                                </button>
                             </div>
-                            <div class="col-6">
-                                <label class="form-label small fw-bold">Chi phí dự kiến (VNĐ):</label>
-                                <input type="number" class="form-control rounded-3" v-model.number="diaDiemMoi.chiPhiUocTinh" min="0" />
+
+                            <div
+                                v-if="moDropdownTimDiemModal && tuKhoaThemDiem.trim().length >= 2"
+                                class="position-absolute start-0 end-0 mt-1 bg-white border rounded-3 shadow-lg p-2"
+                                style="z-index: 1080; max-height: 290px; overflow-y: auto;"
+                            >
+                                <!-- Nhóm 1: Địa điểm có sẵn trong Database -->
+                                <div class="px-2 py-1 font-10 fw-bold text-uppercase d-flex justify-content-between align-items-center" style="color: #126782; background: #F0F9FF; border-radius: 6px;">
+                                    <span>📍 Địa điểm có sẵn trong Database (DB • Chuẩn hóa)</span>
+                                    <span>{{ danhSachGoiYDbModal.length }} kết quả</span>
+                                </div>
+                                <div v-if="danhSachGoiYDbModal.length === 0" class="px-2 py-2 font-11 text-muted">
+                                    Không tìm thấy địa điểm khớp trong Database.
+                                </div>
+                                <button
+                                    v-for="item in danhSachGoiYDbModal"
+                                    :key="`db-${item.ma_dia_diem}`"
+                                    type="button"
+                                    class="w-100 text-start btn btn-sm btn-light bg-white border-0 border-bottom rounded-0 px-2 py-2 d-flex justify-content-between align-items-start gap-2"
+                                    @click="chonGoiYChoModalThemDiem(item, 'database')"
+                                >
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="d-flex align-items-center gap-1 flex-wrap">
+                                            <strong class="font-12 text-dark">{{ item.ten_dia_diem }}</strong>
+                                            <code class="font-10 text-muted">{{ item.ma_dia_diem }}</code>
+                                            <span class="badge rounded-pill font-10 px-2" style="background: #E0F2FE; color: #0369A1;">{{ item.ten_danh_muc || 'Khám phá' }}</span>
+                                        </div>
+                                        <div class="font-11 text-muted text-truncate">
+                                            {{ item.dia_chi || 'Đà Nẵng' }}
+                                            <span v-if="item.gio_mo_cua"> • ⏰ {{ String(item.gio_mo_cua).slice(0, 5) }}–{{ String(item.gio_dong_cua || '22:00').slice(0, 5) }}</span>
+                                        </div>
+                                    </div>
+                                    <span class="font-11 fw-bold text-success flex-shrink-0">
+                                        {{ Number(item.gia_tham_khao || 0) > 0 ? dinhDangTienVND(item.gia_tham_khao) : 'Miễn phí' }}
+                                    </span>
+                                </button>
+
+                                <!-- Nhóm 2: Gợi ý sổ trực tiếp ngoài Bản đồ -->
+                                <div class="px-2 py-1 mt-2 font-10 fw-bold text-uppercase d-flex justify-content-between align-items-center" style="color: #B45309; background: #FFFBEB; border-radius: 6px;">
+                                    <span>🗺️ Gợi ý sổ trực tiếp ngoài Bản đồ (Bản đồ trực tuyến)</span>
+                                    <span v-if="dangTaiGoiYModal">Đang tìm...</span>
+                                </div>
+                                <div v-if="!dangTaiGoiYModal && goiYBanDoModal.length === 0" class="px-2 py-2 font-11 text-muted">
+                                    Không có thêm gợi ý ngoài bản đồ cho từ khóa này.
+                                </div>
+                                <button
+                                    v-for="item in goiYBanDoModal"
+                                    :key="`map-${item.ma_dia_diem}`"
+                                    type="button"
+                                    class="w-100 text-start btn btn-sm btn-light bg-white border-0 border-bottom rounded-0 px-2 py-2"
+                                    @click="chonGoiYChoModalThemDiem(item, 'map_api')"
+                                >
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <strong class="font-12 text-dark">{{ item.ten_dia_diem }}</strong>
+                                        <span class="badge rounded-pill font-10 px-2" style="background: #FEF3C7; color: #92400E;">Bản đồ trực tuyến</span>
+                                    </div>
+                                    <div class="font-11 text-muted text-truncate">{{ item.dia_chi || item.label }}</div>
+                                </button>
+
+                                <!-- Quick option to use typed text directly -->
+                                <button
+                                    type="button"
+                                    class="w-100 text-start btn btn-sm btn-light mt-1 rounded-2 px-2 py-1-5 font-11 fw-semibold text-primary"
+                                    @click="suDungTenTuNhapModal"
+                                >
+                                    <i class="bx bx-plus-circle me-1"></i>Sử dụng tên "{{ tuKhoaThemDiem.trim() }}" và chấm vị trí trực tiếp trên bản đồ bên dưới
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <!-- Left: Detailed Stop Form -->
+                            <div class="col-12 col-lg-6">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold mb-1">Tên địa điểm <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm rounded-3" v-model="diaDiemMoi.ten" placeholder="Vd: Bảo tàng Đà Nẵng, Chùa Linh Ứng..." />
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold mb-1">Địa chỉ chi tiết</label>
+                                    <input type="text" class="form-control form-control-sm rounded-3" v-model="diaDiemMoi.diaChi" placeholder="Số nhà, đường, quận/huyện..." />
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small fw-bold mb-1">Danh mục điểm dừng</label>
+                                        <select class="form-select form-select-sm rounded-3" v-model="diaDiemMoi.danhMuc">
+                                            <option value="Tham quan & Check-in">Tham quan &amp; Check-in</option>
+                                            <option value="Ẩm thực đặc sản">Ẩm thực đặc sản</option>
+                                            <option value="Biển đảo">Biển đảo</option>
+                                            <option value="Cafe & Giải khát">Cafe &amp; Giải khát</option>
+                                            <option value="Văn hóa - Tâm linh">Văn hóa - Tâm linh</option>
+                                            <option value="Giải trí đêm">Giải trí đêm</option>
+                                            <option value="Mua sắm">Mua sắm</option>
+                                            <option value="Khách sạn & Lưu trú">Khách sạn &amp; Lưu trú</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small fw-bold mb-1">Chi phí dự kiến cả đoàn (VNĐ)</label>
+                                        <input type="number" class="form-control form-control-sm rounded-3" v-model.number="diaDiemMoi.chiPhiUocTinh" min="0" step="10000" />
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold mb-1">Giờ đến</label>
+                                        <input type="time" class="form-control form-control-sm rounded-3" v-model="diaDiemMoi.gioDen" />
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold mb-1">Giờ rời</label>
+                                        <input type="time" class="form-control form-control-sm rounded-3" v-model="diaDiemMoi.gioRoi" />
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold mb-1">Ghi chú / Mô tả hoạt động</label>
+                                    <textarea rows="2" class="form-control form-control-sm rounded-3" v-model="diaDiemMoi.moTa" placeholder="Ghi chú ngắn cho chặng dừng này..."></textarea>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" id="chkLockAddedPoi" v-model="diaDiemMoi.daKhoa" />
+                                    <label class="form-check-label small fw-semibold text-dark" for="chkLockAddedPoi">
+                                        Khóa cố định điểm này khi tối ưu lại
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Right: Interactive Map Preview -->
+                            <div class="col-12 col-lg-6 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-1">
+                                    <label class="form-label small fw-bold mb-0">Xem trước vị trí &amp; Ghim bản đồ</label>
+                                    <span class="badge rounded-pill font-10 px-2 py-0-5 bg-light text-dark border">
+                                        📍 {{ Number(diaDiemMoi.vi_do || 16.0544).toFixed(5) }}, {{ Number(diaDiemMoi.kinh_do || 108.2022).toFixed(5) }}
+                                    </span>
+                                </div>
+                                <div class="rounded-3 overflow-hidden border position-relative flex-grow-1" style="height: 290px; min-height: 280px; background: #E2E8F0;">
+                                    <div id="addPoiPreviewMap" style="width: 100%; height: 100%;"></div>
+                                </div>
+                                <div class="font-11 text-muted mt-1-5">
+                                    <i class="bx bx-pointer text-primary me-1"></i>Click trực tiếp lên bản đồ hoặc kéo ghim để chỉnh tọa độ chuẩn xác.
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer border-0 pt-0">
-                        <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
-                        <button type="button" class="btn btn-trip-primary rounded-pill px-4" @click="luuDiaDiemMoi">Thêm vào lịch trình</button>
+                    <div class="modal-footer border-0 pt-2">
+                        <button type="button" class="btn btn-light rounded-pill px-3" @click="dongModalThemDiaDiem">Hủy</button>
+                        <button type="button" class="btn btn-trip-primary rounded-pill px-4" @click="luuDiaDiemMoi">
+                            <i class="bx bx-plus-circle me-1"></i>Thêm vào lịch trình
+                        </button>
                     </div>
                 </div>
             </div>
@@ -590,7 +856,27 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function chuanHoaMaPoi(val) {
+    const id = val !== null && val !== undefined ? String(val).trim() : '';
+    return id && id !== '0' ? id : '';
+}
+
+function chuanHoaNgayIso(val) {
+    if (!val) return '';
+    const match = String(val).trim().match(/^\d{4}-\d{2}-\d{2}/);
+    return match ? match[0] : '';
+}
 
 export default {
     name: 'LichTrinhToiUuComponent',
@@ -609,16 +895,32 @@ export default {
             danhSachCongDong: [],
             banDoLoTrinh: null,
             lopDanhDauLoTrinh: null,
-            mucThuPhongBanDo: 1,
+            banDoModalThemDiem: null,
+            ghimModalThemDiem: null,
             doiTuongModal: null,
             danhSachDiaDiemKhaDung: [],
             idDiaDiemDaChon: '',
+            tuKhoaThemDiem: '',
+            moDropdownTimDiemModal: false,
+            dangTaiGoiYModal: false,
+            goiYDbModal: [],
+            goiYBanDoModal: [],
+            boHenGioTimDiemModal: null,
+            daChinhSuaThuCong: false,
+            chiTietChiPhiTuServer: null,
+            phanTichThoiTietServer: null,
+            phanTichSoThichServer: null,
+            phanTichMuaServer: null,
+            khachSanChonServer: null,
             thongTinChuyenDi: {
                 ma_lich_trinh: null,
                 maHienThi: '#AI-NEW',
                 tieuDe: 'Lịch trình Đà Nẵng 3N2Đ Thông Minh',
                 soNgay: 3,
+                ngayBatDau: '',
+                ngayKetThuc: '',
                 nganSach: 5000000,
+                tongChiPhiDaLuu: 0,
                 soKhach: 2,
                 phuongTien: 'xe_may',
                 nhanPhuongTien: 'Xe máy tự lái',
@@ -631,10 +933,16 @@ export default {
             },
             diaDiemMoi: {
                 ma_dia_diem: null,
+                ma_danh_muc: 'DM01',
                 ten: '',
-                danhMuc: 'Khám phá',
+                danhMuc: 'Tham quan & Check-in',
+                gioDen: '14:00',
+                gioRoi: '15:30',
                 khungGio: '14:00 – 15:30',
-                chiPhiUocTinh: 50000,
+                chiPhiUocTinh: 0,
+                giaThamKhao: 0,
+                moTa: '',
+                daKhoa: true,
                 diaChi: 'Đà Nẵng',
                 vi_do: 16.0544,
                 kinh_do: 108.2022
@@ -644,6 +952,10 @@ export default {
                     soChang: 0,
                     tongQuangDuong: '0',
                     thoiGianDiChuyen: '0 phút',
+                    gioBatDauNgay: '07:30',
+                    gioKetThucNgay: '22:00',
+                    coSuKienCauRong: false,
+                    thoiTiet: null,
                     diemXuatPhat: {
                         ten: 'Trung tâm Thành phố Đà Nẵng',
                         ghiChu: 'Điểm xuất phát tối ưu tuyến OpenFreeMap'
@@ -661,16 +973,37 @@ export default {
             const kw = (this.tuKhoaCongDong || '').trim().toLowerCase();
             if (!kw) return this.danhSachCongDong;
             return this.danhSachCongDong.filter(p =>
-                (p.ten || '').toLowerCase().includes(kw) ||
+                (p.name || p.ten || '').toLowerCase().includes(kw) ||
                 (p.author || '').toLowerCase().includes(kw) ||
-                (p.stops_names || []).some(s => s.toLowerCase().includes(kw))
+                (p.stops_names || []).some(s => String(s).toLowerCase().includes(kw))
             );
+        },
+        costingValhalla() {
+            const pt = this.thongTinChuyenDi.phuongTien;
+            if (pt === 'o_to' || pt === 'car') return 'auto';
+            if (pt === 'di_bo' || pt === 'walk') return 'pedestrian';
+            return 'motorcycle';
+        },
+        gioBatDauMacDinhTheoNhipDo() {
+            return this.thongTinChuyenDi.nhipDo === 'day_dac' ? '07:00' : '07:30';
+        },
+        gioKetThucMacDinhTheoNhipDo() {
+            return (this.thongTinChuyenDi.nhipDo === 'thong_tha' || this.thongTinChuyenDi.nhipDo === 'thu_tha')
+                ? '21:30'
+                : '22:00';
+        },
+        nhanKhungGioNhipDo() {
+            return `${this.gioBatDauMacDinhTheoNhipDo}–${this.gioKetThucMacDinhTheoNhipDo}`;
         },
         duLieuNgayDangChon() {
             return this.duLieuTheoNgay[this.ngayHienTai] || this.duLieuTheoNgay[this.danhSachSoNgay[0]] || {
                 soChang: 0,
                 tongQuangDuong: '0',
                 thoiGianDiChuyen: '0 phút',
+                gioBatDauNgay: this.gioBatDauMacDinhTheoNhipDo,
+                gioKetThucNgay: this.gioKetThucMacDinhTheoNhipDo,
+                coSuKienCauRong: false,
+                thoiTiet: null,
                 diemXuatPhat: { ten: 'Trung tâm Đà Nẵng', ghiChu: '' },
                 danhSachDiem: []
             };
@@ -685,71 +1018,167 @@ export default {
             }, 0);
         },
         danhSachIdDaSuDung() {
-            const ids = [];
+            const seen = new Set();
             this.danhSachSoNgay.forEach(d => {
                 (this.duLieuTheoNgay[d]?.danhSachDiem || []).forEach(p => {
-                    if (p.ma_dia_diem) ids.push(String(p.ma_dia_diem));
+                    const id = chuanHoaMaPoi(p.ma_dia_diem);
+                    if (id) seen.add(id);
                 });
             });
-            return ids;
+            return Array.from(seen);
         },
         diaDiemAiGoiY() {
-            return this.danhSachDiaDiemKhaDung.find(p => !this.danhSachIdDaSuDung.includes(String(p.ma_dia_diem))) || null;
+            const used = new Set(this.danhSachIdDaSuDung);
+            return this.danhSachDiaDiemKhaDung.find(p => {
+                const id = chuanHoaMaPoi(p.ma_dia_diem);
+                return id && !used.has(id) && String(p.ma_danh_muc || '') !== 'DM09';
+            }) || null;
         },
-        danhSachDiemTrenBanDo() {
-            const pois = this.duLieuNgayDangChon.danhSachDiem || [];
-            // Chuẩn hóa tọa độ Đà Nẵng vào khung SVG 500x360
-            const minLng = 107.98;
-            const maxLng = 108.32;
-            const minLat = 15.96;
-            const maxLat = 16.16;
-
-            return pois.map((p, idx) => {
-                const lng = Number(p.kinh_do || 108.2022);
-                const lat = Number(p.vi_do || 16.0544);
-                const rawX = ((lng - minLng) / (maxLng - minLng)) * 400 + 40;
-                const rawY = (1 - (lat - minLat) / (maxLat - minLat)) * 280 + 40;
-                const x = Math.max(30, Math.min(350, Math.round(rawX)));
-                const y = Math.max(30, Math.min(330, Math.round(rawY)));
-                const shortName = (p.ten || 'Điểm dừng').slice(0, 20);
-                return { order: idx + 1, x, y, shortName };
-            });
-        },
-        toaDoDuongNoiBanDo() {
-            return this.danhSachDiemTrenBanDo.map(m => `${m.x},${m.y}`).join(' ');
+        danhSachGoiYDbModal() {
+            const kw = this.boDau(this.tuKhoaThemDiem);
+            if (!kw || kw.length < 2) return [];
+            const seen = new Set();
+            const merged = [];
+            for (const item of this.goiYDbModal || []) {
+                const id = chuanHoaMaPoi(item.ma_dia_diem);
+                if (id && !seen.has(id)) {
+                    seen.add(id);
+                    merged.push(item);
+                }
+            }
+            for (const item of this.danhSachDiaDiemKhaDung || []) {
+                const id = chuanHoaMaPoi(item.ma_dia_diem);
+                if (!id || seen.has(id)) continue;
+                const hay = this.boDau(`${item.ten_dia_diem} ${item.dia_chi} ${item.ten_danh_muc} ${id}`);
+                if (hay.includes(kw)) {
+                    seen.add(id);
+                    merged.push(item);
+                }
+            }
+            return merged.slice(0, 8);
         },
         thongKeNganSach() {
+            const budget = Math.max(1, Number(this.thongTinChuyenDi.nganSach || 5000000));
+
+            if (this.chiTietChiPhiTuServer && !this.daChinhSuaThuCong) {
+                const sv = this.chiTietChiPhiTuServer;
+                const chiPhiVe = Number(sv.chi_phi_ve || 0);
+                const chiPhiAnUong = Number(sv.chi_phi_an_uong || 0);
+                const chiPhiLuuTru = Number(sv.chi_phi_luu_tru || 0);
+                const chiPhiDiChuyen = Number(sv.chi_phi_di_chuyen || 0);
+                const totalEstimated = Number(sv.tong_chi_phi || (chiPhiVe + chiPhiAnUong + chiPhiLuuTru + chiPhiDiChuyen));
+                const remaining = Math.max(0, budget - totalEstimated);
+                const denom = Math.max(budget, totalEstimated, 1);
+
+                const ticketsPct = Math.round((chiPhiVe / denom) * 100);
+                const foodPct = Math.round((chiPhiAnUong / denom) * 100);
+                const hotelPct = Math.round((chiPhiLuuTru / denom) * 100);
+                const transportPct = Math.round((chiPhiDiChuyen / denom) * 100);
+                const reservePct = Math.max(0, 100 - ticketsPct - foodPct - hotelPct - transportPct);
+                const ratioPercent = Number(sv.ty_le_su_dung_ngan_sach_pct ?? Math.round((totalEstimated / budget) * 1000) / 10);
+
+                const tienDuPhong = Number(
+                    sv.tien_du_phong_de_xuat ?? Math.min(1000000, Math.round(Math.max(100000, totalEstimated * 0.1) / 10000) * 10000)
+                );
+
+                return {
+                    chiPhiVe,
+                    chiPhiAnUong,
+                    chiPhiLuuTru,
+                    chiPhiDiChuyen,
+                    tongUocTinh: totalEstimated,
+                    conLai: remaining,
+                    tiLePhanTram: ratioPercent,
+                    trongNganSach: totalEstimated <= budget,
+                    tienDuPhong,
+                    canhBaoNganSach: sv.canh_bao_ngan_sach || null,
+                    phanTramVe: ticketsPct,
+                    phanTramAnUong: foodPct,
+                    phanTramLuuTru: hotelPct,
+                    phanTramDiChuyen: transportPct,
+                    phanTramDuPhong: reservePct
+                };
+            }
+
             let ticketsCost = 0;
+            let diningStopsCost = 0;
+            let hotelPricePerNight = 0;
             this.danhSachSoNgay.forEach(d => {
                 (this.duLieuTheoNgay[d]?.danhSachDiem || []).forEach(p => {
-                    ticketsCost += Number(p.chiPhiUocTinh || 0) * Math.max(1, this.thongTinChuyenDi.soKhach);
+                    if (p.laDiemNghiKhachSan) {
+                        if (hotelPricePerNight <= 0 && Number(p.giaThamKhao || 0) > 0) {
+                            hotelPricePerNight = Number(p.giaThamKhao);
+                        }
+                        return;
+                    }
+                    if (p.laDiemNghiTaiCho) return;
+                    const stopCost = Number(p.chiPhiUocTinh || 0);
+                    if (String(p.maDanhMuc || '') === 'DM04') {
+                        diningStopsCost += stopCost;
+                    } else {
+                        ticketsCost += stopCost;
+                    }
                 });
             });
-            const foodCost = this.thongTinChuyenDi.soNgay * this.thongTinChuyenDi.soKhach * 300000;
-            const km = Number(this.thongTinChuyenDi.tongQuangDuongKm || 25);
-            const ratePerKm = this.thongTinChuyenDi.phuongTien === 'o_to' ? 12000 : (this.thongTinChuyenDi.phuongTien === 'di_bo' ? 0 : 3500);
-            const transportCost = Math.round(km * ratePerKm + (this.thongTinChuyenDi.phuongTien === 'xe_may' ? this.thongTinChuyenDi.soNgay * 120000 : 0));
 
-            const totalEstimated = ticketsCost + foodCost + transportCost;
-            const budget = Math.max(1, Number(this.thongTinChuyenDi.nganSach || 5000000));
+            const soNgay = Math.max(1, Number(this.thongTinChuyenDi.soNgay || 1));
+            const soDem = Math.max(0, soNgay - 1);
+            const soKhach = Math.max(1, Number(this.thongTinChuyenDi.soKhach || 2));
+            const soPhong = Math.max(1, Math.ceil(soKhach / 2));
+
+            const km = Number(this.thongTinChuyenDi.tongQuangDuongKm || 0);
+            const pt = this.thongTinChuyenDi.phuongTien;
+            let transportCost = 0;
+            if (km > 0 && pt !== 'di_bo') {
+                if (pt === 'o_to') {
+                    transportCost = Math.round(Math.max(30000, km * 9000 * Math.max(1, Math.ceil(soKhach / 4))) / 1000) * 1000;
+                } else {
+                    transportCost = Math.round(Math.max(10000, km * 1200 * Math.max(1, Math.ceil(soKhach / 2))) / 1000) * 1000;
+                }
+            }
+
+            const foodCost = diningStopsCost > 0
+                ? Math.round((diningStopsCost + Math.max(0, soNgay * soKhach * 120000)) / 1000) * 1000
+                : soNgay * soKhach * 200000;
+
+            let hotelCost = hotelPricePerNight > 0 && soDem > 0
+                ? hotelPricePerNight * soDem * soPhong
+                : 0;
+
+            let totalEstimated = ticketsCost + foodCost + hotelCost + transportCost;
+            if (!this.daChinhSuaThuCong && Number(this.thongTinChuyenDi.tongChiPhiDaLuu || 0) > 0) {
+                totalEstimated = Number(this.thongTinChuyenDi.tongChiPhiDaLuu);
+                const residual = Math.max(0, totalEstimated - ticketsCost - foodCost - transportCost);
+                if (soDem > 0 && hotelCost <= 0 && residual > 0) {
+                    hotelCost = residual;
+                }
+            }
+
             const remaining = Math.max(0, budget - totalEstimated);
-            const denom = Math.max(budget, totalEstimated);
+            const denom = Math.max(budget, totalEstimated, 1);
 
             const ticketsPct = Math.round((ticketsCost / denom) * 100);
             const foodPct = Math.round((foodCost / denom) * 100);
+            const hotelPct = Math.round((hotelCost / denom) * 100);
             const transportPct = Math.round((transportCost / denom) * 100);
-            const reservePct = Math.max(0, 100 - ticketsPct - foodPct - transportPct);
+            const reservePct = Math.max(0, 100 - ticketsPct - foodPct - hotelPct - transportPct);
             const ratioPercent = Math.round((totalEstimated / budget) * 1000) / 10;
+            const tienDuPhong = Math.min(1000000, Math.round(Math.max(100000, totalEstimated * 0.1) / 10000) * 10000);
 
             return {
                 chiPhiVe: ticketsCost,
                 chiPhiAnUong: foodCost,
+                chiPhiLuuTru: hotelCost,
                 chiPhiDiChuyen: transportCost,
                 tongUocTinh: totalEstimated,
                 conLai: remaining,
                 tiLePhanTram: ratioPercent,
+                trongNganSach: totalEstimated <= budget,
+                tienDuPhong,
+                canhBaoNganSach: null,
                 phanTramVe: ticketsPct,
                 phanTramAnUong: foodPct,
+                phanTramLuuTru: hotelPct,
                 phanTramDiChuyen: transportPct,
                 phanTramDuPhong: reservePct
             };
@@ -759,7 +1188,7 @@ export default {
         '$route.query.id'(newId) {
             if (newId) {
                 this.taiLichTrinhTheoId(newId);
-            } else {
+            } else if (!this.$route.query.pois) {
                 this.coLichTrinh = false;
             }
         },
@@ -777,15 +1206,42 @@ export default {
         this.khoiTaoLichTrinh();
     },
     beforeUnmount() {
+        if (this.boHenGioTimDiemModal) {
+            clearTimeout(this.boHenGioTimDiemModal);
+            this.boHenGioTimDiemModal = null;
+        }
+        if (this.banDoModalThemDiem) {
+            this.banDoModalThemDiem.remove();
+            this.banDoModalThemDiem = null;
+            this.ghimModalThemDiem = null;
+        }
         if (this.banDoLoTrinh) {
             this.banDoLoTrinh.remove();
             this.banDoLoTrinh = null;
         }
     },
     methods: {
+        boDau(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase();
+        },
+        tinhKhoangCachDuongBoKm(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+                * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return Number((R * c * 1.28).toFixed(1));
+        },
         dinhDangTienVND(val) {
-            if (!val) return '0 đ';
-            return new Intl.NumberFormat('vi-VN').format(Math.round(val)) + ' đ';
+            if (val === null || val === undefined || Number.isNaN(Number(val))) return '0 đ';
+            return new Intl.NumberFormat('vi-VN').format(Math.round(Number(val))) + ' đ';
         },
         anhXaPhuongTien(val) {
             if (val === 'car' || val === 'o_to') return { api: 'o_to', label: 'Ô tô / Taxi Grab' };
@@ -793,9 +1249,68 @@ export default {
             return { api: 'xe_may', label: 'Xe máy tự lái' };
         },
         anhXaNhipDo(val) {
-            if (val === 'thong_tha' || val === 'thu_tha') return { api: 'thu_tha', label: 'Thư thả' };
+            if (val === 'thong_tha' || val === 'thu_tha') return { api: 'thong_tha', label: 'Thong thả' };
             if (val === 'day_dac') return { api: 'day_dac', label: 'Dày đặc' };
             return { api: 'vua_phai', label: 'Vừa phải' };
+        },
+        nhanBadgeDiemDung(item) {
+            if (item.laSuKienCauRong) return '🔥 Sự kiện Cầu Rồng';
+            if (item.laDiemNghiKhachSan) {
+                const mapRole = {
+                    khach_san_xuat_phat: '🏨 Khởi hành sáng',
+                    khach_san_nghi_trua: '🏨 Nghỉ trưa khách sạn',
+                    khach_san_ve_dem: '🌙 Về nghỉ đêm'
+                };
+                return mapRole[item.loaiDiemDung] || '🏨 Khách sạn nghỉ ngơi';
+            }
+            if (item.laDiemNghiTaiCho) return '🍽️ Nghỉ trưa tại chỗ';
+            return item.danhMuc || 'Khám phá';
+        },
+        hienThiChiPhiItem(item) {
+            if (!item) return 'Miễn phí tham quan';
+            if (item.chi_phi_hien_thi_label) return item.chi_phi_hien_thi_label;
+            return item.thongTinVe || 'Miễn phí tham quan';
+        },
+        styleChiPhiItem(item) {
+            if (item?.la_dem_tinh_tien === true) {
+                return {
+                    color: '#6D28D9',
+                    backgroundColor: '#EDE9FE',
+                    borderColor: '#C4B5FD',
+                    fontWeight: '700'
+                };
+            }
+            const label = String(item?.chi_phi_hien_thi_label || item?.thongTinVe || '');
+            const isMutedNote = (item?.laDiemNghiKhachSan && !item?.la_dem_tinh_tien)
+                || label.includes('Đã tính vào tiền phòng')
+                || label.includes('Nghỉ trưa tại phòng')
+                || label.includes('Trả phòng')
+                || label.includes('Kết thúc lịch trình')
+                || label === 'Điểm neo lưu trú';
+            if (isMutedNote) {
+                return { color: '#64748B', backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', fontWeight: '500' };
+            }
+            return {};
+        },
+        styleBadgeBuaAn(loaiBuaAn) {
+            if (loaiBuaAn === 'an_sang') return { backgroundColor: '#FEF3C7', color: '#B45309', border: '1px solid #FDE68A' };
+            if (loaiBuaAn === 'an_trua') return { backgroundColor: '#FFEDD5', color: '#C2410C', border: '1px solid #FED7AA' };
+            if (loaiBuaAn === 'an_toi') return { backgroundColor: '#FCE7F3', color: '#9D174D', border: '1px solid #FBCFE8' };
+            return { backgroundColor: '#FFE4E6', color: '#BE123C' };
+        },
+        nhanMacDinhBuaAn(loaiBuaAn) {
+            if (loaiBuaAn === 'an_sang') return '🍳 Bữa sáng';
+            if (loaiBuaAn === 'an_trua') return '🍲 Bữa trưa';
+            if (loaiBuaAn === 'an_toi') return '🍽️ Bữa tối';
+            return '';
+        },
+        theKhopNguoiDungList(item) {
+            const raw = item?.the_khop_voi_nguoi_dung;
+            if (Array.isArray(raw)) return raw.filter(Boolean);
+            if (typeof raw === 'string' && raw.trim()) {
+                return raw.split(',').map(s => s.trim()).filter(Boolean);
+            }
+            return [];
         },
         taiDanhSachDiaDiem() {
             api.get('/api/khach-hang/dia-diem/get-data')
@@ -803,15 +1318,18 @@ export default {
                     if (res.data && res.data.status && res.data.data) {
                         const raw = res.data.data.locations || res.data.data.pois || [];
                         this.danhSachDiaDiemKhaDung = raw.map(item => ({
-                            ma_dia_diem: item.ma_dia_diem || item.id,
+                            ma_dia_diem: chuanHoaMaPoi(item.ma_dia_diem || item.id),
+                            ma_danh_muc: item.ma_danh_muc || '',
                             ten_dia_diem: item.ten_dia_diem || item.ten,
                             ten_danh_muc: item.ten_danh_muc || item.danhMuc_name || 'Khám phá',
                             gia_tham_khao: Number(item.gia_tham_khao || 0),
+                            gio_mo_cua: item.gio_mo_cua || '',
+                            gio_dong_cua: item.gio_dong_cua || '',
                             dia_chi: item.dia_chi || item.district || 'Đà Nẵng',
                             mo_ta: item.mo_ta || item.moTa || '',
                             vi_do: Number(item.vi_do || item.lat || 16.0544),
                             kinh_do: Number(item.kinh_do || item.lng || 108.2022)
-                        }));
+                        })).filter(item => item.ma_dia_diem);
                     }
                 })
                 .catch(() => {});
@@ -821,7 +1339,7 @@ export default {
             const tp = this.anhXaPhuongTien(q.transport);
             const pc = this.anhXaNhipDo(q.pace);
 
-            this.thongTinChuyenDi.soNgay = Math.max(1, Math.min(10, Number(q.days || 3)));
+            this.thongTinChuyenDi.soNgay = Math.max(1, Math.min(14, Number(q.days || 3)));
             this.thongTinChuyenDi.nganSach = Number(q.budget || 5000000);
             this.thongTinChuyenDi.soKhach = Number(q.guests || 2);
             this.thongTinChuyenDi.phuongTien = tp.api;
@@ -831,30 +1349,73 @@ export default {
 
             if (q.id) {
                 this.taiLichTrinhTheoId(q.id);
+            } else if (q.pois) {
+                const poiIds = Array.from(new Set(
+                    String(q.pois).split(',').map(s => chuanHoaMaPoi(s)).filter(Boolean)
+                ));
+                if (poiIds.length > 0) {
+                    this.taoLichTrinhTuPois(poiIds);
+                } else {
+                    this.coLichTrinh = false;
+                }
             } else {
                 this.coLichTrinh = false;
             }
+        },
+        taoLichTrinhTuPois(poiIds) {
+            this.dangTaiDuLieu = true;
+            api.post('/api/khach-hang/lich-trinh/goi-y', {
+                so_ngay: this.thongTinChuyenDi.soNgay,
+                ngan_sach: this.thongTinChuyenDi.nganSach,
+                phuong_tien: this.thongTinChuyenDi.phuongTien,
+                nhip_do: this.thongTinChuyenDi.nhipDo,
+                so_nguoi: this.thongTinChuyenDi.soKhach,
+                selected_poi_ids: poiIds
+            }).then(res => {
+                if (res.data && res.data.status && res.data.data) {
+                    this.capNhatKetQuaGoiY(res.data.data, poiIds);
+                    this.coLichTrinh = true;
+                } else {
+                    this.coLichTrinh = false;
+                }
+            }).catch(() => {
+                this.coLichTrinh = false;
+            }).finally(() => {
+                this.dangTaiDuLieu = false;
+            });
         },
         dienDuLieuLichTrinh(data) {
             const lt = data.lich_trinh || {};
             const days = data.days || [];
             const tp = this.anhXaPhuongTien(lt.phuong_tien);
             const pc = this.anhXaNhipDo(lt.nhip_do);
+            const startIso = chuanHoaNgayIso(lt.ngay_bat_dau);
+            const endIso = chuanHoaNgayIso(lt.ngay_ket_thuc);
+
+            this.daChinhSuaThuCong = false;
+            this.chiTietChiPhiTuServer = null;
+            this.phanTichThoiTietServer = null;
+            this.phanTichSoThichServer = null;
+            this.phanTichMuaServer = null;
+            this.khachSanChonServer = null;
 
             this.thongTinChuyenDi = {
                 ma_lich_trinh: lt.ma_lich_trinh,
                 maHienThi: `#LT-${lt.ma_lich_trinh}`,
                 tieuDe: lt.ten_lich_trinh || 'Kế hoạch du lịch Đà Nẵng',
                 soNgay: Math.max(1, days.length),
+                ngayBatDau: startIso,
+                ngayKetThuc: endIso,
                 nganSach: Number(lt.tong_ngan_sach || 5000000),
+                tongChiPhiDaLuu: Number(lt.tong_chi_phi_du_kien || 0),
                 soKhach: Number(lt.so_nguoi || 2),
                 phuongTien: tp.api,
                 nhanPhuongTien: tp.label,
                 nhipDo: pc.api,
                 nhanNhipDo: pc.label,
                 tiLePhuHop: Number(lt.ti_le_phu_hop || 95),
-                tongQuangDuongKm: days.reduce((s, d) => s + Number(d.total_km || 0), 0).toFixed(1),
-                chuoiThoiGian: (lt.ngay_bat_dau && lt.ngay_ket_thuc) ? `${lt.ngay_bat_dau} – ${lt.ngay_ket_thuc}` : `Lịch trình ${days.length} ngày`,
+                tongQuangDuongKm: days.reduce((s, d) => s + Number(d.total_km ?? d.tong_km ?? 0), 0).toFixed(1),
+                chuoiThoiGian: (startIso && endIso) ? `${startIso} – ${endIso}` : `Lịch trình ${days.length} ngày`,
                 nhanTrangThai: lt.trang_thai === 'cong_khai' ? 'Đang chia sẻ cộng đồng' : 'Đã lưu hồ sơ'
             };
 
@@ -864,22 +1425,27 @@ export default {
                 this.veBanDoTheoNgay();
             });
         },
-        taiLichTrinhMoiNhat() {
-            this.dangTaiDuLieu = true;
-            api.get('/api/khach-hang/lich-trinh/chi-tiet')
-                .then(res => {
-                    if (res.data && res.data.status && res.data.data && res.data.data.lich_trinh) {
-                        this.dienDuLieuLichTrinh(res.data.data);
-                    } else {
-                        this.coLichTrinh = false;
-                    }
-                })
-                .catch(() => {
-                    this.coLichTrinh = false;
-                })
-                .finally(() => {
-                    this.dangTaiDuLieu = false;
-                });
+        capNhatKetQuaGoiY(d, lockedIds = []) {
+            this.daChinhSuaThuCong = false;
+            this.chiTietChiPhiTuServer = d.chi_tiet_chi_phi || null;
+            this.phanTichThoiTietServer = d.phan_tich_thoi_tiet || null;
+            this.phanTichSoThichServer = d.phan_tich_so_thich || null;
+            this.phanTichMuaServer = d.phan_tich_mua || null;
+            this.khachSanChonServer = d.khach_san_chon || null;
+
+            const startIso = chuanHoaNgayIso(d.ngay_khoi_hanh) || this.thongTinChuyenDi.ngayBatDau;
+            const endIso = chuanHoaNgayIso(d.ngay_ket_thuc) || this.thongTinChuyenDi.ngayKetThuc;
+            if (d.ten_lich_trinh && !this.thongTinChuyenDi.ma_lich_trinh) {
+                this.thongTinChuyenDi.tieuDe = d.ten_lich_trinh;
+            }
+            this.thongTinChuyenDi.ngayBatDau = startIso;
+            this.thongTinChuyenDi.ngayKetThuc = endIso;
+            if (startIso && endIso) {
+                this.thongTinChuyenDi.chuoiThoiGian = `${startIso} – ${endIso}`;
+            }
+            this.thongTinChuyenDi.tiLePhuHop = Number(d.ti_le_phu_hop || this.thongTinChuyenDi.tiLePhuHop);
+            this.thongTinChuyenDi.tongChiPhiDaLuu = Number(d.tong_chi_phi_du_kien || 0);
+            this.apDungDuLieuNgay(d.days || [], lockedIds);
         },
         taiLichTrinhTheoId(id) {
             this.dangTaiDuLieu = true;
@@ -905,50 +1471,122 @@ export default {
         apDungDuLieuNgay(daysArray, lockedIds = []) {
             const colors = ['purple', 'pink', 'cyan'];
             const nextDayData = {};
+            const lockedSet = new Set((lockedIds || []).map(id => chuanHoaMaPoi(id)).filter(Boolean));
+            const defaultStart = this.gioBatDauMacDinhTheoNhipDo;
+            const defaultEnd = this.gioKetThucMacDinhTheoNhipDo;
 
             daysArray.forEach((d, dayIdx) => {
                 const dayNum = Number(d.ngay_thu_may || (dayIdx + 1));
                 const stops = d.stops || [];
                 const totalKm = Number(d.tong_km ?? d.total_km ?? 0);
-                const totalMin = stops.reduce((sum, s) => sum + Number(s.thoi_gian_di_chuyen_phut || 12), 0);
+                const totalMin = stops.reduce((sum, s) => sum + Number(s.thoi_gian_di_chuyen_phut ?? 0), 0);
+
+                const mappedStops = stops.map((s, idx) => {
+                    const maPoi = chuanHoaMaPoi(s.ma_dia_diem);
+                    const gioDen = String(s.gio_den || s.gio_bat_dau || defaultStart).slice(0, 5);
+                    const gioRoi = String(s.gio_roi || s.gio_ket_thuc || '09:00').slice(0, 5);
+                    const tenDm = String(s.ten_danh_muc || 'Khám phá');
+                    const ghiChuLower = String(s.ghi_chu || '').toLowerCase();
+
+                    const laDiemNghiKhachSan = Boolean(
+                        s.la_diem_nghi_khach_san
+                        || ['khach_san_xuat_phat', 'khach_san_nghi_trua', 'khach_san_ve_dem'].includes(s.loai_diem_dung)
+                        || String(s.ma_danh_muc || '') === 'DM09'
+                        || tenDm.toLowerCase().includes('khách sạn')
+                        || tenDm.toLowerCase().includes('resort')
+                    );
+                    const laDiemNghiTaiCho = Boolean(
+                        s.la_diem_nghi_tai_cho
+                        || s.loai_diem_dung === 'nghi_trua_tai_cho'
+                        || ghiChuLower.includes('nghỉ trưa tại chỗ')
+                    );
+                    const laSuKienCauRong = Boolean(
+                        s.la_su_kien_cau_rong
+                        || s.loai_diem_dung === 'su_kien_dac_biet'
+                        || (maPoi === 'POI04' && gioDen >= '19:30')
+                    );
+
+                    let loaiDiemDung = s.loai_diem_dung || 'tham_quan';
+                    if (laDiemNghiKhachSan && !['khach_san_xuat_phat', 'khach_san_nghi_trua', 'khach_san_ve_dem'].includes(loaiDiemDung)) {
+                        if (gioDen < '09:30') loaiDiemDung = 'khach_san_xuat_phat';
+                        else if (gioDen >= '11:00' && gioDen < '15:00') loaiDiemDung = 'khach_san_nghi_trua';
+                        else if (gioDen >= '19:00') loaiDiemDung = 'khach_san_ve_dem';
+                    }
+
+                    const cost = Number(s.chi_phi_uoc_tinh ?? s.tong_gia ?? 0);
+                    const distKm = Number(s.khoang_cach_km ?? 0);
+                    const travelMin = Number(s.thoi_gian_di_chuyen_phut ?? 0);
+                    const isLocked = Boolean(s.khoa_diem || (maPoi && lockedSet.has(maPoi)));
+                    const fallbackThongTinVe = laDiemNghiKhachSan
+                        ? (cost > 0 ? this.dinhDangTienVND(cost) : 'Đã tính vào tiền phòng lưu trú')
+                        : (laDiemNghiTaiCho
+                            ? (cost > 0 ? this.dinhDangTienVND(cost) : 'Nghỉ trưa tại chỗ')
+                            : (cost > 0 ? `Dự toán: ${this.dinhDangTienVND(cost)}` : 'Miễn phí tham quan'));
+
+                    return {
+                        ...s,
+                        id: maPoi || (Date.now() + idx),
+                        ma_dia_diem: maPoi,
+                        maDanhMuc: s.ma_danh_muc || '',
+                        ten: s.ten_dia_diem,
+                        danhMuc: tenDm,
+                        mauSac: colors[idx % colors.length],
+                        khungGio: `${gioDen} – ${gioRoi}`,
+                        gio_den: gioDen,
+                        gio_roi: gioRoi,
+                        daKhoa: isLocked,
+                        lyDoKhoa: isLocked ? 'Khóa cố định' : 'Mở khóa',
+                        moTa: s.mo_ta || 'Điểm dừng chân nổi bật tại Đà Nẵng.',
+                        thongTinVe: s.chi_phi_hien_thi_label || fallbackThongTinVe,
+                        chi_phi_hien_thi_label: s.chi_phi_hien_thi_label || null,
+                        la_dem_tinh_tien: Boolean(s.la_dem_tinh_tien),
+                        so_phong: Number(s.so_phong || 1),
+                        link_dat_phong: s.link_dat_phong || '',
+                        loai_bua_an: s.loai_bua_an || null,
+                        badge_bua_an: s.badge_bua_an || null,
+                        khop_mua_label: s.khop_mua_label || null,
+                        scores_detail: s.scores_detail || null,
+                        the_khop_voi_nguoi_dung: Array.isArray(s.the_khop_voi_nguoi_dung) ? s.the_khop_voi_nguoi_dung : [],
+                        chiPhiUocTinh: cost,
+                        giaThamKhao: Number(s.gia_tham_khao || 0),
+                        diaChi: s.dia_chi || 'Đà Nẵng',
+                        vi_do: Number(s.vi_do || 16.0544),
+                        kinh_do: Number(s.kinh_do || 108.2022),
+                        loaiDiemDung,
+                        laDiemNghiKhachSan,
+                        laDiemNghiTaiCho,
+                        laSuKienCauRong,
+                        badgeSuKien: s.badge_su_kien || null,
+                        diChuyen: {
+                            khoangCach: `${distKm.toFixed(1)} km`,
+                            khoangCachKm: distKm,
+                            thoiGian: s.thoi_gian_di_chuyen || `${travelMin} phút`,
+                            thoiGianPhut: travelMin,
+                            tuyenDuong: s.ghi_chu || 'Tuyến OpenFreeMap tối ưu'
+                        }
+                    };
+                });
+
+                const firstStop = mappedStops[0];
+                const lastStop = mappedStops[mappedStops.length - 1];
+                const hotelAnchor = mappedStops.find(st => st.laDiemNghiKhachSan) || this.khachSanChonServer;
+                const gioBatDauNgay = firstStop?.gio_den || defaultStart;
+                const gioKetThucNgay = lastStop?.gio_roi || defaultEnd;
+                const coSuKienCauRong = Boolean(d.co_su_kien_cau_rong || mappedStops.some(st => st.laSuKienCauRong));
 
                 nextDayData[dayNum] = {
-                    soChang: stops.length,
+                    soChang: mappedStops.length,
                     tongQuangDuong: totalKm.toFixed(1),
                     thoiGianDiChuyen: `${totalMin} phút`,
+                    gioBatDauNgay,
+                    gioKetThucNgay,
+                    coSuKienCauRong,
+                    thoiTiet: d.thoi_tiet || null,
                     diemXuatPhat: {
-                        ten: dayNum === 1 ? 'Cảng Hàng Không / Trung tâm Đà Nẵng' : `Điểm xuất phát Ngày ${dayNum}`,
-                        ghiChu: d.tieu_de_ngay || `Hành trình khám phá Đà Nẵng ngày ${dayNum}`
+                        ten: hotelAnchor?.ten || hotelAnchor?.ten_khach_san || (dayNum === 1 ? 'Trung tâm Đà Nẵng / Điểm neo lưu trú' : `Điểm xuất phát Ngày ${dayNum}`),
+                        ghiChu: d.tieu_de_ngay || `Hành trình trọn ngày ${dayNum} (${gioBatDauNgay} – ${gioKetThucNgay})`
                     },
-                    danhSachDiem: stops.map((s, idx) => {
-                        const cost = Number(s.chi_phi_uoc_tinh ?? s.gia_tham_khao ?? 0);
-                        const isLocked = Boolean(s.khoa_diem || (Array.isArray(lockedIds) && lockedIds.includes(String(s.ma_dia_diem))));
-                        return {
-                            id: s.ma_dia_diem || (Date.now() + idx),
-                            ma_dia_diem: s.ma_dia_diem,
-                            ten: s.ten_dia_diem,
-                            danhMuc: s.ten_danh_muc || 'Khám phá',
-                            mauSac: colors[idx % colors.length],
-                            khungGio: `${s.gio_den || '08:30'} – ${s.gio_roi || '10:30'}`,
-                            gio_den: s.gio_den || '08:30',
-                            gio_roi: s.gio_roi || '10:30',
-                            daKhoa: isLocked,
-                            lyDoKhoa: isLocked ? 'Khóa cố định' : 'Mở khóa',
-                            moTa: s.mo_ta || 'Điểm dừng chân nổi bật tại Đà Nẵng.',
-                            thongTinVe: cost > 0 ? `Vé: ${this.dinhDangTienVND(cost)}` : 'Miễn phí tham quan',
-                            chiPhiUocTinh: cost,
-                            diaChi: s.dia_chi || 'Đà Nẵng',
-                            vi_do: Number(s.vi_do || 16.0544),
-                            kinh_do: Number(s.kinh_do || 108.2022),
-                            diChuyen: {
-                                khoangCach: `${s.khoang_cach_km ?? 3.2} km`,
-                                khoangCachKm: Number(s.khoang_cach_km ?? 3.2),
-                                thoiGian: s.thoi_gian_di_chuyen || '10 phút',
-                                thoiGianPhut: Number(s.thoi_gian_di_chuyen_phut || 10),
-                                tuyenDuong: s.ghi_chu || 'Tuyến OpenFreeMap tối ưu'
-                            }
-                        };
-                    })
+                    danhSachDiem: mappedStops
                 };
             });
 
@@ -965,11 +1603,15 @@ export default {
             let grandKm = 0;
             this.danhSachSoNgay.forEach(d => {
                 const dayObj = this.duLieuTheoNgay[d];
-                const dKm = (dayObj.danhSachDiem || []).reduce((sum, p) => sum + Number(p.diChuyen?.khoangCachKm || 2.5), 0);
-                const dMin = (dayObj.danhSachDiem || []).reduce((sum, p) => sum + Number(p.diChuyen?.thoiGianPhut || 8), 0);
-                dayObj.soChang = (dayObj.danhSachDiem || []).length;
+                const stops = dayObj.danhSachDiem || [];
+                const dKm = stops.reduce((sum, p) => sum + Number(p.diChuyen?.khoangCachKm ?? 0), 0);
+                const dMin = stops.reduce((sum, p) => sum + Number(p.diChuyen?.thoiGianPhut ?? 0), 0);
+                dayObj.soChang = stops.length;
                 dayObj.tongQuangDuong = dKm.toFixed(1);
                 dayObj.thoiGianDiChuyen = `${dMin} phút`;
+                dayObj.gioBatDauNgay = stops[0]?.gio_den || this.gioBatDauMacDinhTheoNhipDo;
+                dayObj.gioKetThucNgay = stops[stops.length - 1]?.gio_roi || this.gioKetThucMacDinhTheoNhipDo;
+                dayObj.coSuKienCauRong = Boolean(dayObj.coSuKienCauRong || stops.some(st => st.laSuKienCauRong));
                 grandKm += dKm;
             });
             this.thongTinChuyenDi.tongQuangDuongKm = grandKm.toFixed(1);
@@ -994,26 +1636,35 @@ export default {
         },
         xuLyTinhToanLai() {
             this.dangTinhToanLai = true;
+            const seenLocked = new Set();
             const lockedIds = [];
             this.danhSachSoNgay.forEach(d => {
                 (this.duLieuTheoNgay[d]?.danhSachDiem || []).forEach(p => {
-                    if (p.daKhoa && p.ma_dia_diem) lockedIds.push(String(p.ma_dia_diem));
+                    const id = chuanHoaMaPoi(p.ma_dia_diem);
+                    if (p.daKhoa && id && !seenLocked.has(id)) {
+                        seenLocked.add(id);
+                        lockedIds.push(id);
+                    }
                 });
             });
 
-            api.post('/api/khach-hang/lich-trinh/goi-y', {
+            const payload = {
                 so_ngay: this.thongTinChuyenDi.soNgay,
                 ngan_sach: this.thongTinChuyenDi.nganSach,
                 phuong_tien: this.thongTinChuyenDi.phuongTien,
                 nhip_do: this.thongTinChuyenDi.nhipDo,
                 so_nguoi: this.thongTinChuyenDi.soKhach,
                 selected_poi_ids: lockedIds
-            }).then(res => {
+            };
+            if (this.thongTinChuyenDi.ngayBatDau && this.thongTinChuyenDi.ngayKetThuc) {
+                payload.ngay_khoi_hanh = this.thongTinChuyenDi.ngayBatDau;
+                payload.ngay_ket_thuc = this.thongTinChuyenDi.ngayKetThuc;
+            }
+
+            api.post('/api/khach-hang/lich-trinh/goi-y', payload).then(res => {
                 if (res.data && res.data.status && res.data.data) {
-                    const d = res.data.data;
-                    this.thongTinChuyenDi.tiLePhuHop = d.ti_le_phu_hop || this.thongTinChuyenDi.tiLePhuHop;
-                    this.apDungDuLieuNgay(d.days || [], lockedIds);
-                    this.hienThongBao('Đã tính toán & tối ưu lại lộ trình từ dữ liệu thực tế!');
+                    this.capNhatKetQuaGoiY(res.data.data, lockedIds);
+                    this.hienThongBao('Đã tính toán & tối ưu lại lộ trình trọn ngày từ dữ liệu thực tế!');
                 } else {
                     this.$toast.error((res.data && res.data.message) || 'Không thể tối ưu lại lộ trình lúc này.');
                 }
@@ -1024,23 +1675,40 @@ export default {
             });
         },
         xuLyLuuLichTrinh() {
+            const fallbackPoi = this.danhSachDiaDiemKhaDung[0]?.ma_dia_diem || 'POI01';
             const daysPayload = this.danhSachSoNgay.map(dayNum => ({
                 ngay_thu_may: dayNum,
-                stops: (this.duLieuTheoNgay[dayNum]?.danhSachDiem || []).map((p, idx) => ({
-                    ma_dia_diem: p.ma_dia_diem || 1,
-                    thu_tu: idx + 1,
-                    gio_den: p.gio_den || (p.khungGio ? p.khungGio.split('–')[0].trim() : '08:30'),
-                    gio_roi: p.gio_roi || (p.khungGio ? (p.khungGio.split('–')[1] || '10:30').trim() : '10:30'),
-                    khoang_cach_km: Number(p.diChuyen?.khoangCachKm || 2.5),
-                    thoi_gian_di_chuyen_phut: Number(p.diChuyen?.thoiGianPhut || 10),
-                    chi_phi_uoc_tinh: Number(p.chiPhiUocTinh || 0),
-                    khoa_diem: !!p.daKhoa,
-                    ghi_chu: p.diChuyen?.tuyenDuong || 'Lộ trình SmartTrip'
-                }))
+                stops: (this.duLieuTheoNgay[dayNum]?.danhSachDiem || []).map((p, idx) => {
+                    const parts = String(p.khungGio || `${this.gioBatDauMacDinhTheoNhipDo} – 09:00`).split(/[-–]/);
+                    const gioDen = String(p.gio_den || parts[0] || this.gioBatDauMacDinhTheoNhipDo).trim();
+                    const gioRoi = String(p.gio_roi || parts[1] || '09:00').trim();
+                    let ghiChu = p.diChuyen?.tuyenDuong || 'Lộ trình SmartTrip';
+                    if (p.laDiemNghiTaiCho) ghiChu = '🍽️ Nghỉ trưa tại chỗ';
+                    else if (p.laSuKienCauRong) ghiChu = '🔥 Sự kiện cuối tuần: Cầu Rồng phun lửa 21:00';
+
+                    return {
+                        ma_dia_diem: chuanHoaMaPoi(p.ma_dia_diem) || fallbackPoi,
+                        ten_dia_diem: p.ten || 'Điểm tham quan',
+                        dia_chi: p.diaChi || 'Đà Nẵng',
+                        vi_do: Number(p.vi_do || 16.0544),
+                        kinh_do: Number(p.kinh_do || 108.2022),
+                        ma_danh_muc: p.maDanhMuc || 'DM01',
+                        ten_danh_muc: p.danhMuc || 'Khám phá',
+                        gia_tham_khao: Number(p.giaThamKhao || 0),
+                        thu_tu: idx + 1,
+                        gio_den: gioDen,
+                        gio_roi: gioRoi,
+                        khoang_cach_km: Number(p.diChuyen?.khoangCachKm ?? 0),
+                        thoi_gian_di_chuyen_phut: Number(p.diChuyen?.thoiGianPhut ?? 0),
+                        chi_phi_uoc_tinh: Number(p.chiPhiUocTinh || 0),
+                        khoa_diem: Boolean(p.daKhoa),
+                        ghi_chu: ghiChu
+                    };
+                })
             }));
 
             this.dangLuuLichTrinh = true;
-            api.post('/api/khach-hang/lich-trinh/luu', {
+            const payload = {
                 ma_lich_trinh: this.thongTinChuyenDi.ma_lich_trinh,
                 ten_lich_trinh: this.thongTinChuyenDi.tieuDe,
                 so_ngay: this.thongTinChuyenDi.soNgay,
@@ -1050,19 +1718,25 @@ export default {
                 nhip_do: this.thongTinChuyenDi.nhipDo,
                 tong_chi_phi_du_kien: this.thongKeNganSach.tongUocTinh,
                 ti_le_phu_hop: this.thongTinChuyenDi.tiLePhuHop,
+                tien_du_phong_de_xuat: this.thongKeNganSach.tienDuPhong,
                 days: daysPayload
-            }).then(res => {
+            };
+            if (this.thongTinChuyenDi.ngayBatDau && this.thongTinChuyenDi.ngayKetThuc) {
+                payload.ngay_bat_dau = this.thongTinChuyenDi.ngayBatDau;
+                payload.ngay_ket_thuc = this.thongTinChuyenDi.ngayKetThuc;
+            }
+
+            api.post('/api/khach-hang/lich-trinh/luu', payload).then(res => {
                 if (res.data && res.data.status) {
                     this.hienThongBao(res.data.message || 'Đã lưu lịch trình vào Lịch sử kế hoạch thành công!');
-                    this.coLichTrinh = false;
-                    this.duLieuTheoNgay = {};
-                    this.thongTinChuyenDi.ma_lich_trinh = null;
-                    if (this.banDoLoTrinh) {
-                        this.banDoLoTrinh.remove();
-                        this.banDoLoTrinh = null;
-                    }
-                    if (this.$route.query.id) {
-                        this.$router.replace({ path: '/client/lich-trinh-toi-uu' });
+                    if (res.data.data?.ma_lich_trinh) {
+                        this.thongTinChuyenDi.ma_lich_trinh = res.data.data.ma_lich_trinh;
+                        this.thongTinChuyenDi.maHienThi = `#LT-${res.data.data.ma_lich_trinh}`;
+                        this.thongTinChuyenDi.nhanTrangThai = 'Đã lưu hồ sơ';
+                        this.$router.replace({
+                            path: '/client/lich-trinh-toi-uu',
+                            query: { id: res.data.data.ma_lich_trinh }
+                        });
                     }
                 } else {
                     this.$toast.warning((res.data && res.data.message) || 'Vui lòng đăng nhập để lưu lịch trình.');
@@ -1072,19 +1746,6 @@ export default {
             }).finally(() => {
                 this.dangLuuLichTrinh = false;
             });
-        },
-        xuLySaoChep() {
-            if (this.thongTinChuyenDi.ma_lich_trinh) {
-                api.post('/api/khach-hang/lich-trinh/sao-chep', { ma_lich_trinh: this.thongTinChuyenDi.ma_lich_trinh })
-                    .then(res => {
-                        this.hienThongBao((res.data && res.data.message) || 'Đã sao chép lịch trình!');
-                    })
-                    .catch(() => {});
-            } else {
-                const url = window.location.href;
-                if (navigator.clipboard) navigator.clipboard.writeText(url);
-                this.hienThongBao(`Đã sao chép liên kết chia sẻ ${this.thongTinChuyenDi.maHienThi}!`);
-            }
         },
         xuLyXuatPDF() {
             window.print();
@@ -1129,10 +1790,11 @@ export default {
             if (!poi) return;
             this.themDiaDiemVaoNgay({
                 ma_dia_diem: poi.ma_dia_diem,
+                ma_danh_muc: poi.ma_danh_muc,
                 ten: poi.ten_dia_diem,
                 danhMuc: poi.ten_danh_muc || 'Khám phá',
                 khungGio: '15:00 – 16:30',
-                chiPhiUocTinh: Number(poi.gia_tham_khao || 0),
+                chiPhiUocTinh: Number(poi.gia_tham_khao || 0) * Math.max(1, this.thongTinChuyenDi.soKhach),
                 diaChi: poi.dia_chi || 'Đà Nẵng',
                 vi_do: Number(poi.vi_do || 16.0544),
                 kinh_do: Number(poi.kinh_do || 108.2022),
@@ -1145,26 +1807,40 @@ export default {
                 this.hienCanhBao(`Địa điểm "${item.ten}" đã được khóa cố định. Vui lòng mở khóa trước khi đổi sang địa điểm khác!`);
                 return;
             }
-            const candidate = this.danhSachDiaDiemKhaDung.find(p => String(p.ma_dia_diem) !== String(item.ma_dia_diem) && !this.danhSachIdDaSuDung.includes(String(p.ma_dia_diem)));
+            const used = new Set(this.danhSachIdDaSuDung);
+            const candidate = this.danhSachDiaDiemKhaDung.find(p => {
+                const cid = chuanHoaMaPoi(p.ma_dia_diem);
+                return cid && cid !== chuanHoaMaPoi(item.ma_dia_diem) && !used.has(cid) && String(p.ma_danh_muc || '') !== 'DM09';
+            });
             if (!candidate) {
                 this.hienCanhBao('Không còn địa điểm thay thế khác trong danh sách khả dụng.');
                 return;
             }
-            const cost = Number(candidate.gia_tham_khao || 0);
+            this.daChinhSuaThuCong = true;
+            const unitCost = Number(candidate.gia_tham_khao || 0);
+            const totalCost = unitCost * Math.max(1, this.thongTinChuyenDi.soKhach);
             this.duLieuNgayDangChon.danhSachDiem.splice(index, 1, {
                 ...item,
                 id: candidate.ma_dia_diem,
                 ma_dia_diem: candidate.ma_dia_diem,
+                maDanhMuc: candidate.ma_danh_muc || '',
                 ten: candidate.ten_dia_diem,
                 danhMuc: candidate.ten_danh_muc || item.danhMuc,
                 moTa: candidate.mo_ta || 'Điểm dừng thay thế tối ưu trong khu vực.',
-                thongTinVe: cost > 0 ? `Vé: ${this.dinhDangTienVND(cost)}` : 'Miễn phí tham quan',
-                chiPhiUocTinh: cost,
+                thongTinVe: totalCost > 0 ? `Dự toán: ${this.dinhDangTienVND(totalCost)}` : 'Miễn phí tham quan',
+                chiPhiUocTinh: totalCost,
+                giaThamKhao: unitCost,
                 diaChi: candidate.dia_chi || 'Đà Nẵng',
                 vi_do: Number(candidate.vi_do || item.vi_do || 16.0544),
-                kinh_do: Number(candidate.kinh_do || item.kinh_do || 108.2022)
+                kinh_do: Number(candidate.kinh_do || item.kinh_do || 108.2022),
+                laDiemNghiKhachSan: false,
+                laDiemNghiTaiCho: false,
+                laSuKienCauRong: String(candidate.ma_dia_diem) === 'POI04' && (item.gio_den || '') >= '19:30'
             });
             this.tinhLaiTongCong();
+            this.$nextTick(() => {
+                this.veBanDoTheoNgay();
+            });
             this.hienThongBao(`Đã đổi sang "${candidate.ten_dia_diem}"!`);
         },
         xoaDiaDiem(index) {
@@ -1174,91 +1850,312 @@ export default {
                 this.hienCanhBao(`Địa điểm "${target.ten}" đã được khóa cố định. Vui lòng mở khóa trước khi xóa!`);
                 return;
             }
+            this.daChinhSuaThuCong = true;
             const name = target.ten;
             this.duLieuNgayDangChon.danhSachDiem.splice(index, 1);
             this.tinhLaiTongCong();
+            this.$nextTick(() => {
+                this.veBanDoTheoNgay();
+            });
             this.hienThongBao(`Đã xóa "${name}" khỏi Ngày ${this.ngayHienTai}`);
         },
         moModalThemDiaDiem() {
             this.idDiaDiemDaChon = '';
+            this.tuKhoaThemDiem = '';
+            this.moDropdownTimDiemModal = false;
+            this.goiYDbModal = [];
+            this.goiYBanDoModal = [];
             this.diaDiemMoi = {
                 ma_dia_diem: null,
+                ma_danh_muc: 'DM01',
                 ten: '',
-                danhMuc: 'Khám phá',
+                danhMuc: 'Tham quan & Check-in',
+                gioDen: '14:00',
+                gioRoi: '15:30',
                 khungGio: '14:00 – 15:30',
                 chiPhiUocTinh: 0,
+                giaThamKhao: 0,
+                moTa: '',
+                daKhoa: true,
                 diaChi: 'Đà Nẵng',
                 vi_do: 16.0544,
                 kinh_do: 108.2022
             };
-            if (!this.doiTuongModal && window.bootstrap && this.$refs.addPoiModalRef) {
-                this.doiTuongModal = new window.bootstrap.Modal(this.$refs.addPoiModalRef);
-            }
-            if (this.doiTuongModal) {
-                this.doiTuongModal.show();
-            } else if (this.$refs.addPoiModalRef) {
-                this.$refs.addPoiModalRef.classList.add('show');
-                this.$refs.addPoiModalRef.style.display = 'block';
-            } else {
+            const modalEl = this.$refs.addPoiModalRef || document.getElementById('addPoiModal');
+            if (!modalEl) {
                 this.hienCanhBao('Vui lòng tạo lịch trình trước khi thêm địa điểm.');
+                return;
+            }
+            if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+                try {
+                    const inst = window.bootstrap.Modal.getOrCreateInstance
+                        ? window.bootstrap.Modal.getOrCreateInstance(modalEl)
+                        : (this.doiTuongModal || new window.bootstrap.Modal(modalEl));
+                    this.doiTuongModal = inst;
+                    inst.show();
+                } catch (e) {
+                    modalEl.classList.add('show');
+                    modalEl.style.display = 'block';
+                }
+            } else {
+                modalEl.classList.add('show');
+                modalEl.style.display = 'block';
+                modalEl.removeAttribute('aria-hidden');
+                modalEl.setAttribute('aria-modal', 'true');
+                if (!document.getElementById('backdropAddPoiModal')) {
+                    const backdrop = document.createElement('div');
+                    backdrop.className = 'modal-backdrop fade show';
+                    backdrop.id = 'backdropAddPoiModal';
+                    backdrop.onclick = () => this.dongModalThemDiaDiem();
+                    document.body.appendChild(backdrop);
+                }
+                document.body.classList.add('modal-open');
+            }
+            this.$nextTick(() => {
+                setTimeout(() => {
+                    this.khoiTaoBanDoModalThemDiem();
+                }, 200);
+            });
+        },
+        dongModalThemDiaDiem() {
+            this.moDropdownTimDiemModal = false;
+            const modalEl = this.$refs.addPoiModalRef || document.getElementById('addPoiModal');
+            if (!modalEl) return;
+            if (typeof window !== 'undefined' && window.bootstrap && window.bootstrap.Modal) {
+                try {
+                    const inst = window.bootstrap.Modal.getInstance
+                        ? window.bootstrap.Modal.getInstance(modalEl)
+                        : this.doiTuongModal;
+                    if (inst) inst.hide();
+                } catch (e) {}
+            }
+            modalEl.classList.remove('show');
+            modalEl.style.display = 'none';
+            modalEl.setAttribute('aria-hidden', 'true');
+            modalEl.removeAttribute('aria-modal');
+            const backdrop = document.getElementById('backdropAddPoiModal');
+            if (backdrop) backdrop.remove();
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+        },
+        onNhapTimDiemModal() {
+            const q = this.tuKhoaThemDiem.trim();
+            if (q.length < 2) {
+                this.moDropdownTimDiemModal = false;
+                this.goiYDbModal = [];
+                this.goiYBanDoModal = [];
+                return;
+            }
+            this.moDropdownTimDiemModal = true;
+            if (this.boHenGioTimDiemModal) clearTimeout(this.boHenGioTimDiemModal);
+            this.boHenGioTimDiemModal = setTimeout(async () => {
+                this.dangTaiGoiYModal = true;
+                try {
+                    const res = await api.get('/api/dia-diem/goi-y-dia-chi', { params: { q }, timeout: 6000 });
+                    if (res.data && (res.data.status || res.data.success)) {
+                        this.goiYDbModal = Array.isArray(res.data.db_items) ? res.data.db_items : [];
+                        this.goiYBanDoModal = Array.isArray(res.data.map_items) ? res.data.map_items : [];
+                    }
+                } catch (e) {
+                    this.goiYBanDoModal = [];
+                } finally {
+                    this.dangTaiGoiYModal = false;
+                }
+            }, 280);
+        },
+        chonGoiYChoModalThemDiem(item, source) {
+            const guests = Math.max(1, Number(this.thongTinChuyenDi.soKhach || 2));
+            const unitPrice = Number(item.gia_tham_khao || 0);
+            const danhMucMacDinh = source === 'map_api' ? 'Tham quan & Check-in' : (item.ten_danh_muc || 'Tham quan & Check-in');
+            this.diaDiemMoi = {
+                ...this.diaDiemMoi,
+                ma_dia_diem: chuanHoaMaPoi(item.ma_dia_diem) || `EXT_${Date.now()}`,
+                ma_danh_muc: item.ma_danh_muc || 'DM01',
+                ten: item.ten_dia_diem || this.tuKhoaThemDiem.trim(),
+                diaChi: item.dia_chi || item.label || 'Đà Nẵng',
+                danhMuc: this.anhXaDanhMucHopLe(danhMucMacDinh),
+                chiPhiUocTinh: unitPrice * guests,
+                giaThamKhao: unitPrice,
+                moTa: item.mo_ta || (source === 'map_api' ? 'Địa điểm chọn trực tiếp từ bản đồ số.' : ''),
+                vi_do: Number(item.vi_do ?? item.lat ?? 16.0544),
+                kinh_do: Number(item.kinh_do ?? item.lon ?? 108.2022)
+            };
+            this.tuKhoaThemDiem = this.diaDiemMoi.ten;
+            this.moDropdownTimDiemModal = false;
+            this.capNhatGhimModalThemDiem(true);
+        },
+        suDungTenTuNhapModal() {
+            const txt = this.tuKhoaThemDiem.trim();
+            if (!txt) return;
+            this.diaDiemMoi.ten = txt;
+            if (!this.diaDiemMoi.ma_dia_diem) {
+                this.diaDiemMoi.ma_dia_diem = `EXT_${Date.now().toString(36)}`;
+            }
+            this.moDropdownTimDiemModal = false;
+        },
+        anhXaDanhMucHopLe(tenDm) {
+            const options = [
+                'Tham quan & Check-in',
+                'Ẩm thực đặc sản',
+                'Biển đảo',
+                'Cafe & Giải khát',
+                'Văn hóa - Tâm linh',
+                'Giải trí đêm',
+                'Mua sắm',
+                'Khách sạn & Lưu trú'
+            ];
+            if (options.includes(tenDm)) return tenDm;
+            const low = this.boDau(tenDm);
+            if (low.includes('am thuc') || low.includes('nha hang')) return 'Ẩm thực đặc sản';
+            if (low.includes('bien') || low.includes('dao')) return 'Biển đảo';
+            if (low.includes('cafe') || low.includes('giai khat')) return 'Cafe & Giải khát';
+            if (low.includes('tam linh') || low.includes('chua') || low.includes('di san')) return 'Văn hóa - Tâm linh';
+            if (low.includes('dem') || low.includes('bar') || low.includes('cho')) return 'Giải trí đêm';
+            if (low.includes('mua sam')) return 'Mua sắm';
+            if (low.includes('khach san') || low.includes('resort') || low.includes('luu tru')) return 'Khách sạn & Lưu trú';
+            return 'Tham quan & Check-in';
+        },
+        khoiTaoBanDoModalThemDiem() {
+            const el = document.getElementById('addPoiPreviewMap');
+            if (!el) return;
+            const lat = Number(this.diaDiemMoi.vi_do || 16.0544);
+            const lng = Number(this.diaDiemMoi.kinh_do || 108.2022);
+            if (!this.banDoModalThemDiem) {
+                this.banDoModalThemDiem = banDoLib.map(el, {
+                    center: [lat, lng],
+                    zoom: 13,
+                    zoomControl: true,
+                    attributionControl: false
+                });
+                createOpenFreeMapLayer().addTo(this.banDoModalThemDiem);
+                this.banDoModalThemDiem.on('click', (e) => {
+                    if (!e?.latlng) return;
+                    this.diaDiemMoi.vi_do = Number(e.latlng.lat.toFixed(6));
+                    this.diaDiemMoi.kinh_do = Number(e.latlng.lng.toFixed(6));
+                    if (!this.diaDiemMoi.ma_dia_diem) {
+                        this.diaDiemMoi.ma_dia_diem = `EXT_${Date.now().toString(36)}`;
+                    }
+                    this.capNhatGhimModalThemDiem(false);
+                });
+            }
+            this.banDoModalThemDiem.invalidateSize();
+            this.capNhatGhimModalThemDiem(true);
+        },
+        capNhatGhimModalThemDiem(fly = true) {
+            if (!this.banDoModalThemDiem) return;
+            const lat = Number(this.diaDiemMoi.vi_do || 16.0544);
+            const lng = Number(this.diaDiemMoi.kinh_do || 108.2022);
+            if (!this.ghimModalThemDiem) {
+                this.ghimModalThemDiem = banDoLib.marker([lat, lng], { draggable: true }).addTo(this.banDoModalThemDiem);
+                this.ghimModalThemDiem.on('dragend', (ev) => {
+                    const pos = ev.target.getLatLng();
+                    this.diaDiemMoi.vi_do = Number(pos.lat.toFixed(6));
+                    this.diaDiemMoi.kinh_do = Number(pos.lng.toFixed(6));
+                    this.capNhatGhimModalThemDiem(false);
+                });
+            } else {
+                this.ghimModalThemDiem.setLatLng([lat, lng]);
+            }
+            this.ghimModalThemDiem.bindPopup(`
+                <div style="font-size:12px;line-height:1.45;min-width:170px;">
+                    <strong>${escapeHtml(this.diaDiemMoi.ten || 'Điểm mới chọn')}</strong>
+                    <div style="color:#64748B;font-size:11px;">${escapeHtml(this.diaDiemMoi.diaChi || 'Đà Nẵng')}</div>
+                    <div style="color:#126782;font-size:10px;margin-top:2px;">📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}</div>
+                </div>
+            `).openPopup();
+            if (fly) {
+                this.banDoModalThemDiem.flyTo([lat, lng], 16, { duration: 0.45 });
             }
         },
         khiChonDiaDiemTuKho() {
             const found = this.danhSachDiaDiemKhaDung.find(p => String(p.ma_dia_diem) === String(this.idDiaDiemDaChon));
             if (found) {
-                this.diaDiemMoi.ma_dia_diem = found.ma_dia_diem;
-                this.diaDiemMoi.ten = found.ten_dia_diem;
-                this.diaDiemMoi.danhMuc = found.ten_danh_muc || 'Khám phá';
-                this.diaDiemMoi.chiPhiUocTinh = Number(found.gia_tham_khao || 0);
-                this.diaDiemMoi.diaChi = found.dia_chi || 'Đà Nẵng';
-                this.diaDiemMoi.vi_do = Number(found.vi_do || 16.0544);
-                this.diaDiemMoi.kinh_do = Number(found.kinh_do || 108.2022);
+                this.chonGoiYChoModalThemDiem(found, 'database');
             }
         },
         luuDiaDiemMoi() {
-            if (!this.diaDiemMoi.ten.trim()) return;
-            this.themDiaDiemVaoNgay({ ...this.diaDiemMoi, ten: this.diaDiemMoi.ten.trim() });
-            if (this.doiTuongModal) {
-                this.doiTuongModal.hide();
+            const ten = (this.diaDiemMoi.ten || '').trim();
+            if (!ten) {
+                this.hienCanhBao('Vui lòng nhập tên địa điểm hoặc chọn từ gợi ý!');
+                return;
             }
-            this.hienThongBao(`Đã thêm "${this.diaDiemMoi.ten.trim()}" vào Ngày ${this.ngayHienTai}!`);
+            const gioDen = String(this.diaDiemMoi.gioDen || '14:00').slice(0, 5);
+            const gioRoi = String(this.diaDiemMoi.gioRoi || '15:30').slice(0, 5);
+            const customId = chuanHoaMaPoi(this.diaDiemMoi.ma_dia_diem) || `EXT_${Date.now().toString(36)}`;
+            this.themDiaDiemVaoNgay({
+                ...this.diaDiemMoi,
+                ma_dia_diem: customId,
+                ten,
+                gioDen,
+                gioRoi,
+                khungGio: `${gioDen} – ${gioRoi}`
+            });
+            this.dongModalThemDiaDiem();
+            this.hienThongBao(`Đã thêm "${ten}" vào Ngày ${this.ngayHienTai}!`);
         },
         themDiaDiemVaoNgay(poiInput) {
+            this.daChinhSuaThuCong = true;
             const cost = Number(poiInput.chiPhiUocTinh || 0);
-            const parts = (poiInput.khungGio || '14:00 – 15:30').split('–');
+            const parts = String(poiInput.khungGio || `${poiInput.gioDen || '14:00'} – ${poiInput.gioRoi || '15:30'}`).split(/[-–]/);
+            const gioDen = String(poiInput.gioDen || parts[0] || '14:00').trim().slice(0, 5);
+            const gioRoi = String(poiInput.gioRoi || parts[1] || '15:30').trim().slice(0, 5);
             const colors = ['purple', 'pink', 'cyan'];
-            const nextIdx = this.duLieuNgayDangChon.danhSachDiem.length;
-            this.duLieuNgayDangChon.danhSachDiem.push({
-                id: poiInput.ma_dia_diem || Date.now(),
-                ma_dia_diem: poiInput.ma_dia_diem || (this.danhSachDiaDiemKhaDung[0]?.ma_dia_diem || 1),
+            const stops = this.duLieuNgayDangChon.danhSachDiem;
+            const nextIdx = stops.length;
+            const maPoi = chuanHoaMaPoi(poiInput.ma_dia_diem) || `EXT_${Date.now().toString(36)}`;
+            const lat = Number(poiInput.vi_do || 16.0544);
+            const lng = Number(poiInput.kinh_do || 108.2022);
+            const soKhach = Math.max(1, Number(this.thongTinChuyenDi.soKhach || 2));
+            const giaMoiNguoi = Number(poiInput.giaThamKhao || (cost > 0 ? Math.round(cost / soKhach) : 0));
+
+            let insertAt = stops.findIndex(st => String(st.gio_den || '99:99') > gioDen);
+            if (insertAt < 0) insertAt = stops.length;
+            const prevStop = insertAt > 0 ? stops[insertAt - 1] : null;
+            const distKm = prevStop
+                ? this.tinhKhoangCachDuongBoKm(Number(prevStop.vi_do || 16.0544), Number(prevStop.kinh_do || 108.2022), lat, lng)
+                : 0;
+            const travelMin = distKm > 0 ? Math.max(2, Math.round(distKm * 2.2)) : 0;
+
+            const newStop = {
+                id: maPoi,
+                ma_dia_diem: maPoi,
+                maDanhMuc: poiInput.ma_danh_muc || 'DM01',
                 ten: poiInput.ten,
-                danhMuc: poiInput.danhMuc || 'Khám phá',
+                danhMuc: poiInput.danhMuc || 'Tham quan & Check-in',
                 mauSac: colors[nextIdx % colors.length],
-                khungGio: poiInput.khungGio || '14:00 – 15:30',
-                gio_den: (parts[0] || '14:00').trim(),
-                gio_roi: (parts[1] || '15:30').trim(),
-                daKhoa: !!poiInput.daKhoa,
-                lyDoKhoa: poiInput.daKhoa ? 'Khóa cố định' : 'Mới thêm',
-                moTa: 'Điểm dừng được thêm vào hành trình khám phá Đà Nẵng.',
-                thongTinVe: cost > 0 ? `Vé: ${this.dinhDangTienVND(cost)}` : 'Miễn phí tham quan',
+                khungGio: `${gioDen} – ${gioRoi}`,
+                gio_den: gioDen,
+                gio_roi: gioRoi,
+                daKhoa: poiInput.daKhoa !== undefined ? Boolean(poiInput.daKhoa) : true,
+                lyDoKhoa: (poiInput.daKhoa !== undefined ? poiInput.daKhoa : true) ? 'Khóa cố định' : 'Mới thêm',
+                moTa: (poiInput.moTa || '').trim() || 'Điểm dừng được thêm vào hành trình khám phá Đà Nẵng.',
+                thongTinVe: cost > 0 ? `Dự toán: ${this.dinhDangTienVND(cost)}` : 'Miễn phí tham quan',
                 chiPhiUocTinh: cost,
+                giaThamKhao: giaMoiNguoi,
                 diaChi: poiInput.diaChi || 'Đà Nẵng',
-                vi_do: Number(poiInput.vi_do || 16.0544),
-                kinh_do: Number(poiInput.kinh_do || 108.2022),
+                vi_do: lat,
+                kinh_do: lng,
+                loaiDiemDung: 'tham_quan',
+                laDiemNghiKhachSan: false,
+                laDiemNghiTaiCho: false,
+                laSuKienCauRong: false,
+                badgeSuKien: null,
                 diChuyen: {
-                    khoangCach: '2.5 km',
-                    khoangCachKm: 2.5,
-                    thoiGian: '8 phút',
-                    thoiGianPhut: 8,
-                    tuyenDuong: 'Trung tâm thành phố'
+                    khoangCach: `${distKm.toFixed(1)} km`,
+                    khoangCachKm: distKm,
+                    thoiGian: `${travelMin} phút`,
+                    thoiGianPhut: travelMin,
+                    tuyenDuong: prevStop ? `Từ ${prevStop.ten}` : 'Điểm mới thêm'
                 }
-            });
+            };
+
+            stops.splice(insertAt, 0, newStop);
             this.tinhLaiTongCong();
             this.$nextTick(() => {
                 this.veBanDoTheoNgay();
             });
         },
-        veBanDoTheoNgay() {
+        async veBanDoTheoNgay() {
             if (!this.coLichTrinh) {
                 if (this.banDoLoTrinh) {
                     this.banDoLoTrinh.remove();
@@ -1267,7 +2164,7 @@ export default {
                 return;
             }
 
-            setTimeout(() => {
+            setTimeout(async () => {
                 const container = document.getElementById('valhallaItineraryMap');
                 if (!container) return;
 
@@ -1278,26 +2175,11 @@ export default {
                         zoomControl: false,
                         attributionControl: false
                     });
-
-                    // 1. Lớp nền OpenStreetMap tiêu chuẩn (miễn phí 100%, không bao giờ có watermark)
-                    banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        maxZoom: 19,
-                        attribution: '&copy; OpenFreeMap'
-                    }).addTo(this.banDoLoTrinh);
-
-                    // 2. Phủ lớp vector OpenFreeMap chính thức
-                    try {
-                        const ofmLayer = createOpenFreeMapLayer('https://tiles.openfreemap.org/styles/bright');
-                        ofmLayer.addTo(this.banDoLoTrinh);
-                    } catch (e) {
-                        console.warn('Lỗi nạp vector OpenFreeMap, hiển thị OSM:', e);
-                    }
-
+                    createOpenFreeMapLayer().addTo(this.banDoLoTrinh);
                     this.lopDanhDauLoTrinh = banDoLib.layerGroup().addTo(this.banDoLoTrinh);
                 }
 
                 this.banDoLoTrinh.invalidateSize();
-
                 if (this.lopDanhDauLoTrinh) {
                     this.lopDanhDauLoTrinh.clearLayers();
                 }
@@ -1315,14 +2197,19 @@ export default {
                     validPois.push({ ...p, lat, lng, index: idx + 1 });
                     latLngs.push([lat, lng]);
 
+                    const badgeSymbol = p.laDiemNghiKhachSan ? '🏨' : (p.laDiemNghiTaiCho ? '🍽️' : (p.laSuKienCauRong ? '🔥' : (idx + 1)));
+                    const pinClass = p.laDiemNghiKhachSan
+                        ? 'hotel-stop'
+                        : (p.laSuKienCauRong ? 'dragon-stop' : (idx === 0 ? 'first-stop' : ''));
+
                     const markerIcon = banDoLib.divIcon({
                         className: 'custom-itinerary-marker',
                         html: `
                             <div class="itinerary-pin-wrap">
-                                <div class="itinerary-pin ${idx === 0 ? 'first-stop' : ''}">
-                                    <span class="pin-num">${idx + 1}</span>
+                                <div class="itinerary-pin ${pinClass}">
+                                    <span class="pin-num">${badgeSymbol}</span>
                                 </div>
-                                <div class="pin-label-box">${(p.ten || 'Điểm ' + (idx + 1)).substring(0, 18)}</div>
+                                <div class="pin-label-box">${escapeHtml((p.ten || 'Điểm ' + (idx + 1)).substring(0, 18))}</div>
                             </div>
                         `,
                         iconSize: [32, 32],
@@ -1330,54 +2217,80 @@ export default {
                     });
 
                     const marker = banDoLib.marker([lat, lng], { icon: markerIcon }).addTo(this.lopDanhDauLoTrinh);
+                    const mealHtml = p.loai_bua_an
+                        ? `<div style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;background:#FEF3C7;color:#B45309;margin:2px 0;">${escapeHtml(p.badge_bua_an || this.nhanMacDinhBuaAn(p.loai_bua_an))}</div>`
+                        : '';
                     marker.bindPopup(`
-                        <div style="font-family: 'Inter', sans-serif; font-size: 12.5px; min-width: 170px;">
-                            <strong style="color: #17324D; font-size: 13px;">${idx + 1}. ${p.ten || 'Điểm tham quan'}</strong>
+                        <div style="font-family: 'Inter', sans-serif; font-size: 12.5px; min-width: 185px;">
+                            <strong style="color: #17324D; font-size: 13px;">${idx + 1}. ${escapeHtml(p.ten || 'Điểm tham quan')}</strong>
+                            ${mealHtml}
                             <div style="color: #126782; font-size: 11px; margin: 3px 0;">
-                                <i class="bx bx-time"></i> ${p.khungGio || ''}
+                                <i class="bx bx-time"></i> ${escapeHtml(p.khungGio || '')}
                             </div>
                             <div style="color: #5F7A91; font-size: 11px; margin-bottom: 4px;">
-                                ${p.diaChi || 'Đà Nẵng'}
+                                ${escapeHtml(p.diaChi || 'Đà Nẵng')}
                             </div>
-                            <div style="color: #FFB454; font-weight: 700; font-size: 11px;">
-                                ${p.thongTinVe || ''}
+                            <div style="color: #D97706; font-weight: 700; font-size: 11px;">
+                                💰 ${escapeHtml(this.hienThiChiPhiItem(p))}
                             </div>
                         </div>
                     `);
                 });
 
-                // Vẽ polyline nối tuyến đường
-                if (latLngs.length > 1) {
-                    const fallbackLine = banDoLib.polyline(latLngs, {
+                // Deduplicate consecutive identical coords before calling Valhalla
+                const dedupedCoords = [];
+                validPois.forEach(p => {
+                    const prev = dedupedCoords[dedupedCoords.length - 1];
+                    if (!prev || Math.abs(prev.lat - p.lat) > 1e-5 || Math.abs(prev.lng - p.lng) > 1e-5) {
+                        dedupedCoords.push({ lat: p.lat, lng: p.lng });
+                    }
+                });
+
+                if (dedupedCoords.length > 1) {
+                    const fallbackPts = dedupedCoords.map(c => [c.lat, c.lng]);
+                    const fallbackLine = banDoLib.polyline(fallbackPts, {
                         color: '#126782',
                         weight: 4,
                         opacity: 0.85,
                         dashArray: '8, 6'
                     }).addTo(this.lopDanhDauLoTrinh);
 
-                    // Thử gọi API Valhalla tuyến đường thực tế của thành phố
-                    const coordStr = latLngs.map(p => `${p[1]},${p[0]}`).join(';');
-                    api.get('/api/thoi-tiet/valhalla-route', { params: { coords: coordStr }, timeout: 5000 })
-                        .then(res => {
-                            if (res.data?.success && res.data.data?.coordinates?.length > 0) {
-                                if (this.lopDanhDauLoTrinh) {
-                                    this.lopDanhDauLoTrinh.removeLayer(fallbackLine);
-                                    const roadCoords = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                                    banDoLib.polyline(roadCoords, {
-                                        color: '#126782',
-                                        weight: 5,
-                                        opacity: 0.95
-                                    }).addTo(this.lopDanhDauLoTrinh);
-                                }
+                    const costing = this.costingValhalla;
+                    const coordStr = dedupedCoords.map(c => `${c.lng},${c.lat}`).join(';');
+                    let roadCoords = null;
+
+                    try {
+                        const res = await api.get('/api/thoi-tiet/valhalla-route', {
+                            params: { coords: coordStr, costing },
+                            timeout: 7000
+                        });
+                        if (res.data?.success && res.data.data?.coordinates?.length > 0) {
+                            roadCoords = res.data.data.coordinates.map(c => [c[1], c[0]]);
+                        }
+                    } catch (e) { /* try direct Valhalla */ }
+
+                    if (!roadCoords) {
+                        try {
+                            const direct = await fetchValhallaDirectRoute(coordStr, costing);
+                            if (direct?.coordinates?.length > 0) {
+                                roadCoords = direct.coordinates.map(c => [c[1], c[0]]);
                             }
-                        })
-                        .catch(() => {});
+                        } catch (e2) { /* keep fallback polyline */ }
+                    }
+
+                    if (roadCoords && roadCoords.length > 1 && this.lopDanhDauLoTrinh) {
+                        this.lopDanhDauLoTrinh.removeLayer(fallbackLine);
+                        banDoLib.polyline(roadCoords, {
+                            color: '#126782',
+                            weight: 5,
+                            opacity: 0.95
+                        }).addTo(this.lopDanhDauLoTrinh);
+                    }
                 }
 
-                // Căn chỉnh khung nhìn bản đồ bao trọn các điểm dừng
                 if (latLngs.length > 0) {
                     try {
-                        this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs), { padding: [45, 45], maxZoom: 15 });
+                        this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs).pad(0.18), { maxZoom: 15 });
                     } catch (e) {
                         this.banDoLoTrinh.setView(latLngs[0], 13);
                     }
@@ -1385,13 +2298,12 @@ export default {
                     this.banDoLoTrinh.setView([16.0612, 108.2278], 12);
                 }
 
-                // Delay nhẹ lần 2 để đảm bảo Leaflet tính đúng kích thước sau khi DOM hoàn tất render
                 setTimeout(() => {
                     if (this.banDoLoTrinh) {
                         this.banDoLoTrinh.invalidateSize();
                         if (latLngs.length > 0) {
                             try {
-                                this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs), { padding: [45, 45], maxZoom: 15 });
+                                this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs).pad(0.18), { maxZoom: 15 });
                             } catch (e) {}
                         }
                     }
@@ -1409,7 +2321,7 @@ export default {
             const pois = this.duLieuNgayDangChon.danhSachDiem || [];
             const latLngs = pois.map(p => [Number(p.vi_do || 16.0544), Number(p.kinh_do || 108.2022)]);
             if (latLngs.length > 0) {
-                this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs), { padding: [40, 40], maxZoom: 15 });
+                this.banDoLoTrinh.fitBounds(banDoLib.latLngBounds(latLngs).pad(0.18), { maxZoom: 15 });
             } else {
                 this.banDoLoTrinh.setView([16.0612, 108.2278], 12);
             }
@@ -1460,33 +2372,13 @@ export default {
     color: #17324D;
 }
 
-.text-pink {
-    color: #126782 !important;
-}
-
-.text-cyan {
-    color: #17BEBB !important;
-}
-
-.text-purple {
-    color: #17324D !important;
-}
-
-.optimal-itinerary-container .text-warning {
-    color: #FFB454 !important;
-}
-
-.optimal-itinerary-container .text-primary {
-    color: #126782 !important;
-}
-
-.optimal-itinerary-container .text-dark {
-    color: #17324D !important;
-}
-
-.optimal-itinerary-container .text-muted {
-    color: #5F7A91 !important;
-}
+.text-pink { color: #126782 !important; }
+.text-cyan { color: #17BEBB !important; }
+.text-purple { color: #17324D !important; }
+.optimal-itinerary-container .text-warning { color: #FFB454 !important; }
+.optimal-itinerary-container .text-primary { color: #126782 !important; }
+.optimal-itinerary-container .text-dark { color: #17324D !important; }
+.optimal-itinerary-container .text-muted { color: #5F7A91 !important; }
 
 .optimal-itinerary-container .form-control,
 .optimal-itinerary-container .form-select {
@@ -1505,6 +2397,13 @@ export default {
     border: 1px solid #D2E5EE;
     color: #17324D;
 }
+
+.font-10 { font-size: 10.5px; }
+.font-11 { font-size: 11px; }
+.font-12 { font-size: 12px; }
+.font-14 { font-size: 14px; }
+.font-18 { font-size: 18px; }
+.py-0-5 { padding-top: 2px; padding-bottom: 2px; }
 
 /* ==========================================================================
    1. TOP SYSTEM OPTIMIZER STATUS NOTIFICATION
@@ -1547,9 +2446,7 @@ export default {
     color: #3C5972;
 }
 
-.status-main-text strong {
-    color: #17324D;
-}
+.status-main-text strong { color: #17324D; }
 
 .status-badges-group {
     display: flex;
@@ -1567,23 +2464,9 @@ export default {
     align-items: center;
 }
 
-.pill-pink {
-    background: #FFFFFF;
-    border: 1px solid #126782;
-    color: #126782;
-}
-
-.pill-cyan {
-    background: #FFFFFF;
-    border: 1px solid #17BEBB;
-    color: #126782;
-}
-
-.pill-purple {
-    background: #17324D;
-    border: 1px solid #17324D;
-    color: #FFB454;
-}
+.pill-pink { background: #FFFFFF; border: 1px solid #126782; color: #126782; }
+.pill-cyan { background: #FFFFFF; border: 1px solid #17BEBB; color: #126782; }
+.pill-purple { background: #17324D; border: 1px solid #17324D; color: #FFB454; }
 
 /* ==========================================================================
    2. TRIP HEADER SUMMARY CARD
@@ -1666,7 +2549,7 @@ export default {
     transition: all 0.2s ease;
 }
 
-.btn-trip-primary:hover {
+.btn-trip-primary:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow: 0 6px 18px rgba(18, 103, 130, 0.45);
 }
@@ -1747,9 +2630,7 @@ export default {
     padding: 0;
 }
 
-.btn-edit-title:hover {
-    color: #126782;
-}
+.btn-edit-title:hover { color: #126782; }
 
 .trip-meta-row {
     display: flex;
@@ -1769,9 +2650,7 @@ export default {
 /* ==========================================================================
    3. DAY SELECTOR TABS & SUB-BAR
    ========================================================================== */
-.day-navigation-wrapper {
-    margin-bottom: 16px;
-}
+.day-navigation-wrapper { margin-bottom: 16px; }
 
 .day-tabs-row {
     display: flex;
@@ -1820,6 +2699,7 @@ export default {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
 }
 
 .day-stat-badge {
@@ -1901,9 +2781,7 @@ export default {
     flex-shrink: 0;
 }
 
-.departure-content {
-    flex: 1;
-}
+.departure-content { flex: 1; }
 
 .departure-label-row {
     display: flex;
@@ -1922,7 +2800,11 @@ export default {
 .label-time {
     font-size: 12px;
     font-weight: 700;
-    color: #5F7A91;
+    color: #17324D;
+    background: #FFFFFF;
+    border: 1px solid #D2E5EE;
+    padding: 1px 8px;
+    border-radius: 999px;
 }
 
 .departure-title {
@@ -1980,10 +2862,7 @@ export default {
     box-shadow: 0 2px 6px rgba(18, 103, 130, 0.08);
 }
 
-.transit-car-icon {
-    font-size: 15px;
-    color: #126782;
-}
+.transit-car-icon { font-size: 15px; color: #126782; }
 
 .transit-status-badge {
     background: rgba(23, 190, 187, 0.16);
@@ -2013,8 +2892,21 @@ export default {
     box-shadow: 0 8px 24px rgba(18, 103, 130, 0.1);
 }
 
-.poi-card-item.is-locked {
-    border-left: 4px solid #126782;
+.poi-card-item.is-locked { border-left: 4px solid #126782; }
+.poi-card-item.is-hotel-block {
+    background: linear-gradient(135deg, #FAF5FF 0%, #F5F3FF 100%);
+    border-color: #DDD6FE;
+    border-left: 4px solid #7C3AED;
+}
+.poi-card-item.is-onsite-rest {
+    background: linear-gradient(135deg, #F0FDFA 0%, #ECFDF5 100%);
+    border-color: #99F6E4;
+    border-left: 4px solid #0D9488;
+}
+.poi-card-item.is-dragon-event {
+    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+    border-color: #F59E0B;
+    border-left: 4px solid #EA580C;
 }
 
 .poi-card-left-number {
@@ -2037,23 +2929,12 @@ export default {
     justify-content: center;
 }
 
-.circle-purple {
-    background: #17324D;
-    color: #FFB454;
-    box-shadow: 0 4px 10px rgba(23, 50, 77, 0.3);
-}
-
-.circle-pink {
-    background: #126782;
-    color: #FFFFFF;
-    box-shadow: 0 4px 10px rgba(18, 103, 130, 0.32);
-}
-
-.circle-cyan {
-    background: #17BEBB;
-    color: #17324D;
-    box-shadow: 0 4px 10px rgba(23, 190, 187, 0.32);
-}
+.circle-purple { background: #17324D; color: #FFB454; box-shadow: 0 4px 10px rgba(23, 50, 77, 0.3); }
+.circle-pink { background: #126782; color: #FFFFFF; box-shadow: 0 4px 10px rgba(18, 103, 130, 0.32); }
+.circle-cyan { background: #17BEBB; color: #17324D; box-shadow: 0 4px 10px rgba(23, 190, 187, 0.32); }
+.circle-hotel { background: #6D28D9; color: #FFFFFF; box-shadow: 0 4px 10px rgba(109, 40, 217, 0.32); }
+.circle-onsite { background: #0D9488; color: #FFFFFF; box-shadow: 0 4px 10px rgba(13, 148, 136, 0.32); }
+.circle-dragon { background: #EA580C; color: #FFFFFF; box-shadow: 0 4px 10px rgba(234, 88, 12, 0.35); }
 
 .poi-drag-handle {
     color: #5F7A91;
@@ -2062,13 +2943,9 @@ export default {
     transition: color 0.2s ease;
 }
 
-.poi-drag-handle:hover {
-    color: #126782;
-}
+.poi-drag-handle:hover { color: #126782; }
 
-.poi-card-main-content {
-    flex: 1;
-}
+.poi-card-main-content { flex: 1; min-width: 0; }
 
 .poi-top-meta {
     display: flex;
@@ -2093,23 +2970,12 @@ export default {
     border-radius: 12px;
 }
 
-.cat-purple {
-    background: #17324D;
-    color: #FFB454;
-    border: 1px solid #17324D;
-}
-
-.cat-pink {
-    background: #F5FAFC;
-    color: #126782;
-    border: 1px solid #D2E5EE;
-}
-
-.cat-cyan {
-    background: rgba(23, 190, 187, 0.15);
-    color: #126782;
-    border: 1px solid #17BEBB;
-}
+.cat-purple { background: #17324D; color: #FFB454; border: 1px solid #17324D; }
+.cat-pink { background: #F5FAFC; color: #126782; border: 1px solid #D2E5EE; }
+.cat-cyan { background: rgba(23, 190, 187, 0.15); color: #126782; border: 1px solid #17BEBB; }
+.cat-hotel { background: #EDE9FE; color: #6D28D9; border: 1px solid #DDD6FE; }
+.cat-onsite { background: #CCFBF1; color: #0F766E; border: 1px solid #99F6E4; }
+.cat-dragon { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
 
 .poi-time-badge {
     background: #F5FAFC;
@@ -2204,57 +3070,8 @@ export default {
     color: #3C5972;
 }
 
-/* AI Gap Suggestion Box */
-.ai-gap-suggest-box {
-    margin: 14px 0 14px 34px;
-    background: rgba(255, 180, 84, 0.15);
-    border: 1.5px dashed #FFB454;
-    border-radius: 16px;
-    padding: 10px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.gap-icon-wrap {
-    color: #126782;
-    font-size: 20px;
-}
-
-.gap-text-wrap {
-    flex: 1;
-    font-size: 12.5px;
-    color: #17324D;
-}
-
-.gap-time {
-    font-weight: 800;
-    margin-right: 4px;
-}
-
-.btn-gap-add {
-    background: #FFB454;
-    color: #17324D;
-    font-size: 12px;
-    font-weight: 800;
-    padding: 5px 14px;
-    border-radius: 20px;
-    border: none;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.btn-gap-add:hover {
-    background: #17324D;
-    color: #FFB454;
-}
-
 /* Add POI button */
-.add-poi-btn-wrapper {
-    margin: 24px 0;
-}
+.add-poi-btn-wrapper { margin: 24px 0; }
 
 .btn-add-poi-day {
     width: 100%;
@@ -2304,9 +3121,7 @@ export default {
     box-shadow: 0 2px 8px rgba(255, 180, 84, 0.3);
 }
 
-.summary-info-wrap {
-    flex: 1;
-}
+.summary-info-wrap { flex: 1; }
 
 .summary-title {
     font-size: 15px;
@@ -2320,9 +3135,7 @@ export default {
     color: rgba(245, 250, 252, 0.85);
 }
 
-.summary-text strong {
-    color: #FFB454;
-}
+.summary-text strong { color: #FFB454; }
 
 .summary-fatigue-badge {
     background: rgba(245, 250, 252, 0.12);
@@ -2334,9 +3147,7 @@ export default {
     font-weight: 600;
 }
 
-.summary-fatigue-badge strong {
-    color: #FFFFFF;
-}
+.summary-fatigue-badge strong { color: #FFFFFF; }
 
 /* ==========================================================================
    5. RIGHT COLUMN WIDGETS
@@ -2349,7 +3160,6 @@ export default {
     gap: 20px;
 }
 
-/* Valhalla Map Card */
 .valhalla-map-card {
     background: #FFFFFF;
     border: 1px solid #D2E5EE;
@@ -2443,6 +3253,16 @@ export default {
     color: #FFFFFF;
 }
 
+:deep(.itinerary-pin.hotel-stop) {
+    background: #6D28D9;
+    border-color: #FFFFFF;
+}
+
+:deep(.itinerary-pin.dragon-stop) {
+    background: #EA580C;
+    border-color: #FFFFFF;
+}
+
 :deep(.pin-label-box) {
     position: absolute;
     top: 30px;
@@ -2528,18 +3348,22 @@ export default {
 }
 
 .budget-saving-badge {
-    background: #FFB454;
-    color: #17324D;
-    border: 1px solid #FFB454;
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #86EFAC;
     font-size: 11px;
     font-weight: 800;
     padding: 3px 8px;
     border-radius: 12px;
 }
 
-.budget-metric-box {
-    margin-bottom: 12px;
+.budget-saving-badge.budget-over-badge {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border-color: #FCA5A5;
 }
+
+.budget-metric-box { margin-bottom: 12px; }
 
 .metric-label {
     font-size: 11.5px;
@@ -2569,12 +3393,10 @@ export default {
     margin-bottom: 8px;
 }
 
-.seg-fill {
-    height: 100%;
-}
-
+.seg-fill { height: 100%; }
 .seg-pink { background: #126782; }
 .seg-purple { background: #17324D; }
+.seg-violet { background: #7C3AED; }
 .seg-cyan { background: #17BEBB; }
 .seg-gray { background: #FFB454; }
 
@@ -2625,16 +3447,15 @@ export default {
 
 .dot-pink { background: #126782; }
 .dot-purple { background: #17324D; }
+.dot-violet { background: #7C3AED; }
 .dot-cyan { background: #17BEBB; }
-.dot-gray { background: #FFB454; }
 
-.item-name {
-    color: #3C5972;
-}
+.item-name { color: #3C5972; }
+.item-val { font-weight: 700; color: #17324D; }
 
-.item-val {
-    font-weight: 700;
-    color: #17324D;
+.contingency-note-box {
+    background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%);
+    border: 1.5px solid #86EFAC;
 }
 
 /* AI Smart Advice Card */
@@ -2767,54 +3588,14 @@ export default {
     overflow: hidden;
 }
 
-/* SVG Marker animation */
-.marker-pulse {
-    animation: markerGlow 2s infinite;
-}
-
-@keyframes markerGlow {
-    0% { r: 11; opacity: 1; }
-    50% { r: 16; opacity: 0.3; }
-    100% { r: 11; opacity: 1; }
-}
-
-/* ==========================================================================
-   RESPONSIVE
-   ========================================================================== */
 @media (max-width: 767.98px) {
-    .trip-main-title {
-        font-size: 20px;
-    }
-
-    .trip-header-top {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .trip-actions-row {
-        width: 100%;
-    }
-
-    .btn-trip-primary,
-    .btn-trip-outline {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .departure-point-card {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .poi-card-item {
-        flex-direction: column;
-    }
-
-    .poi-card-left-number {
-        flex-direction: row;
-        width: 100%;
-        justify-content: space-between;
-    }
+    .trip-main-title { font-size: 20px; }
+    .trip-header-top { flex-direction: column; align-items: flex-start; }
+    .trip-actions-row { width: 100%; }
+    .btn-trip-primary, .btn-trip-outline { width: 100%; justify-content: center; }
+    .departure-point-card { flex-direction: column; align-items: flex-start; }
+    .poi-card-item { flex-direction: column; }
+    .poi-card-left-number { flex-direction: row; width: 100%; justify-content: space-between; }
 }
 
 .community-modal-backdrop {

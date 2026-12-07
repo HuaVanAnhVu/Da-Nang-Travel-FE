@@ -166,10 +166,13 @@
                     </ul>
                 </div>
 
-                <!-- Chưa đăng nhập -> Nút Đăng Nhập -->
+                <!-- Chưa đăng nhập -> Nút Đăng Nhập & Đăng Ký -->
                 <div v-else class="d-flex align-items-center gap-2">
                     <router-link to="/dang-nhap" class="btn btn-sm btn-outline-primary px-3 rounded-pill fw-bold">
                         Đăng Nhập
+                    </router-link>
+                    <router-link to="/dang-ky" class="btn btn-sm btn-primary px-3 rounded-pill fw-bold d-none d-sm-inline-flex align-items-center">
+                        Đăng Ký
                     </router-link>
                 </div>
             </div>

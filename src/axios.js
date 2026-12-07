@@ -7,8 +7,22 @@
 
 import axios from 'axios';
 
+const resolveApiBaseUrl = () => {
+    const envUrl = (import.meta.env.VITE_API_BASE_URL || '').trim();
+    if (envUrl) {
+        return envUrl.replace(/\/+$/, '');
+    }
+    if (typeof window !== 'undefined') {
+        const { hostname, port } = window.location;
+        if ((hostname === 'localhost' || hostname === '127.0.0.1') && port && port !== '8000' && port !== '5173') {
+            return 'http://127.0.0.1:8000';
+        }
+    }
+    return '';
+};
+
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL || '',
+    baseURL: resolveApiBaseUrl(),
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -55,7 +69,10 @@ const handle401 = (error) => {
         localStorage.removeItem('danh_sach_chuc_nang');
         localStorage.removeItem('permissions');
         sessionStorage.clear();
-        window.location.href = '/dang-nhap';
+        const authPages = ['/dang-nhap', '/dang-ky', '/kich-hoat', '/quen-mat-khau', '/login', '/register'];
+        if (typeof window !== 'undefined' && !authPages.includes(window.location.pathname)) {
+            window.location.href = '/dang-nhap';
+        }
     }
     return Promise.reject(error);
 };
