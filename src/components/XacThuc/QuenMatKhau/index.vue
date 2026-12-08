@@ -81,19 +81,19 @@
           </div>
 
           <!-- 8 Input Boxes Container -->
-          <div ref="otpContainer" class="otp-boxes-wrapper" @paste="onOtpPaste($event)">
+          <div ref="khungOtp" class="otp-boxes-wrapper" @paste="xuLyDanOtp($event)">
             <input
-              v-for="(_, idx) in otp_digits"
-              :key="idx"
+              v-for="(_, viTri) in cacSoOtp"
+              :key="viTri"
               type="text"
               inputmode="numeric"
               pattern="[0-9]*"
-              maxlength="2"
+              maxlength="1"
               class="otp-single-box"
-              :class="{ 'filled': otp_digits[idx] !== '' }"
-              :value="otp_digits[idx]"
-              @input="onOtpInput($event, idx)"
-              @keydown="onOtpKeyDown($event, idx)"
+              :class="{ 'filled': cacSoOtp[viTri] !== '' }"
+              :value="cacSoOtp[viTri]"
+              @input="xuLyNhapOtp($event, viTri)"
+              @keydown="xuLyPhimOtp($event, viTri)"
               @focus="$event.target.select()"
               autocomplete="off"
               autocorrect="off"

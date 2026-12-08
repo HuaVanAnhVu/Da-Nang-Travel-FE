@@ -89,25 +89,32 @@
             </button>
           </div>
 
-          <!-- 8 Input Boxes Container -->
-          <div ref="khungOtp" class="otp-boxes-wrapper" @paste="xuLyDanOtp($event)">
-            <input
-              v-for="(_, chiSo) in cacSoOtp"
+          <!-- 8 visible cells backed by one real input -->
+          <div class="otp-boxes-wrapper" @click="focusOtpAt(viTriOtpDangChon)">
+            <div
+              v-for="chiSo in 8"
               :key="chiSo"
+              class="otp-single-box otp-digit-box"
+              :class="{ 'filled': maXacThuc[chiSo - 1], 'active': chiSo - 1 === viTriOtpDangChon }"
+              @click.stop="focusOtpAt(chiSo - 1)"
+              aria-hidden="true"
+            >{{ maXacThuc[chiSo - 1] || '' }}</div>
+            <input
+              ref="otpInput"
+              v-model="maXacThuc"
               type="text"
               inputmode="numeric"
               pattern="[0-9]*"
               maxlength="8"
-              class="otp-single-box"
-              :class="{ 'filled': cacSoOtp[chiSo] !== '' }"
-              :value="cacSoOtp[chiSo]"
-              @input="xuLyNhapOtp($event, chiSo)"
-              @keydown="xuLyPhimOtp($event, chiSo)"
-              @focus="$event.target.select()"
-              autocomplete="off"
+              class="otp-capture-input"
+              @input="xuLyNhapOtp($event)"
+              @keydown="xuLyPhimOtp($event)"
+              @keyup="capNhatViTriOtp($event)"
+              autocomplete="one-time-code"
               autocorrect="off"
               autocapitalize="off"
               spellcheck="false"
+              aria-label="Mã xác thực gồm 8 chữ số"
             />
           </div>
 
@@ -155,33 +162,18 @@ export default {
     return {
       dangTai: false,
       email: '',
-      cacSoOtp: ['', '', '', '', '', '', '', ''],
+      maXacThuc: '',
+      viTriOtpDangChon: 0,
     };
-  },
-  computed: {
-    maXacThuc() {
-      return this.cacSoOtp.join('');
-    }
   },
   mounted() {
     if (this.$route && this.$route.query && this.$route.query.email) {
       this.email = this.$route.query.email;
     }
-    this.cacSoOtp = ['', '', '', '', '', '', '', ''];
-    this.$nextTick(() => {
-      const cacOInput = this.layDanhSachOInput();
-      if (cacOInput && cacOInput[0]) {
-        cacOInput[0].focus();
-      }
-    });
+    this.maXacThuc = '';
+    this.focusOtpAt(0);
   },
   methods: {
-    layDanhSachOInput() {
-      if (this.$refs.khungOtp) {
-        return this.$refs.khungOtp.querySelectorAll('input.otp-single-box');
-      }
-      return [];
-    },
     hienThongBao(noiDung, loai = 'info') {
       if (this.$toast) {
         if (loai === 'success') this.$toast.success(noiDung);
@@ -190,157 +182,38 @@ export default {
         else this.$toast.info(noiDung);
       }
     },
-    xuLyNhapOtp(suKien, viTri) {
-      const giaTriTho = suKien.target.value || '';
-      const chuSo = giaTriTho.replace(/\D/g, '');
-
-      if (!chuSo) {
-        this.cacSoOtp[viTri] = '';
-        suKien.target.value = '';
-        return;
-      }
-
-      // Hỗ trợ tự rải nhiều chữ số khi người dùng dán hoặc trình duyệt tự điền (autofill)
-      if (chuSo.length > 1) {
-        const danhSach = chuSo.slice(0, 8 - viTri).split('');
-        danhSach.forEach((so, offset) => {
-          if (viTri + offset < 8) {
-            this.cacSoOtp[viTri + offset] = so;
-          }
-        });
-        this.$nextTick(() => {
-          const cacOInput = this.layDanhSachOInput();
-          if (cacOInput) {
-            cacOInput.forEach((oInput, chiSo) => {
-              oInput.value = this.cacSoOtp[chiSo] || '';
-            });
-            const dich = Math.min(viTri + danhSach.length, 7);
-            if (cacOInput[dich]) {
-              cacOInput[dich].focus();
-              cacOInput[dich].select();
-            }
-          }
-        });
-        return;
-      }
-
-      // Chỉ lấy đúng 1 chữ số cuối cùng người dùng vừa bấm
-      const kyTu = chuSo.slice(-1);
-      this.cacSoOtp[viTri] = kyTu;
-      suKien.target.value = kyTu;
-
-      // Di chuyển focus sang ô kế tiếp SAU KHI Vue và trình duyệt cập nhật xong DOM
-      if (viTri < 7) {
-        this.$nextTick(() => {
-          const cacOInput = this.layDanhSachOInput();
-          if (cacOInput && cacOInput[viTri + 1]) {
-            cacOInput[viTri + 1].focus();
-            cacOInput[viTri + 1].select();
-          }
-        });
-      }
+    xuLyNhapOtp(suKien) {
+      this.maXacThuc = (suKien.target.value || '').replace(/\D/g, '').slice(0, 8);
+      this.viTriOtpDangChon = Math.min(suKien.target.selectionStart || 0, 7);
     },
-    xuLyPhimOtp(suKien, viTri) {
-      // Phím Backspace
-      if (suKien.key === 'Backspace') {
-        if (!this.cacSoOtp[viTri]) {
-          // Ô hiện tại rỗng -> nhảy lùi về ô trước và xóa ký tự ô trước
-          if (viTri > 0) {
-            this.cacSoOtp[viTri - 1] = '';
-            suKien.preventDefault();
-            this.$nextTick(() => {
-              const cacOInput = this.layDanhSachOInput();
-              if (cacOInput && cacOInput[viTri - 1]) {
-                cacOInput[viTri - 1].value = '';
-                cacOInput[viTri - 1].focus();
-                cacOInput[viTri - 1].select();
-              }
-            });
-          }
-        } else {
-          // Ô hiện tại có số -> xóa số ô hiện tại
-          this.cacSoOtp[viTri] = '';
-          suKien.target.value = '';
-          suKien.preventDefault();
-        }
-        return;
-      }
-
-      // Phím điều hướng mũi tên trái / phải
-      if (suKien.key === 'ArrowLeft' && viTri > 0) {
-        suKien.preventDefault();
-        const cacOInput = this.layDanhSachOInput();
-        if (cacOInput && cacOInput[viTri - 1]) {
-          cacOInput[viTri - 1].focus();
-          cacOInput[viTri - 1].select();
-        }
-        return;
-      }
-      if (suKien.key === 'ArrowRight' && viTri < 7) {
-        suKien.preventDefault();
-        const cacOInput = this.layDanhSachOInput();
-        if (cacOInput && cacOInput[viTri + 1]) {
-          cacOInput[viTri + 1].focus();
-          cacOInput[viTri + 1].select();
-        }
-        return;
-      }
-
-      // Các phím điều khiển hệ thống và bộ gõ tiếng Việt (Unikey / EVKey / IME) hợp lệ
+    capNhatViTriOtp(suKien) {
+      this.viTriOtpDangChon = Math.min(suKien.target.selectionStart || 0, 7);
+    },
+    xuLyPhimOtp(suKien) {
       if (
-        ['Tab', 'Enter', 'Delete', 'Home', 'End', 'Process', 'Unidentified'].includes(suKien.key) ||
         suKien.isComposing ||
         suKien.ctrlKey ||
-        suKien.metaKey
+        suKien.metaKey ||
+        suKien.altKey ||
+        suKien.key.length !== 1
       ) {
         return;
       }
-
-      // Chặn các ký tự không phải số (chữ cái, dấu câu...)
       if (!/^[0-9]$/.test(suKien.key)) {
         suKien.preventDefault();
       }
     },
-    xuLyDanOtp(suKien) {
-      suKien.preventDefault();
-      const duLieuDan = (suKien.clipboardData || window.clipboardData).getData('text') || '';
-      const cacChuSo = duLieuDan.replace(/\D/g, '').slice(0, 8).split('');
-
-      if (cacChuSo.length > 0) {
-        for (let i = 0; i < 8; i++) {
-          this.cacSoOtp[i] = cacChuSo[i] || '';
-        }
-        this.$nextTick(() => {
-          const cacOInput = this.layDanhSachOInput();
-          if (cacOInput) {
-            cacOInput.forEach((oInput, chiSo) => {
-              oInput.value = this.cacSoOtp[chiSo] || '';
-            });
-            const viTriDich = Math.min(cacChuSo.length, 7);
-            if (cacOInput[viTriDich]) {
-              cacOInput[viTriDich].focus();
-              cacOInput[viTriDich].select();
-            }
-          }
-        });
-        if (cacChuSo.length === 8) {
-          this.hienThongBao('Đã dán thành công mã xác thực 8 chữ số!', 'info');
-        }
-      }
+    focusOtpAt(viTri) {
+      const oInput = this.$refs.otpInput;
+      if (!oInput) return;
+      const viTriConTro = Math.min(viTri, this.maXacThuc.length);
+      this.viTriOtpDangChon = Math.min(viTriConTro, 7);
+      oInput.focus();
+      oInput.setSelectionRange(viTriConTro, viTriConTro < this.maXacThuc.length ? viTriConTro + 1 : viTriConTro);
     },
     xoaHetMa() {
-      this.cacSoOtp = ['', '', '', '', '', '', '', ''];
-      this.$nextTick(() => {
-        const cacOInput = this.layDanhSachOInput();
-        if (cacOInput) {
-          cacOInput.forEach(oInput => {
-            oInput.value = '';
-          });
-          if (cacOInput[0]) {
-            cacOInput[0].focus();
-          }
-        }
-      });
+      this.maXacThuc = '';
+      this.focusOtpAt(0);
     },
     xacThucTaiKhoan() {
       const emailDaCat = (this.email || '').trim();
@@ -653,14 +526,19 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  position: relative;
   gap: 8px;
   width: 100%;
   margin-top: 4px;
 }
 
 .otp-single-box {
+  display: flex;
   flex: 1 1 0;
-  width: 0;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
   height: 52px;
   text-align: center;
   font-family: 'Montserrat', sans-serif;
@@ -673,9 +551,23 @@ export default {
   outline: none;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 2px 4px rgba(18, 103, 130, 0.04);
+  cursor: text;
+  user-select: none;
 }
 
-.otp-single-box:focus {
+.otp-capture-input {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.otp-single-box.active {
   border-color: #126782;
   background-color: #FFFFFF;
   box-shadow: 0 0 0 3.5px rgba(18, 103, 130, 0.18);
@@ -696,6 +588,9 @@ export default {
     height: 44px;
     font-size: 17px;
     border-radius: 8px;
+  }
+  .otp-capture-input {
+    height: 44px;
   }
 }
 
