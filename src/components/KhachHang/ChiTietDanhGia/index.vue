@@ -570,7 +570,7 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 
 export default {
     name: 'ChiTietVaDanhGiaPOI',
@@ -862,21 +862,31 @@ export default {
 
                     // Gọi Valhalla Route API để lấy tọa độ thực tế uốn lượn theo đường phố Đà Nẵng
                     const chuoiToaDo = [[kinhDo, viDo], ...danhSachLanCanHopLe.map(diem => [diem.kinhDo, diem.viDo])].map(cap => `${cap[0]},${cap[1]}`).join(';');
+                    const veTuyenLanCan = (coords) => {
+                        if (!coords || coords.length < 2 || !this.lopDiemBanDo) return;
+                        this.lopDiemBanDo.removeLayer(duongDuPhong);
+                        const toaDoDuongBo = coords.map(toaDo => [toaDo[1], toaDo[0]]);
+                        banDoLib.polyline(toaDoDuongBo, {
+                            color: '#126782',
+                            weight: 4.5,
+                            opacity: 0.95
+                        }).addTo(this.lopDiemBanDo);
+                    };
                     api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 6000 })
                         .then(res => {
-                            if (res.data?.success && res.data.data?.coordinates?.length > 0) {
-                                if (this.lopDiemBanDo) {
-                                    this.lopDiemBanDo.removeLayer(duongDuPhong);
-                                    const toaDoDuongBo = res.data.data.coordinates.map(toaDo => [toaDo[1], toaDo[0]]);
-                                    banDoLib.polyline(toaDoDuongBo, {
-                                        color: '#126782',
-                                        weight: 4.5,
-                                        opacity: 0.95
-                                    }).addTo(this.lopDiemBanDo);
-                                }
+                            if (res.data?.success && !res.data?.is_fallback && res.data.data?.coordinates?.length > 0) {
+                                veTuyenLanCan(res.data.data.coordinates);
+                                return;
                             }
+                            return fetchValhallaDirectRoute(chuoiToaDo).then(d => {
+                                if (d?.coordinates?.length > 0) veTuyenLanCan(d.coordinates);
+                            });
                         })
-                        .catch(() => {});
+                        .catch(() => {
+                            fetchValhallaDirectRoute(chuoiToaDo).then(d => {
+                                if (d?.coordinates?.length > 0) veTuyenLanCan(d.coordinates);
+                            }).catch(() => {});
+                        });
                 }
 
                 if (this.diaDiemLanCan && this.diaDiemLanCan.length > 0) {

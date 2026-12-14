@@ -389,16 +389,23 @@ export default {
     mounted() {
         this.dongBoThongTinTaiKhoan();
         this.taiThongBao();
+        window.addEventListener('smarttrip-profile-updated', this.xuLyCapNhatHoSoHeader);
         this.boDemThongBao = setInterval(() => {
             this.taiThongBao(true);
         }, 15000);
     },
     beforeUnmount() {
+        window.removeEventListener('smarttrip-profile-updated', this.xuLyCapNhatHoSoHeader);
         if (this.boDemThongBao) {
             clearInterval(this.boDemThongBao);
         }
     },
     methods: {
+        xuLyCapNhatHoSoHeader(event) {
+            if (event && event.detail) {
+                this.nguoiDungHienTai = { ...this.nguoiDungHienTai, ...event.detail };
+            }
+        },
         dongBoThongTinTaiKhoan() {
             const maToken = localStorage.getItem('xs');
             if (!maToken) {

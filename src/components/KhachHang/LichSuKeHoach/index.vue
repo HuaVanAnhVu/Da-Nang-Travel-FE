@@ -26,7 +26,7 @@
                     </button>
                     <router-link to="/client/lich-trinh-toi-uu" class="btn btn-create-ai rounded-pill px-3 py-2 fw-bold text-white d-flex align-items-center gap-2 text-decoration-none">
                         <i class="bx bx-plus-circle fs-5"></i>
-                        <span>+ Tạo Lịch Trình Mới Bằng AI</span>
+                        <span>Tạo Lịch Trình Mới Bằng AI</span>
                     </router-link>
                 </div>
             </div>
@@ -584,7 +584,7 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 
 export default {
     name: 'LichSuKeHoachComponent',
@@ -788,7 +788,6 @@ export default {
                     attributionControl: false
                 });
 
-                banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(banDo);
                 try {
                     const lopOfm = createOpenFreeMapLayer('https://tiles.openfreemap.org/styles/bright');
                     lopOfm.addTo(banDo);
@@ -818,15 +817,27 @@ export default {
                         }).addTo(banDo);
 
                         const chuoiToaDo = danhSachToaDo.map(c => `${c.kinh_do},${c.vi_do}`).join(';');
-                        api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 5000 })
+                        const veTuyenKeHoach = (coords) => {
+                            if (!coords || coords.length < 2 || !this.banDoKeHoach[keHoach.id]) return;
+                            banDo.removeLayer(duongNoiDuPhong);
+                            const toaDoDuong = coords.map(c => [c[1], c[0]]);
+                            banDoLib.polyline(toaDoDuong, { color: '#126782', weight: 3.5, opacity: 0.95 }).addTo(banDo);
+                        };
+                        api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 6000 })
                             .then(res => {
-                                if (res.data?.success && res.data.data?.coordinates?.length > 0 && this.banDoKeHoach[keHoach.id]) {
-                                    banDo.removeLayer(duongNoiDuPhong);
-                                    const toaDoDuong = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                                    banDoLib.polyline(toaDoDuong, { color: '#126782', weight: 3.5, opacity: 0.95 }).addTo(banDo);
+                                if (res.data?.success && !res.data?.is_fallback && res.data.data?.coordinates?.length > 0) {
+                                    veTuyenKeHoach(res.data.data.coordinates);
+                                    return;
                                 }
+                                return fetchValhallaDirectRoute(chuoiToaDo).then(d => {
+                                    if (d?.coordinates?.length > 0) veTuyenKeHoach(d.coordinates);
+                                });
                             })
-                            .catch(() => {});
+                            .catch(() => {
+                                fetchValhallaDirectRoute(chuoiToaDo).then(d => {
+                                    if (d?.coordinates?.length > 0) veTuyenKeHoach(d.coordinates);
+                                }).catch(() => {});
+                            });
                     }
 
                     try {

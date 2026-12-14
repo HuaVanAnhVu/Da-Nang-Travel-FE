@@ -90,10 +90,10 @@
                             </div>
                         </div>
 
-                        <!-- 3. ĐƠN HÀNG HOẶC ĐIỂM ĐẾN LIÊN QUAN -->
+                        <!-- 3. CHỌN ĐỐI TƯỢNG CỤ THỂ (ĐỊA ĐIỂM / TOUR / HÓA ĐƠN) -->
                         <div class="mb-4">
                             <label class="section-field-label d-block mb-2">
-                                3. ĐƠN HÀNG HOẶC ĐIỂM ĐẾN LIÊN QUAN <span class="text-danger">*</span>
+                                {{ nhanMucChonLienQuan }} <span class="text-danger">*</span>
                             </label>
                             <div class="linked-item-picker d-flex align-items-center justify-content-between p-2 rounded-3 border">
                                 <div class="d-flex align-items-center gap-2 overflow-hidden me-2">
@@ -103,7 +103,7 @@
                                     </span>
                                 </div>
                                 <button type="button" class="btn btn-sm btn-pick-order rounded-pill px-3 py-1 flex-shrink-0" @click="moModalChonDon">
-                                    Chọn Đã Đi
+                                    {{ nhanNutChonLienQuan }}
                                 </button>
                             </div>
                         </div>
@@ -417,26 +417,37 @@
                 <div class="modal-content rounded-4 border-0 shadow">
                     <div class="modal-header border-0 pb-0">
                         <h5 class="modal-title fw-bold text-dark">
-                            <i class="bx bx-receipt text-pink me-2"></i>Chọn Đơn Hàng Hoặc Điểm Đến
+                            <i class="bx bx-list-ul text-pink me-2"></i>{{ tieuDeModalChon }}
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body p-4">
-                        <p class="text-muted small mb-3">Chọn dịch vụ bạn đã trải nghiệm gần đây để liên kết trực tiếp vào hồ sơ khiếu nại:</p>
-                        <div class="list-group gap-2">
+                        <div class="mb-3">
+                            <input
+                                type="text"
+                                v-model="tuKhoaChonDoiTuong"
+                                class="form-control rounded-pill px-3"
+                                :placeholder="placeholderTimModal"
+                            />
+                        </div>
+                        <div v-if="danhSachMucChonLoc.length === 0" class="text-center py-4 text-muted small">
+                            <i class="bx bx-info-circle fs-3 d-block mb-1"></i>
+                            {{ bieuMau.doi_tuong === 'hoa_don' ? 'Bạn chưa có hóa đơn đặt tour nào để báo cáo.' : 'Không tìm thấy mục nào phù hợp với từ khóa.' }}
+                        </div>
+                        <div v-else class="list-group gap-2" style="max-height: 360px; overflow-y: auto;">
                             <button 
-                                v-for="(muc, chiSo) in danhSachDonGanDay" 
-                                :key="chiSo"
+                                v-for="(muc, chiSo) in danhSachMucChonLoc" 
+                                :key="muc.code || chiSo"
                                 type="button" 
                                 class="list-group-item list-group-item-action rounded-3 border p-3 d-flex align-items-center justify-content-between"
                                 :class="{ 'border-pink bg-light': bieuMau.don_hang_lien_quan === muc.code }"
                                 @click="chonDonHang(muc)"
                             >
-                                <div>
-                                    <div class="fw-bold text-dark small">{{ muc.name }}</div>
-                                    <div class="text-muted smaller">{{ muc.code }} • {{ muc.date }}</div>
+                                <div class="min-w-0 pe-2">
+                                    <div class="fw-bold text-dark small text-truncate">{{ muc.name }}</div>
+                                    <div class="text-muted smaller text-truncate">{{ muc.code }} • {{ muc.date }}</div>
                                 </div>
-                                <i class="bx bx-check-circle text-pink font-20" v-if="bieuMau.don_hang_lien_quan === muc.code"></i>
+                                <i class="bx bx-check-circle text-pink font-20 flex-shrink-0" v-if="bieuMau.don_hang_lien_quan === muc.code"></i>
                             </button>
                         </div>
                     </div>
@@ -523,26 +534,64 @@ export default {
             },
 
             danhSachDoiTuong: [
-                { ma: 'dia_diem', ten: 'Địa Điểm OpenFreeMap', maCode: 'MA_DIA_DIEM', bieuTuong: 'bx bx-map-pin' },
+                { ma: 'dia_diem', ten: 'Địa Điểm', maCode: 'MA_DIA_DIEM', bieuTuong: 'bx bx-map-pin' },
                 { ma: 'tour', ten: 'Tour Du Lịch', maCode: 'MA_TOUR', bieuTuong: 'bx bx-paper-plane' },
-                { ma: 'don_hang', ten: 'Đơn Đặt Chỗ', maCode: 'MA_DAT_TOUR', bieuTuong: 'bx bx-receipt' },
-                { ma: 'danh_gia', ten: 'Đánh Giá Ảo', maCode: 'MA_DANH_GIA', bieuTuong: 'bx bx-message-square-error' }
+                { ma: 'hoa_don', ten: 'Hóa Đơn', maCode: 'MA_HOA_DON', bieuTuong: 'bx bx-receipt' }
             ],
 
             bieuMau: {
                 doi_tuong: 'dia_diem',
-                loai_ly_do: 'sai_thong_tin',
-                don_hang_lien_quan: 'Chưa chọn (Nhấn "Chọn Đã Đi" để liên kết)',
+                loai_ly_do: 'thong_tin_sai_lech',
+                don_hang_lien_quan: 'Chưa chọn (Nhấn "Chọn Địa Điểm" để liên kết)',
                 ma_dia_diem: null,
                 ma_tour: null,
+                ma_hoa_don: null,
                 tieu_de: '',
                 mo_ta: '',
                 tepDinhKem: []
             },
 
+            tuKhoaChonDoiTuong: '',
+            danhSachDiaDiemBaoCao: [],
+            danhSachTourBaoCao: [],
+            danhSachHoaDonBaoCao: [],
             danhSachDonGanDay: [],
             danhSachPhieu: []
         };
+    },
+    computed: {
+        nhanMucChonLienQuan() {
+            if (this.bieuMau.doi_tuong === 'tour') return '3. CHỌN TOUR DU LỊCH LIÊN QUAN';
+            if (this.bieuMau.doi_tuong === 'hoa_don') return '3. CHỌN HÓA ĐƠN LIÊN QUAN';
+            return '3. CHỌN ĐỊA ĐIỂM LIÊN QUAN';
+        },
+        nhanNutChonLienQuan() {
+            if (this.bieuMau.doi_tuong === 'tour') return 'Chọn Tour';
+            if (this.bieuMau.doi_tuong === 'hoa_don') return 'Chọn Hóa Đơn';
+            return 'Chọn Địa Điểm';
+        },
+        tieuDeModalChon() {
+            if (this.bieuMau.doi_tuong === 'tour') return 'Chọn Tour Du Lịch Cần Báo Cáo';
+            if (this.bieuMau.doi_tuong === 'hoa_don') return 'Chọn Hóa Đơn Cần Báo Cáo';
+            return 'Chọn Địa Điểm Cần Báo Cáo';
+        },
+        placeholderTimModal() {
+            if (this.bieuMau.doi_tuong === 'tour') return 'Tìm theo tên hoặc mã tour...';
+            if (this.bieuMau.doi_tuong === 'hoa_don') return 'Tìm theo mã hóa đơn, mã đơn hoặc tên tour...';
+            return 'Tìm theo tên địa điểm hoặc địa chỉ...';
+        },
+        danhSachMucTheoDoiTuong() {
+            if (this.bieuMau.doi_tuong === 'tour') return this.danhSachTourBaoCao;
+            if (this.bieuMau.doi_tuong === 'hoa_don') return this.danhSachHoaDonBaoCao;
+            return this.danhSachDiaDiemBaoCao;
+        },
+        danhSachMucChonLoc() {
+            const kw = (this.tuKhoaChonDoiTuong || '').trim().toLowerCase();
+            if (!kw) return this.danhSachMucTheoDoiTuong;
+            return this.danhSachMucTheoDoiTuong.filter(m =>
+                `${m.name || ''} ${m.code || ''} ${m.date || ''}`.toLowerCase().includes(kw)
+            );
+        }
     },
     mounted() {
         if (window.bootstrap) {
@@ -563,15 +612,19 @@ export default {
                         if (res.data.user) {
                             this.thongTinNguoiDung = res.data.user;
                         }
+                        if (Array.isArray(res.data.places)) {
+                            this.danhSachDiaDiemBaoCao = res.data.places;
+                        }
+                        if (Array.isArray(res.data.tours)) {
+                            this.danhSachTourBaoCao = res.data.tours;
+                        }
+                        if (Array.isArray(res.data.invoices)) {
+                            this.danhSachHoaDonBaoCao = res.data.invoices;
+                        }
                         if (Array.isArray(res.data.recent_items)) {
                             this.danhSachDonGanDay = res.data.recent_items;
-                            if (this.danhSachDonGanDay.length > 0 && !this.bieuMau.ma_dia_diem && !this.bieuMau.ma_tour) {
-                                const mucDau = this.danhSachDonGanDay[0];
-                                this.bieuMau.don_hang_lien_quan = mucDau.code;
-                                this.bieuMau.ma_dia_diem = mucDau.ma_dia_diem;
-                                this.bieuMau.ma_tour = mucDau.ma_tour;
-                            }
                         }
+                        this.dongBoLuaChonMacDinhTheoDoiTuong();
                         const danhSach = Array.isArray(res.data.data) ? res.data.data : [];
                         this.danhSachPhieu = danhSach.map(item => ({
                             id: item.id,
@@ -591,10 +644,35 @@ export default {
                 })
                 .catch(() => {});
         },
+        dongBoLuaChonMacDinhTheoDoiTuong() {
+            const danhSach = this.danhSachMucTheoDoiTuong;
+            if (danhSach.length > 0) {
+                const mucDau = danhSach[0];
+                this.bieuMau.don_hang_lien_quan = mucDau.code;
+                this.bieuMau.ma_dia_diem = this.bieuMau.doi_tuong === 'dia_diem' ? (mucDau.ma_dia_diem || null) : null;
+                this.bieuMau.ma_tour = this.bieuMau.doi_tuong === 'dia_diem' ? null : (mucDau.ma_tour || null);
+                this.bieuMau.ma_hoa_don = this.bieuMau.doi_tuong === 'hoa_don' ? (mucDau.ma_hoa_don || null) : null;
+            } else {
+                this.bieuMau.ma_dia_diem = null;
+                this.bieuMau.ma_tour = null;
+                this.bieuMau.ma_hoa_don = null;
+                this.bieuMau.don_hang_lien_quan = `Chưa có dữ liệu (Nhấn "${this.nhanNutChonLienQuan}" để kiểm tra)`;
+            }
+        },
         chonDoiTuong(maDoiTuong) {
             this.bieuMau.doi_tuong = maDoiTuong;
+            this.tuKhoaChonDoiTuong = '';
+            if (maDoiTuong === 'dia_diem') {
+                this.bieuMau.loai_ly_do = 'thong_tin_sai_lech';
+            } else if (maDoiTuong === 'tour') {
+                this.bieuMau.loai_ly_do = 'khong_dung_lich_trinh';
+            } else if (maDoiTuong === 'hoa_don') {
+                this.bieuMau.loai_ly_do = 'chat_chem_gia_ve';
+            }
+            this.dongBoLuaChonMacDinhTheoDoiTuong();
         },
         moModalChonDon() {
+            this.tuKhoaChonDoiTuong = '';
             if (this.doiTuongModalDonHang) {
                 this.doiTuongModalDonHang.show();
             } else {
@@ -609,14 +687,15 @@ export default {
                 this.bieuMau.don_hang_lien_quan = muc;
             } else {
                 this.bieuMau.don_hang_lien_quan = muc.code;
-                this.bieuMau.ma_dia_diem = muc.ma_dia_diem || null;
-                this.bieuMau.ma_tour = muc.ma_tour || null;
+                this.bieuMau.ma_dia_diem = this.bieuMau.doi_tuong === 'dia_diem' ? (muc.ma_dia_diem || null) : null;
+                this.bieuMau.ma_tour = this.bieuMau.doi_tuong === 'dia_diem' ? null : (muc.ma_tour || null);
+                this.bieuMau.ma_hoa_don = this.bieuMau.doi_tuong === 'hoa_don' ? (muc.ma_hoa_don || null) : null;
             }
             if (this.doiTuongModalDonHang) {
                 this.doiTuongModalDonHang.hide();
             }
             if (this.$toast) {
-                this.$toast.success(`Đã liên kết: ${this.bieuMau.don_hang_lien_quan}`);
+                this.$toast.success(`Đã chọn: ${this.bieuMau.don_hang_lien_quan}`);
             }
         },
         moChonTep() {
@@ -692,11 +771,15 @@ export default {
 
             this.dangGui = true;
 
+            const prefixHoaDon = (this.bieuMau.doi_tuong === 'hoa_don' && this.bieuMau.ma_hoa_don)
+                ? `[Hóa đơn #${this.bieuMau.ma_hoa_don}] `
+                : '';
+
             api.post('/api/khach-hang/bao-cao-su-co/store', {
                 loai_ly_do: this.bieuMau.loai_ly_do,
-                ma_dia_diem: this.bieuMau.ma_dia_diem,
-                ma_tour: this.bieuMau.ma_tour,
-                mo_ta: `[${this.bieuMau.tieu_de}] - ${this.bieuMau.mo_ta}`
+                ma_dia_diem: this.bieuMau.doi_tuong === 'dia_diem' ? this.bieuMau.ma_dia_diem : null,
+                ma_tour: this.bieuMau.doi_tuong === 'dia_diem' ? null : this.bieuMau.ma_tour,
+                mo_ta: `${prefixHoaDon}[${this.bieuMau.tieu_de}] - ${this.bieuMau.mo_ta}`
             }).then(res => {
                 this.dangGui = false;
                 if (res.data.status) {
@@ -899,10 +982,10 @@ export default {
     text-transform: uppercase;
 }
 
-/* Target 4 Buttons Grid */
+/* Target 3 Buttons Grid */
 .target-selection-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 12px;
 }
 

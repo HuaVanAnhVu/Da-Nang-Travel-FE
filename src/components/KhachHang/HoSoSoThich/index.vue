@@ -34,11 +34,15 @@
                             </span>
                         </div>
 
-                        <!-- Email, Phone, Location row with bullets -->
+                        <!-- Email, Phone, Birthday, Location row with bullets -->
                         <div class="profile-meta-row d-flex align-items-center flex-wrap gap-2 text-muted small mb-2">
                             <span><i class="bx bx-envelope me-1 text-primary"></i>{{ hoSo.email }}</span>
                             <span class="meta-dot">•</span>
                             <span><i class="bx bx-mobile-alt me-1 text-primary"></i>{{ hoSo.so_dien_thoai }}</span>
+                            <template v-if="hoSo.ngay_sinh">
+                                <span class="meta-dot">•</span>
+                                <span><i class="bx bx-cake me-1 text-info"></i>{{ dinhDangNgaySinh(hoSo.ngay_sinh) }}</span>
+                            </template>
                             <span class="meta-dot">•</span>
                             <span><i class="bx bx-map me-1 text-danger"></i>{{ hoSo.dia_chi }}</span>
                         </div>
@@ -350,7 +354,20 @@
                     <div class="modal-body p-4">
                         <div v-if="!cheDoChinhSua" class="d-flex flex-column gap-3">
                             <div class="d-flex align-items-center gap-3 p-3 rounded-4 bg-light border">
-                                <img :src="hoSo.anhDaiDien" alt="Avatar" class="rounded-circle object-fit-cover flex-shrink-0" style="width: 60px; height: 60px; border: 2px solid #17BEBB;">
+                                <img
+                                    v-if="hoSo.anhDaiDien"
+                                    :src="hoSo.anhDaiDien"
+                                    alt="Avatar"
+                                    class="rounded-circle object-fit-cover flex-shrink-0"
+                                    style="width: 60px; height: 60px; border: 2px solid #17BEBB;"
+                                >
+                                <div
+                                    v-else
+                                    class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
+                                    style="width: 60px; height: 60px; background: linear-gradient(135deg, #126782, #17BEBB); font-size: 1.4rem;"
+                                >
+                                    {{ (hoSo.ho_va_ten || 'U').trim().charAt(0).toUpperCase() }}
+                                </div>
                                 <div class="min-w-0">
                                     <div class="fw-bold text-dark fs-6 text-truncate">{{ hoSo.ho_va_ten }}</div>
                                     <span class="badge-explorer-pill mt-1 d-inline-block">{{ hoSo.hang_thanh_vien }}</span>
@@ -366,32 +383,95 @@
                                     <strong class="text-dark text-end">{{ hoSo.so_dien_thoai }}</strong>
                                 </div>
                                 <div class="d-flex justify-content-between gap-2">
+                                    <span class="text-muted">Ngày sinh:</span>
+                                    <strong class="text-dark text-end">{{ dinhDangNgaySinh(hoSo.ngay_sinh) }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between gap-2">
                                     <span class="text-muted">Khu vực / Địa chỉ:</span>
                                     <strong class="text-dark text-end">{{ hoSo.dia_chi }}</strong>
                                 </div>
                                 <div class="pt-2 border-top">
                                     <span class="text-muted d-block mb-1">Mục tiêu du lịch &amp; phong cách:</span>
-                                    <p class="text-dark mb-0 fw-medium">{{ hoSo.muc_tieu }}</p>
+                                    <p class="text-dark mb-0 fw-medium">{{ hoSo.muc_tieu || 'Chưa cập nhật' }}</p>
                                 </div>
                             </div>
                         </div>
 
                         <div v-else>
+                            <!-- Tải ảnh đại diện lên (giới hạn <= 2MB) -->
+                            <div class="d-flex align-items-center gap-3 p-3 rounded-4 bg-light border mb-3">
+                                <div class="flex-shrink-0">
+                                    <img
+                                        v-if="anhXemTruocHienTai"
+                                        :src="anhXemTruocHienTai"
+                                        alt="Avatar Preview"
+                                        class="rounded-circle object-fit-cover"
+                                        style="width: 68px; height: 68px; border: 2px solid #17BEBB;"
+                                    >
+                                    <div
+                                        v-else
+                                        class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
+                                        style="width: 68px; height: 68px; background: linear-gradient(135deg, #126782, #17BEBB); font-size: 1.5rem;"
+                                    >
+                                        {{ (bieuMauSua.ho_va_ten || hoSo.ho_va_ten || 'U').trim().charAt(0).toUpperCase() }}
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex flex-wrap gap-2 mb-1">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold"
+                                            @click="chonTepAnhDaiDien"
+                                        >
+                                            <i class="bx bx-upload me-1"></i>Tải ảnh lên
+                                        </button>
+                                        <button
+                                            v-if="anhXemTruocHienTai"
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold"
+                                            @click="xoaAnhDaiDienTam"
+                                        >
+                                            <i class="bx bx-trash me-1"></i>Xóa ảnh
+                                        </button>
+                                    </div>
+                                    <div class="text-muted" style="font-size: 0.74rem;">
+                                        Hỗ trợ định dạng JPG, PNG, WEBP • Kích thước tối đa <strong>2MB</strong>
+                                    </div>
+                                    <input
+                                        ref="inputAnhDaiDien"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        class="d-none"
+                                        @change="xuLyChonTepAnh"
+                                    >
+                                </div>
+                            </div>
+
                             <div class="mb-3">
-                                <label class="form-label small fw-bold text-secondary">HỌ VÀ TÊN</label>
+                                <label class="form-label small fw-bold text-secondary">HỌ VÀ TÊN <span class="text-danger">*</span></label>
                                 <input v-model="bieuMauSua.ho_va_ten" type="text" class="form-control rounded-3" placeholder="Nhập họ và tên...">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label small fw-bold text-secondary">SỐ ĐIỆN THOẠI</label>
-                                <input v-model="bieuMauSua.so_dien_thoai" type="text" class="form-control rounded-3" placeholder="Nhập số điện thoại...">
+                                <label class="form-label small fw-bold text-secondary">EMAIL <span class="text-danger">*</span></label>
+                                <input v-model="bieuMauSua.email" type="email" class="form-control rounded-3" placeholder="Nhập địa chỉ email...">
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-bold text-secondary">SỐ ĐIỆN THOẠI</label>
+                                    <input v-model="bieuMauSua.so_dien_thoai" type="tel" class="form-control rounded-3" placeholder="Nhập số điện thoại...">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-bold text-secondary">NGÀY SINH</label>
+                                    <input v-model="bieuMauSua.ngay_sinh" type="date" :max="ngayToiDa" class="form-control rounded-3">
+                                </div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-secondary">KHU VỰC / ĐỊA CHỈ</label>
                                 <input v-model="bieuMauSua.dia_chi" type="text" class="form-control rounded-3" placeholder="VD: Hải Châu, Đà Nẵng">
                             </div>
-                            <div class="mb-3">
+                            <div class="mb-2">
                                 <label class="form-label small fw-bold text-secondary">MỤC TIÊU DU LỊCH &amp; PHONG CÁCH</label>
-                                <textarea v-model="bieuMauSua.muc_tieu" rows="3" class="form-control rounded-3" placeholder="Ghi chú gu trải nghiệm..."></textarea>
+                                <textarea v-model="bieuMauSua.muc_tieu" rows="2" class="form-control rounded-3" placeholder="Ghi chú gu trải nghiệm..."></textarea>
                             </div>
                         </div>
                     </div>
@@ -404,8 +484,11 @@
                             </button>
                         </template>
                         <template v-else>
-                            <button type="button" class="btn btn-light border rounded-pill px-4" @click="cheDoChinhSua = false">Quay Lại</button>
-                            <button type="button" class="btn btn-save-pref text-white rounded-pill px-4 fw-bold" @click="luuHoSoCaNhan">Lưu thay đổi</button>
+                            <button type="button" class="btn btn-light border rounded-pill px-4" @click="cheDoChinhSua = false" :disabled="dangLuuHoSo">Quay Lại</button>
+                            <button type="button" class="btn btn-save-pref text-white rounded-pill px-4 fw-bold" @click="luuHoSoCaNhan" :disabled="dangLuuHoSo">
+                                <span v-if="dangLuuHoSo" class="spinner-border spinner-border-sm me-1"></span>
+                                {{ dangLuuHoSo ? 'Đang lưu...' : 'Lưu thay đổi' }}
+                            </button>
                         </template>
                     </div>
                 </div>
@@ -428,8 +511,13 @@ export default {
         }
         return {
             dangLuu: false,
+            dangLuuHoSo: false,
             cheDoChinhSua: false,
             doiTuongModal: null,
+            tepAnhDaiDienMoi: null,
+            anhXemTruocTam: '',
+            yeuCauXoaAnhDaiDien: false,
+            ngayToiDa: new Date().toISOString().split('T')[0],
             thoiGianCapNhatCuoi: '',
             thongKe: {
                 lich_trinh_count: 0,
@@ -442,6 +530,7 @@ export default {
                 ho_va_ten: nguoiDungCache.ho_va_ten || '',
                 email: nguoiDungCache.email || '',
                 so_dien_thoai: nguoiDungCache.so_dien_thoai || '',
+                ngay_sinh: nguoiDungCache.ngay_sinh || '',
                 dia_chi: nguoiDungCache.dia_chi || '',
                 hang_thanh_vien: nguoiDungCache.hang_thanh_vien || '',
                 muc_tieu: nguoiDungCache.muc_tieu || nguoiDungCache.gioi_thieu || '',
@@ -450,7 +539,9 @@ export default {
 
             bieuMauSua: {
                 ho_va_ten: '',
+                email: '',
                 so_dien_thoai: '',
+                ngay_sinh: '',
                 dia_chi: '',
                 muc_tieu: ''
             },
@@ -477,6 +568,16 @@ export default {
             if (soLuong === 0) return '0.0';
             const trungBinh = tongSao / (soLuong * 5);
             return (trungBinh * 100).toFixed(1);
+        },
+        anhXemTruocHienTai() {
+            if (this.anhXemTruocTam) return this.anhXemTruocTam;
+            if (this.yeuCauXoaAnhDaiDien) return '';
+            return this.hoSo.anhDaiDien || '';
+        }
+    },
+    beforeUnmount() {
+        if (this.anhXemTruocTam && this.anhXemTruocTam.startsWith('blob:')) {
+            URL.revokeObjectURL(this.anhXemTruocTam);
         }
     },
     mounted() {
@@ -502,9 +603,10 @@ export default {
                             this.hoSo.ho_va_ten = nguoiDung.ho_va_ten || '';
                             this.hoSo.email = nguoiDung.email || '';
                             this.hoSo.so_dien_thoai = nguoiDung.so_dien_thoai || 'Chưa cập nhật';
+                            this.hoSo.ngay_sinh = nguoiDung.ngay_sinh ? String(nguoiDung.ngay_sinh).slice(0, 10) : '';
                             this.hoSo.dia_chi = nguoiDung.dia_chi || 'Chưa cập nhật';
                             this.hoSo.anhDaiDien = nguoiDung.anh_dai_dien || '';
-                            this.hoSo.muc_tieu = nguoiDung.muc_tieu || nguoiDung.gioi_thieu || '';
+                            this.hoSo.muc_tieu = nguoiDung.muc_tieu || nguoiDung.gioi_thieu || this.hoSo.muc_tieu || '';
                             const tongTour = Number(duLieu.stats?.dat_tour_count || 0);
                             this.hoSo.hang_thanh_vien = nguoiDung.hang_thanh_vien || (tongTour >= 5 ? 'Thành viên VIP' : tongTour >= 1 ? 'Thành viên Thân thiết' : 'Thành viên Mới');
                         }
@@ -548,11 +650,74 @@ export default {
                 }
             }
         },
+        dinhDangNgaySinh(ngay) {
+            if (!ngay) return 'Chưa cập nhật';
+            const chuoi = String(ngay).slice(0, 10);
+            const parts = chuoi.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+            return chuoi;
+        },
+        chonTepAnhDaiDien() {
+            if (this.$refs.inputAnhDaiDien) {
+                this.$refs.inputAnhDaiDien.click();
+            }
+        },
+        xuLyChonTepAnh(event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+
+            const dinhDangHopLe = ['image/jpeg', 'image/png', 'image/webp'];
+            const kichThuocToiDa = 2 * 1024 * 1024; // 2MB
+
+            if (!dinhDangHopLe.includes(file.type)) {
+                if (this.$toast) {
+                    this.$toast.warning('Ảnh đại diện chỉ hỗ trợ định dạng JPG, PNG hoặc WEBP!');
+                }
+                event.target.value = '';
+                return;
+            }
+            if (file.size > kichThuocToiDa) {
+                const dungLuongMb = (file.size / (1024 * 1024)).toFixed(2);
+                if (this.$toast) {
+                    this.$toast.warning(`Ảnh dung lượng ${dungLuongMb}MB vượt quá giới hạn tối đa 2MB! Vui lòng chọn ảnh nhẹ hơn.`);
+                }
+                event.target.value = '';
+                return;
+            }
+
+            if (this.anhXemTruocTam && this.anhXemTruocTam.startsWith('blob:')) {
+                URL.revokeObjectURL(this.anhXemTruocTam);
+            }
+            this.tepAnhDaiDienMoi = file;
+            this.anhXemTruocTam = URL.createObjectURL(file);
+            this.yeuCauXoaAnhDaiDien = false;
+        },
+        xoaAnhDaiDienTam() {
+            if (this.anhXemTruocTam && this.anhXemTruocTam.startsWith('blob:')) {
+                URL.revokeObjectURL(this.anhXemTruocTam);
+            }
+            this.tepAnhDaiDienMoi = null;
+            this.anhXemTruocTam = '';
+            this.yeuCauXoaAnhDaiDien = true;
+            if (this.$refs.inputAnhDaiDien) {
+                this.$refs.inputAnhDaiDien.value = '';
+            }
+        },
         batCheDoChinhSua() {
+            if (this.anhXemTruocTam && this.anhXemTruocTam.startsWith('blob:')) {
+                URL.revokeObjectURL(this.anhXemTruocTam);
+            }
+            this.tepAnhDaiDienMoi = null;
+            this.anhXemTruocTam = '';
+            this.yeuCauXoaAnhDaiDien = false;
             this.bieuMauSua = {
                 ho_va_ten: this.hoSo.ho_va_ten,
+                email: this.hoSo.email,
                 so_dien_thoai: this.hoSo.so_dien_thoai === 'Chưa cập nhật' ? '' : this.hoSo.so_dien_thoai,
-                dia_chi: this.hoSo.dia_chi,
+                ngay_sinh: this.hoSo.ngay_sinh ? String(this.hoSo.ngay_sinh).slice(0, 10) : '',
+                dia_chi: this.hoSo.dia_chi === 'Chưa cập nhật' ? '' : this.hoSo.dia_chi,
                 muc_tieu: this.hoSo.muc_tieu
             };
             this.cheDoChinhSua = true;
@@ -569,26 +734,73 @@ export default {
             }
         },
         luuHoSoCaNhan() {
-            api.post('/api/khach-hang/ho-so/update', {
-                ho_va_ten: this.bieuMauSua.ho_va_ten,
-                so_dien_thoai: this.bieuMauSua.so_dien_thoai,
-                dia_chi: this.bieuMauSua.dia_chi
+            const hoTen = (this.bieuMauSua.ho_va_ten || '').trim();
+            const email = (this.bieuMauSua.email || '').trim();
+            if (!hoTen) {
+                if (this.$toast) this.$toast.warning('Họ và tên không được để trống!');
+                return;
+            }
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                if (this.$toast) this.$toast.warning('Vui lòng nhập địa chỉ email hợp lệ!');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('ho_va_ten', hoTen);
+            formData.append('email', email);
+            formData.append('so_dien_thoai', (this.bieuMauSua.so_dien_thoai || '').trim());
+            formData.append('ngay_sinh', (this.bieuMauSua.ngay_sinh || '').trim());
+            formData.append('dia_chi', (this.bieuMauSua.dia_chi || '').trim());
+            if (this.tepAnhDaiDienMoi) {
+                formData.append('file_anh_dai_dien', this.tepAnhDaiDienMoi);
+            } else if (this.yeuCauXoaAnhDaiDien) {
+                formData.append('xoa_anh_dai_dien', '1');
+            }
+
+            this.dangLuuHoSo = true;
+            api.post('/api/khach-hang/ho-so/update', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
             }).then(res => {
                 if (res.data.status) {
-                    this.hoSo.ho_va_ten = this.bieuMauSua.ho_va_ten;
-                    this.hoSo.so_dien_thoai = this.bieuMauSua.so_dien_thoai || 'Chưa cập nhật';
-                    this.hoSo.dia_chi = this.bieuMauSua.dia_chi || 'Đà Nẵng';
+                    const updated = res.data.data || {};
+                    this.hoSo.ho_va_ten = updated.ho_va_ten || hoTen;
+                    this.hoSo.email = updated.email || email;
+                    this.hoSo.so_dien_thoai = updated.so_dien_thoai || 'Chưa cập nhật';
+                    this.hoSo.ngay_sinh = updated.ngay_sinh ? String(updated.ngay_sinh).slice(0, 10) : '';
+                    this.hoSo.dia_chi = updated.dia_chi || 'Chưa cập nhật';
+                    this.hoSo.anhDaiDien = updated.anh_dai_dien || '';
                     this.hoSo.muc_tieu = this.bieuMauSua.muc_tieu;
+
+                    // Đồng bộ cache localStorage và thông báo HeaderClient cập nhật avatar/tên ngay lập tức
+                    try {
+                        const cached = JSON.parse(localStorage.getItem('nguoi_dung') || '{}') || {};
+                        const nextCached = {
+                            ...cached,
+                            ho_va_ten: this.hoSo.ho_va_ten,
+                            email: this.hoSo.email,
+                            so_dien_thoai: updated.so_dien_thoai || '',
+                            ngay_sinh: this.hoSo.ngay_sinh,
+                            dia_chi: updated.dia_chi || '',
+                            anh_dai_dien: this.hoSo.anhDaiDien,
+                            muc_tieu: this.hoSo.muc_tieu
+                        };
+                        localStorage.setItem('nguoi_dung', JSON.stringify(nextCached));
+                        window.dispatchEvent(new CustomEvent('smarttrip-profile-updated', { detail: nextCached }));
+                    } catch (e) {}
+
                     if (this.$toast) this.$toast.success(res.data.message || 'Đã cập nhật thông tin cá nhân thành công!');
+                    if (this.doiTuongModal) {
+                        this.doiTuongModal.hide();
+                    }
+                    this.cheDoChinhSua = false;
                 } else {
                     if (this.$toast) this.$toast.error(res.data.message || 'Lỗi cập nhật hồ sơ');
                 }
-            }).catch(() => {
-                if (this.$toast) this.$toast.error('Không thể kết nối máy chủ!');
+            }).catch(err => {
+                const msg = err?.response?.data?.message || 'Không thể kết nối máy chủ!';
+                if (this.$toast) this.$toast.error(msg);
             }).finally(() => {
-                if (this.doiTuongModal) {
-                    this.doiTuongModal.hide();
-                }
+                this.dangLuuHoSo = false;
             });
         },
         khoiPhucMacDinh() {

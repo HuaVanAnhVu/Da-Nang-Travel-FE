@@ -2059,6 +2059,7 @@
 
 <script>
 import api from '@/axios';
+import { xuatBaoCaoExcelNhieuSheet } from '@/utils/exportFile';
 
 export default {
     name: 'AdminThongKeDashboard',
@@ -2307,10 +2308,43 @@ export default {
             this.modal_hien_tai = loai;
         },
         xuatBaoCao() {
-            this.hienThongBao(`Đang trích xuất báo cáo tổng thể ${this.du_lieu_thong_ke.total_bookings} đơn đặt tour, ${this.du_lieu_thong_ke.total_users} người dùng...`, 'info');
-            setTimeout(() => {
-                this.hienThongBao('Đã tải xuống tệp báo cáo ThongKe_DaNangSmartTrip.xlsx', 'success');
-            }, 800);
+            const tk = this.du_lieu_thong_ke || {};
+            const kpiRows = [
+                ['Kỳ báo cáo', this.nhanMocThoiGian],
+                ['Tổng doanh thu hệ thống (VNĐ)', Number(tk.total_revenue || 0)],
+                ['Tổng đơn đặt tour', Number(tk.total_bookings || 0)],
+                ['Tổng người dùng', Number(tk.total_users || 0)],
+                ['Tổng đối tác', Number(tk.total_partners || 0)],
+                ['Tổng tour du lịch', Number(tk.total_tours || 0)],
+                ['Tổng địa điểm POI', Number(tk.total_pois || 0)],
+                ['Tổng lịch trình AI', Number(tk.total_itineraries || 0)],
+                ['Tổng đánh giá', Number(tk.total_reviews || 0)],
+                ['Điểm sao trung bình', Number(tk.avg_score || 0)],
+                ['Tổng báo cáo vi phạm', Number(tk.total_reports || 0)],
+            ];
+
+            const revDailyRows = (this.doanhThuTheoNgayHienThi || []).map(d => [
+                d.label || d.date || '',
+                Number(d.revenue || 0),
+                Number(d.orders || 0),
+                Number(d.tourists || 0),
+            ]);
+
+            const tourRows = (this.topTourNoiBat || []).map((t, idx) => [
+                idx + 1,
+                t.ma_tour || '',
+                t.ten_tour || t.name || '',
+                Number(t.bookings_count || t.so_don || 0),
+                Number(t.revenue || t.doanh_thu || 0),
+                Number(t.avg_rating || t.rating || 5),
+            ]);
+
+            xuatBaoCaoExcelNhieuSheet(`ThongKe_DaNangSmartTrip_${new Date().toISOString().slice(0, 10)}.xls`, [
+                { tenSheet: 'Tổng Quan KPI', tieuDeCot: ['Chỉ số hệ thống', 'Giá trị'], cacDong: kpiRows },
+                { tenSheet: 'Doanh Thu Theo Ngày', tieuDeCot: ['Ngày', 'Doanh thu (VNĐ)', 'Số đơn', 'Số khách'], cacDong: revDailyRows },
+                { tenSheet: 'Top Tour Nổi Bật', tieuDeCot: ['STT', 'Mã Tour', 'Tên Tour', 'Số đơn', 'Doanh thu (VNĐ)', 'Đánh giá'], cacDong: tourRows },
+            ]);
+            this.hienThongBao(`Đã xuất tệp Excel ThongKe_DaNangSmartTrip (${revDailyRows.length} ngày doanh thu, ${tourRows.length} top tour)!`, 'success');
         },
 
         // Helper tính toán tọa độ SVG Bar Chart (Timeline Revenue)

@@ -3672,6 +3672,7 @@ export default {
                 this.banDoAi.removeLayer(this.duongTuyenAi);
                 this.duongTuyenAi = null;
             }
+            const routeSeq = (this._aiRouteSeq = (this._aiRouteSeq || 0) + 1);
 
             setTimeout(() => {
                 if (this.banDoAi) this.banDoAi.invalidateSize();
@@ -3699,6 +3700,7 @@ export default {
             }
 
             this.layDuongDiValhallaThucTe(stops, (realRoadCoords) => {
+                if (routeSeq !== this._aiRouteSeq) return;
                 if (this.duongTuyenAi && this.banDoAi) {
                     this.banDoAi.removeLayer(this.duongTuyenAi);
                 }
@@ -3756,7 +3758,9 @@ export default {
                 }).addTo(this.banDoModal);
             }
 
+            const modalRouteSeq = (this._aiModalRouteSeq = (this._aiModalRouteSeq || 0) + 1);
             this.layDuongDiValhallaThucTe(stops, (realRoadCoords) => {
+                if (modalRouteSeq !== this._aiModalRouteSeq) return;
                 if (this.duongTuyenModal && this.banDoModal) {
                     this.banDoModal.removeLayer(this.duongTuyenModal);
                 }
@@ -3921,11 +3925,11 @@ export default {
                         params: { coords: coordStr, costing },
                         timeout: 8000
                     });
-                    if (res.data?.success && res.data.data?.coordinates?.length > 0) {
+                    if (res.data?.success && !res.data?.is_fallback && res.data.data?.coordinates?.length > 0) {
                         return res.data.data.coordinates.map(c => [c[1], c[0]]);
                     }
                 } catch (err) {
-                    console.warn('Lỗi proxy Valhalla qua BE, thử Valhalla trực tiếp:', err);
+                    console.warn('Lỗi proxy Valhalla qua BE, thử Valhalla/OSRM trực tiếp:', err);
                 }
 
                 try {
@@ -3934,13 +3938,13 @@ export default {
                         return data.coordinates.map(c => [c[1], c[0]]);
                     }
                 } catch (err2) {
-                    console.warn('Lỗi kết nối Valhalla trực tiếp:', err2);
+                    console.warn('Lỗi kết nối Valhalla/OSRM trực tiếp:', err2);
                 }
                 return null;
             };
 
             const allCoords = [];
-            const maxChunk = 16;
+            const maxChunk = 10;
             for (let i = 0; i < deduped.length - 1; i += (maxChunk - 1)) {
                 const slice = deduped.slice(i, i + maxChunk);
                 if (slice.length < 2) break;

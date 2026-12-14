@@ -291,40 +291,30 @@
                 <div class="sticky-map-flow">
                     <!-- 1. MAP VIEWPORT CARD -->
                     <div class="osm-map-card">
-                        <!-- Map Layer Toggle Header -->
+                        <!-- Map Controls Header -->
                         <div class="map-controls-header">
-                            <div class="map-layers-switch">
-                                <button 
-                                    type="button" 
-                                    class="layer-tab-btn" 
-                                    :class="{ active: lopBanDo === 'streets' }"
-                                    @click="doiLopBanDo('streets')"
-                                >
-                                    <i class="bx bx-globe me-1"></i> Đường phố
-                                </button>
-                                <button 
-                                    type="button" 
-                                    class="layer-tab-btn" 
-                                    :class="{ active: lopBanDo === 'satellite' }"
-                                    @click="doiLopBanDo('satellite')"
-                                >
-                                    <i class="bx bx-satellite me-1"></i> Vệ tinh
-                                </button>
-                                <button 
-                                    type="button" 
-                                    class="layer-tab-btn" 
-                                    :class="{ active: lopBanDo === 'osm' }"
-                                    @click="doiLopBanDo('osm')"
-                                >
-                                    <i class="bx bx-map me-1"></i> OpenFreeMap
-                                </button>
+                            <div class="map-header-title">
+                                <i class="bx bx-map-alt text-teal me-1 font-16"></i>
+                                <span v-if="danhSachDaThemVaoKeHoach.length > 0">
+                                    Đang ghim {{ danhSachDaThemVaoKeHoach.length }} điểm đã chọn
+                                </span>
+                                <span v-else>Bản đồ Đà Nẵng (OpenFreeMap)</span>
                             </div>
 
                             <div class="map-header-tools">
+                                <button
+                                    v-if="danhSachDaThemVaoKeHoach.length > 0"
+                                    type="button"
+                                    class="btn-clear-pins-header"
+                                    title="Bỏ chọn toàn bộ điểm đã ghim"
+                                    @click="boGhimTatCa"
+                                >
+                                    <i class="bx bx-x me-1"></i>Bỏ ghim
+                                </button>
                                 <button type="button" class="btn-tool-osm-header" title="Định vị tâm Đà Nẵng" @click="datLaiTamBanDo">
                                     <i class="bx bx-target-lock"></i>
                                 </button>
-                                <button type="button" class="btn-tool-osm-header" title="Thu phóng khớp toàn bộ điểm đang lọc" @click="thuPhongVuaTatCaDiem">
+                                <button type="button" class="btn-tool-osm-header" title="Thu phóng khớp toàn bộ điểm trên bản đồ" @click="thuPhongVuaTatCaDiem">
                                     <i class="bx bx-scan"></i>
                                 </button>
                             </div>
@@ -335,7 +325,12 @@
                             <!-- GPS Subtitle Bar -->
                             <div class="osm-engine-badge">
                                 <span class="dot-green-live"></span>
-                                <span>OpenFreeMap | {{ danhSachDiaDiemDaLoc.length }} điểm hiển thị</span>
+                                <span v-if="danhSachDaThemVaoKeHoach.length > 0">
+                                    OpenFreeMap | Chỉ hiển thị {{ danhSachDiemHienThiTrenBanDo.length }} điểm đã ghim
+                                </span>
+                                <span v-else>
+                                    OpenFreeMap | {{ danhSachDiaDiemDaLoc.length }} điểm hiển thị
+                                </span>
                             </div>
 
                             <!-- Real Leaflet Mount Point -->
@@ -382,7 +377,12 @@
                         <div class="map-card-footer-info">
                             <div class="footer-left-status">
                                 <i class="bx bx-check-circle text-pink me-1"></i>
-                                <span>Đã đồng bộ {{ danhSachDiaDiem.length }} tọa độ POI trên bản đồ Đà Nẵng</span>
+                                <span v-if="danhSachDaThemVaoKeHoach.length > 0">
+                                    Đang ghim {{ danhSachDaThemVaoKeHoach.length }} điểm đã chọn trên bản đồ Đà Nẵng
+                                </span>
+                                <span v-else>
+                                    Đã đồng bộ {{ danhSachDiaDiem.length }} tọa độ POI trên bản đồ Đà Nẵng
+                                </span>
                             </div>
                             <router-link to="/ban-do" class="link-full-map">
                                 Mở toàn màn hình <i class="bx bx-fullscreen ms-1"></i>
@@ -399,13 +399,13 @@
                             <div class="algo-text-content">
                                 <h4 class="algo-title">Thuật toán Tối ưu Lịch trình thông minh</h4>
                                 <p class="algo-desc">
-                                    Đã chọn {{ danhSachDaThemVaoKeHoach.length }} điểm để AI tự động sắp xếp cung đường tối ưu.
+                                    Đã chọn {{ danhSachDaThemVaoKeHoach.length }} điểm — AI chỉ tối ưu tuyến trong phạm vi các điểm đã chọn và tự gợi ý ngân sách dự kiến.
                                 </p>
                             </div>
-                            <router-link :to="{ path: '/client/lich-trinh-toi-uu', query: danhSachDaThemVaoKeHoach.length ? { pois: danhSachDaThemVaoKeHoach.join(',') } : {} }" class="btn-run-tsp">
+                            <button type="button" class="btn-run-tsp" @click="chayThuatToanTspCacDiemDaChon">
                                 <i class="bx bx-run me-1 font-18"></i>
                                 <span>Chạy Thuật Toán TSP / GA</span>
-                            </router-link>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -543,13 +543,24 @@ export default {
         danhSachDiaDiemPhanTrang() {
             const batDau = (this.trangHienTai - 1) * this.soMucMoiTrang;
             return this.danhSachDiaDiemDaLoc.slice(batDau, batDau + this.soMucMoiTrang);
+        },
+        danhSachDiemHienThiTrenBanDo() {
+            if (this.danhSachDaThemVaoKeHoach.length > 0) {
+                const mapById = new Map(this.danhSachDiaDiem.map(item => [item.id, item]));
+                return this.danhSachDaThemVaoKeHoach
+                    .map(id => mapById.get(id))
+                    .filter(Boolean);
+            }
+            return this.danhSachDiaDiemDaLoc;
         }
     },
     watch: {
         danhSachDiaDiemDaLoc() {
-            this.$nextTick(() => {
-                this.veCacDiemTrenBanDo();
-            });
+            if (this.danhSachDaThemVaoKeHoach.length === 0) {
+                this.$nextTick(() => {
+                    this.veCacDiemTrenBanDo();
+                });
+            }
         },
         diaDiemBanDoDangChon() {
             this.capNhatGhimTrenBanDo();
@@ -557,7 +568,9 @@ export default {
         danhSachDaThemVaoKeHoach: {
             deep: true,
             handler() {
-                this.capNhatGhimTrenBanDo();
+                this.$nextTick(() => {
+                    this.veCacDiemTrenBanDo();
+                });
             }
         }
     },
@@ -610,7 +623,11 @@ export default {
             }).setView([16.0544, 108.2022], 12);
 
             this.lopDiemDanhDau = banDoLib.layerGroup().addTo(this.banDoKhamPha);
-            this.doiLopBanDo(this.lopBanDo);
+            try {
+                this.lopNenBanDo = createOpenFreeMapLayer().addTo(this.banDoKhamPha);
+            } catch (e) {
+                this.lopNenBanDo = banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(this.banDoKhamPha);
+            }
             this.veCacDiemTrenBanDo();
 
             setTimeout(() => {
@@ -619,38 +636,14 @@ export default {
                 }
             }, 350);
         },
-        doiLopBanDo(loai) {
-            this.lopBanDo = loai;
-            if (!this.banDoKhamPha) return;
-            if (this.lopNenBanDo) {
-                this.banDoKhamPha.removeLayer(this.lopNenBanDo);
-                this.lopNenBanDo = null;
-            }
-            if (loai === 'streets') {
-                try {
-                    this.lopNenBanDo = createOpenFreeMapLayer().addTo(this.banDoKhamPha);
-                } catch (e) {
-                    this.lopNenBanDo = banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(this.banDoKhamPha);
-                }
-            } else if (loai === 'satellite') {
-                this.lopNenBanDo = banDoLib.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                    maxZoom: 19,
-                    attribution: '© Esri'
-                }).addTo(this.banDoKhamPha);
-            } else {
-                this.lopNenBanDo = banDoLib.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '© OpenFreeMap'
-                }).addTo(this.banDoKhamPha);
-            }
-        },
         veCacDiemTrenBanDo() {
             if (!this.banDoKhamPha || !this.lopDiemDanhDau) return;
             this.lopDiemDanhDau.clearLayers();
             this.banDoDiemTheoId = {};
 
+            const danhSachHienThi = this.danhSachDiemHienThiTrenBanDo;
             const danhSachToaDo = [];
-            this.danhSachDiaDiemDaLoc.forEach((diem, chiSo) => {
+            danhSachHienThi.forEach((diem, chiSo) => {
                 const viDo = Number(diem.lat);
                 const kinhDo = Number(diem.lng);
                 if (!viDo || !kinhDo || isNaN(viDo) || isNaN(kinhDo)) return;
@@ -691,10 +684,12 @@ export default {
                 this.banDoDiemTheoId[diem.id] = diemGhim;
             });
 
-            if (danhSachToaDo.length > 0) {
+            if (danhSachToaDo.length === 1) {
+                this.banDoKhamPha.setView(danhSachToaDo[0], 14);
+            } else if (danhSachToaDo.length > 1) {
                 try {
                     const khungBao = banDoLib.latLngBounds(danhSachToaDo);
-                    this.banDoKhamPha.fitBounds(khungBao.pad(0.1));
+                    this.banDoKhamPha.fitBounds(khungBao.pad(0.16), { maxZoom: 15 });
                 } catch (e) {}
             } else {
                 this.banDoKhamPha.setView([16.0544, 108.2022], 12);
@@ -702,7 +697,7 @@ export default {
         },
         capNhatGhimTrenBanDo() {
             if (!this.lopDiemDanhDau || !this.banDoDiemTheoId) return;
-            this.danhSachDiaDiemDaLoc.forEach((diem, chiSo) => {
+            this.danhSachDiemHienThiTrenBanDo.forEach((diem, chiSo) => {
                 const ghim = this.banDoDiemTheoId[diem.id];
                 if (ghim) {
                     const daThem = this.danhSachDaThemVaoKeHoach.includes(diem.id);
@@ -733,11 +728,14 @@ export default {
             }
         },
         thuPhongVuaTatCaDiem() {
-            const danhSachToaDo = this.danhSachDiaDiemDaLoc
+            const danhSachToaDo = this.danhSachDiemHienThiTrenBanDo
                 .filter(diem => diem.lat && diem.lng && !isNaN(diem.lat) && !isNaN(diem.lng))
                 .map(diem => [Number(diem.lat), Number(diem.lng)]);
-            if (this.banDoKhamPha && danhSachToaDo.length > 0) {
-                this.banDoKhamPha.fitBounds(banDoLib.latLngBounds(danhSachToaDo).pad(0.12));
+            if (this.banDoKhamPha && danhSachToaDo.length === 1) {
+                this.banDoKhamPha.setView(danhSachToaDo[0], 14);
+                this.hienThongBao('Đã định vị vào địa điểm đang ghim trên bản đồ');
+            } else if (this.banDoKhamPha && danhSachToaDo.length > 1) {
+                this.banDoKhamPha.fitBounds(banDoLib.latLngBounds(danhSachToaDo).pad(0.14), { maxZoom: 15 });
                 this.hienThongBao(`Đã thu phóng khớp ${danhSachToaDo.length} địa điểm trên bản đồ`);
             }
         },
@@ -793,12 +791,37 @@ export default {
             const chiSo = this.danhSachDaThemVaoKeHoach.indexOf(muc.id);
             if (chiSo === -1) {
                 this.danhSachDaThemVaoKeHoach.push(muc.id);
-                this.hienThongBao(`Đã thêm "${muc.name}" vào lịch trình AI!`);
+                this.diaDiemBanDoDangChon = muc;
+                this.hienThongBao(`Đã ghim "${muc.name}" vào danh sách tối ưu!`);
             } else {
                 this.danhSachDaThemVaoKeHoach.splice(chiSo, 1);
-                this.hienThongBao(`Đã bỏ "${muc.name}" khỏi danh sách lập lịch trình.`);
+                if (this.diaDiemBanDoDangChon && this.diaDiemBanDoDangChon.id === muc.id) {
+                    const lastId = this.danhSachDaThemVaoKeHoach[this.danhSachDaThemVaoKeHoach.length - 1];
+                    this.diaDiemBanDoDangChon = lastId
+                        ? (this.danhSachDiaDiem.find(d => d.id === lastId) || null)
+                        : null;
+                }
+                this.hienThongBao(`Đã bỏ ghim "${muc.name}" khỏi danh sách tối ưu.`);
             }
-            this.capNhatGhimTrenBanDo();
+        },
+        boGhimTatCa() {
+            this.danhSachDaThemVaoKeHoach = [];
+            this.hienThongBao('Đã bỏ ghim tất cả điểm, bản đồ hiển thị lại toàn bộ danh sách đang lọc.');
+        },
+        chayThuatToanTspCacDiemDaChon() {
+            if (!this.danhSachDaThemVaoKeHoach.length) {
+                if (this.$toast) {
+                    this.$toast.warning('Vui lòng bấm thêm ít nhất 1 địa điểm để chạy thuật toán tối ưu TSP / GA!');
+                }
+                return;
+            }
+            this.$router.push({
+                path: '/client/lich-trinh-toi-uu',
+                query: {
+                    pois: this.danhSachDaThemVaoKeHoach.join(','),
+                    mode: 'selected_only'
+                }
+            });
         },
         doiKieuSapXep() {
             this.cheDoSapXep = this.cheDoSapXep === 'ai' ? 'distance' : 'ai';
@@ -1690,6 +1713,35 @@ export default {
     height: 7px;
     border-radius: 50%;
     background: #17BEBB;
+}
+
+.map-header-title {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #17324D;
+}
+
+.btn-clear-pins-header {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #FECACA;
+    background: #FEF2F2;
+    color: #DC2626;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-clear-pins-header:hover {
+    background: #DC2626;
+    color: #ffffff;
+    border-color: #DC2626;
 }
 
 .map-header-tools {

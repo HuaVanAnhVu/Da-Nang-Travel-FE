@@ -25,28 +25,25 @@
                 <div v-else-if="!soTien || soTien <= 0 || daHetHan" class="py-5 text-muted">
                     <i class="bx fs-1 d-block mb-2" :class="daHetHan ? 'bx-time-five text-danger' : 'bx-error-circle text-warning'"></i>
                     <div class="fw-bold text-dark mb-1">
-                        {{ daHetHan ? 'Phiên giao dịch tạm thời đã hết hạn (5 phút)' : 'Không tìm thấy phiên giao dịch hợp lệ' }}
+                        {{ daHetHan ? 'Phiên giữ chỗ & thanh toán đã hết hạn (10 phút)' : 'Không tìm thấy phiên giao dịch hợp lệ' }}
                     </div>
                     <p class="small mb-3">
                         {{ daHetHan
-                            ? 'Trang thanh toán QR chỉ tồn tại tạm thời trong vòng 5 phút. Vui lòng kiểm tra trạng thái đơn đặt hoặc thanh toán lại từ mục Quản Lý Đơn Đặt Tour.'
+                            ? 'Thời gian giữ chỗ tour và phiên thanh toán QR (10 phút) đã kết thúc. Vui lòng đặt lại tour hoặc kiểm tra lại đơn đặt.'
                             : 'Trang này chỉ mở khi bạn xác nhận đặt tour và chọn thanh toán Banking.' }}
                     </p>
                     <div class="d-flex justify-content-center gap-2 flex-wrap">
-                        <router-link to="/client/quan-ly-don-dat-tour" class="btn btn-primary rounded-pill px-4 fw-bold small">
-                            Quản Lý Đơn Đặt Tour
-                        </router-link>
-                        <router-link to="/client/danh-muc-tour" class="btn btn-light border rounded-pill px-4 fw-semibold small">
+                        <router-link to="/client/danh-muc-tour" class="btn btn-primary rounded-pill px-4 fw-bold small">
                             Danh Mục Tour
                         </router-link>
                     </div>
                 </div>
 
                 <template v-else>
-                    <!-- Đồng hồ đếm ngược 5 phút -->
+                    <!-- Đồng hồ đếm ngược giữ chỗ tour 10 phút -->
                     <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 border" :class="soGiayConLai <= 60 ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-dark border-warning-subtle'">
                         <i class="bx bx-timer fs-5"></i>
-                        <span class="small fw-semibold">Phiên giao dịch tồn tại trong:</span>
+                        <span class="small fw-semibold">Thời gian giữ chỗ tour còn lại (10 phút):</span>
                         <strong class="font-monospace fs-6">{{ thoiGianDemNguoc }}</strong>
                     </div>
 
@@ -124,32 +121,14 @@
                         </div>
                     </div>
 
-                    <!-- 3. Action buttons: Xác nhận đã chuyển khoản / Quay lại đơn đặt tour -->
-                    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center mb-3">
-                        <button
-                            type="button"
-                            class="btn btn-primary rounded-pill px-4 py-2 fw-bold small d-inline-flex align-items-center justify-content-center gap-2"
-                            :disabled="dangXacNhan"
-                            @click="xacNhanDaChuyenKhoan"
-                        >
-                            <span v-if="dangXacNhan" class="spinner-border spinner-border-sm"></span>
-                            <i v-else class="bx bx-check-circle fs-5"></i>
-                            <span>{{ dangXacNhan ? 'Đang gửi xác nhận...' : 'Tôi Đã Chuyển Khoản' }}</span>
-                        </button>
-                        <router-link to="/client/quan-ly-don-dat-tour" class="btn btn-light border rounded-pill px-4 py-2 fw-semibold small d-inline-flex align-items-center justify-content-center gap-1">
-                            <i class="bx bx-receipt fs-5"></i>
-                            <span>Quản Lý Đơn Đặt Tour</span>
-                        </router-link>
-                    </div>
-
-                    <!-- 4. Ghi chú tự động từ hệ thống ngân hàng -->
+                    <!-- 3. Trạng thái giữ chỗ & ghi nhận tự động -->
                     <div class="p-3 rounded-4 border bg-light text-center">
                         <div class="small fw-semibold text-dark mb-1">
                             <i class="bx bx-loader-alt bx-spin text-teal me-1"></i>
-                            Đang chờ ngân hàng tự động ghi nhận giao dịch của bạn...
+                            Đang giữ chỗ tour và chờ ghi nhận thanh toán từ hệ thống...
                         </div>
                         <div class="text-muted" style="font-size: 0.76rem;">
-                            Sau khi bạn quét mã và hoàn tất chuyển khoản, nhấn <strong>"Tôi Đã Chuyển Khoản"</strong> để gửi thông báo ngay đến <strong>{{ tenDoiTac }}</strong> xác nhận đơn.
+                            Vui lòng hoàn tất chuyển khoản đúng số tiền và nội dung trước khi hết thời gian giữ chỗ <strong>10 phút</strong> để <strong>{{ tenDoiTac }}</strong> xác nhận đơn.
                         </div>
                     </div>
                 </template>
@@ -200,11 +179,10 @@ export default {
     data() {
         return {
             daHetHan: false,
-            soGiayConLai: 300,
+            soGiayConLai: 600,
             boDemNguoc: null,
             thongTinDb: null,
             dangTaiQr: false,
-            dangXacNhan: false,
         };
     },
     computed: {
@@ -301,9 +279,11 @@ export default {
             }).then(res => {
                 if (res.data && res.data.status == 1 && res.data.data) {
                     this.thongTinDb = res.data.data;
-                    // Nếu đơn hợp lệ trên DB nhưng chưa có phiên đếm ngược (VD: mở lại từ Quản lý đơn), khởi tạo phiên 5 phút
-                    if (this.daHetHan && !this.$route.query.exp) {
-                        this.batDauDemNguoc(Date.now() + 5 * 60 * 1000);
+                    const serverSec = Number(res.data.data.so_giay_con_lai || 0);
+                    if (serverSec > 0 && !this.$route.query.exp) {
+                        this.batDauDemNguoc(Date.now() + serverSec * 1000);
+                    } else if (this.daHetHan && !this.$route.query.exp) {
+                        this.batDauDemNguoc(Date.now() + 10 * 60 * 1000);
                     }
                 }
             }).catch(() => {}).finally(() => {
@@ -367,7 +347,7 @@ export default {
             }
 
             if (!expiresAt && (this.maDonHang || this.maHoaDon)) {
-                expiresAt = Date.now() + 5 * 60 * 1000;
+                expiresAt = Date.now() + 10 * 60 * 1000;
             }
 
             if (!expiresAt || expiresAt <= Date.now()) {

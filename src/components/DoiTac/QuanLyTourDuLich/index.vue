@@ -2096,7 +2096,7 @@ export default {
 
             try {
                 const res = await api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo } });
-                if (res.data?.success && res.data?.data?.coordinates?.length) {
+                if (res.data?.success && !res.data?.is_fallback && res.data?.data?.coordinates?.length) {
                     dsToaDoTuyen = res.data.data.coordinates;
                     khoangCachMet = res.data.data.distance || 0;
                     thoiLuongGiay = res.data.data.duration || 0;
@@ -2518,7 +2518,7 @@ export default {
             // 1. Thử gọi backend proxy Valhalla đã có sẵn cache
             try {
                 const res = await api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo } });
-                if (res.data?.success && res.data?.data?.coordinates?.length) {
+                if (res.data?.success && !res.data?.is_fallback && res.data?.data?.coordinates?.length) {
                     dsToaDoTuyen = res.data.data.coordinates;
                     khoangCachMet = res.data.data.distance || 0;
                     thoiLuongGiay = res.data.data.duration || 0;

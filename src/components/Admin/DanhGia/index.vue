@@ -625,6 +625,7 @@
 
 <script>
 import api from '@/axios';
+import { xuatBaoCaoExcel } from '@/utils/exportFile';
 
 export default {
     name: 'DanhGiaAdmin',
@@ -860,7 +861,23 @@ export default {
             this.hienThongBao('Đã cập nhật danh sách từ khóa nhạy cảm thành công.');
         },
         xuatBaoCao() {
-            this.hienThongBao(`Đang trích xuất báo cáo ${this.dsDanhGia.length} đánh giá...`, 'info');
+            const nguon = (this.dsDanhGiaLoc && this.dsDanhGiaLoc.length > 0) ? this.dsDanhGiaLoc : this.dsDanhGia;
+            if (!nguon || nguon.length === 0) {
+                this.hienThongBao('Không có dữ liệu đánh giá để xuất Excel!', 'warning');
+                return;
+            }
+            const tieuDeCot = ['Mã đánh giá', 'Người dùng', 'Tour / Địa điểm', 'Số sao', 'Nội dung', 'Trạng thái duyệt', 'Ngày đánh giá'];
+            const cacDong = nguon.map(m => [
+                m.ma_danh_gia || m.id || '',
+                m.ten_nguoi_dung || m.ho_va_ten || '',
+                m.ten_tour || m.ten_dia_diem || '',
+                Number(m.so_sao || 5),
+                m.noi_dung || '',
+                m.trang_thai || '',
+                m.created_at || ''
+            ]);
+            xuatBaoCaoExcel(`bao_cao_danh_gia_${new Date().toISOString().slice(0, 10)}.xls`, 'Đánh giá', tieuDeCot, cacDong);
+            this.hienThongBao(`Đã xuất file Excel (${cacDong.length} đánh giá) thành công!`, 'success');
         },
         async duyetNhanhHopLe() {
             this.hienThongBao('Phê duyệt thành công!');

@@ -743,6 +743,7 @@
 
 <script>
 import api from '@/axios';
+import { xuatBaoCaoExcel } from '@/utils/exportFile';
 import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 export default {
@@ -1067,7 +1068,25 @@ export default {
             }
         },
         xuatDanhSach() {
-            this.hienThongBao(`Đang trích xuất danh sách ${this.dsDeXuat.length} địa điểm trong hệ thống...`, 'info');
+            const nguon = (this.dsDeXuatLoc && this.dsDeXuatLoc.length > 0) ? this.dsDeXuatLoc : this.dsDeXuat;
+            if (!nguon || nguon.length === 0) {
+                this.hienThongBao('Không có dữ liệu đề xuất địa điểm để xuất Excel!', 'warning');
+                return;
+            }
+            const tieuDeCot = ['Mã POI', 'Tên địa điểm', 'Danh mục', 'Địa chỉ', 'Giá tham khảo', 'Vĩ độ', 'Kinh độ', 'Đơn vị đề xuất', 'Trạng thái duyệt'];
+            const cacDong = nguon.map(p => [
+                p.id || p.ma_dia_diem || '',
+                p.ten_dia_diem || '',
+                p.ten_danh_muc || '',
+                p.dia_chi || '',
+                Number(p.gia_tham_khao || 0),
+                p.vi_do || '',
+                p.kinh_do || '',
+                p.ten_doi_tac || p.ten_nguoi_tao || '',
+                this.layNhanTrangThai(p.trangThaiDuyet)
+            ]);
+            xuatBaoCaoExcel(`de_xuat_dia_diem_${new Date().toISOString().slice(0, 10)}.xls`, 'Đề xuất POI', tieuDeCot, cacDong);
+            this.hienThongBao(`Đã xuất file Excel (${cacDong.length} đề xuất địa điểm) thành công!`, 'success');
         },
 
         // --- HÀNH ĐỘNG 1: PHÊ DUYỆT ĐỊA ĐIỂM ---

@@ -715,7 +715,7 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 
 export default {
     name: 'DanhMucTourComponent',
@@ -926,19 +926,31 @@ export default {
                     }).addTo(banDo);
 
                     const chuoiToaDo = danhSachToaDo.map(c => `${c.kinh_do},${c.vi_do}`).join(';');
-                    api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 5000 })
+                    const veTuyenDuong = (coords) => {
+                        if (!coords || coords.length < 2 || !this.banDoSoSanh[khoaBanDo]) return;
+                        banDo.removeLayer(duongNoiDuPhong);
+                        const toaDoDuong = coords.map(c => [c[1], c[0]]);
+                        banDoLib.polyline(toaDoDuong, {
+                            color: khoaBanDo === 'banDo1' ? '#126782' : '#17324D',
+                            weight: 3.5,
+                            opacity: 0.95
+                        }).addTo(banDo);
+                    };
+                    api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 6000 })
                         .then(res => {
-                            if (res.data?.success && res.data.data?.coordinates?.length > 0 && this.banDoSoSanh[khoaBanDo]) {
-                                banDo.removeLayer(duongNoiDuPhong);
-                                const toaDoDuong = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                                banDoLib.polyline(toaDoDuong, {
-                                    color: khoaBanDo === 'banDo1' ? '#126782' : '#17324D',
-                                    weight: 3.5,
-                                    opacity: 0.95
-                                }).addTo(banDo);
+                            if (res.data?.success && !res.data?.is_fallback && res.data.data?.coordinates?.length > 0) {
+                                veTuyenDuong(res.data.data.coordinates);
+                                return;
                             }
+                            return fetchValhallaDirectRoute(chuoiToaDo).then(d => {
+                                if (d?.coordinates?.length > 0) veTuyenDuong(d.coordinates);
+                            });
                         })
-                        .catch(() => {});
+                        .catch(() => {
+                            fetchValhallaDirectRoute(chuoiToaDo).then(d => {
+                                if (d?.coordinates?.length > 0) veTuyenDuong(d.coordinates);
+                            }).catch(() => {});
+                        });
                 }
 
                 try {

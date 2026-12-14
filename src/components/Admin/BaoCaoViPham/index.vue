@@ -623,6 +623,7 @@
 
 <script>
 import api from '@/axios';
+import { xuatBaoCaoExcel } from '@/utils/exportFile';
 import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
 
 const DANH_SACH_TRAM_CUU_HO = [
@@ -1115,10 +1116,25 @@ export default {
             }
         },
         xuatBaoCao() {
-            this.hienThongBao('Đang trích xuất toàn bộ báo cáo vi phạm và đối soát quỹ bồi hoàn...', 'info');
-            setTimeout(() => {
-                this.hienThongBao('Đã xuất file báo cáo khieu_nai_thang.xlsx thành công!');
-            }, 600);
+            const nguon = (this.dsBaoCaoLoc && this.dsBaoCaoLoc.length > 0) ? this.dsBaoCaoLoc : this.dsBaoCao;
+            if (!nguon || nguon.length === 0) {
+                this.hienThongBao('Không có dữ liệu báo cáo vi phạm để xuất Excel!', 'warning');
+                return;
+            }
+            const tieuDeCot = ['Mã báo cáo', 'Tiêu đề / Lý do', 'Mức độ', 'Người báo cáo', 'Đối tượng liên quan', 'Mô tả chi tiết', 'Trạng thái xử lý', 'Kết quả xử lý', 'Ngày tạo'];
+            const cacDong = nguon.map(item => [
+                item.ma_bao_cao || item.id || '',
+                item.loai_ly_do || item.tieu_de || '',
+                item.muc_do || item.severity || 'P2',
+                item.ten_nguoi_bao_cao || item.nguoi_bao_cao_id || '',
+                item.ten_doi_tuong || item.ten_tour || item.ten_dia_diem || '',
+                item.mo_ta || '',
+                item.trang_thai_xu_ly || item.trang_thai || '',
+                item.ket_qua_xu_ly || '',
+                item.created_at || ''
+            ]);
+            xuatBaoCaoExcel(`khieu_nai_thang_${new Date().toISOString().slice(0, 10)}.xls`, 'Khiếu nại & Sự cố', tieuDeCot, cacDong);
+            this.hienThongBao(`Đã xuất file Excel (${cacDong.length} bản ghi khiếu nại) thành công!`);
         },
         xemTramCuuHo() {
             this.batTatTramCuuHo();

@@ -708,6 +708,7 @@
 
 <script>
 import api from '@/axios';
+import { xuatBaoCaoExcel } from '@/utils/exportFile';
 
 export default {
     name: 'XetDuyetDoiTacAdminComponent',
@@ -910,7 +911,24 @@ export default {
             this.hienModalScan = true;
         },
         xuatDanhSach() {
-            this.hienThongBao(`Đang trích xuất danh sách ${this.dsDoiTac.length} hồ sơ đối tác...`, 'info');
+            const nguon = (this.dsDoiTacLoc && this.dsDoiTacLoc.length > 0) ? this.dsDoiTacLoc : this.dsDoiTac;
+            if (!nguon || nguon.length === 0) {
+                this.hienThongBao('Không có dữ liệu đối tác để xuất Excel!', 'warning');
+                return;
+            }
+            const tieuDeCot = ['Mã hiển thị', 'Mã đối tác', 'Tên doanh nghiệp', 'Mã số thuế', 'Địa chỉ', 'Email', 'Số điện thoại', 'Trạng thái duyệt'];
+            const cacDong = nguon.map(dt => [
+                dt.ma || '',
+                dt.id || '',
+                dt.ten_cong_ty || '',
+                dt.mst || dt.ma_so_thue || '',
+                dt.diaChi || dt.dia_chi || '',
+                dt.email || dt.email_lien_he || '',
+                dt.sdt || dt.so_dien_thoai || '',
+                this.layNhanTrangThai(dt.trangThaiDuyet)
+            ]);
+            xuatBaoCaoExcel(`danh_sach_doi_tac_${new Date().toISOString().slice(0, 10)}.xls`, 'Đối tác', tieuDeCot, cacDong);
+            this.hienThongBao(`Đã xuất file Excel (${cacDong.length} hồ sơ đối tác) thành công!`, 'success');
         },
 
         // --- HÀNH ĐỘNG 1: PHÊ DUYỆT HỒ SƠ ĐỐI TÁC ---

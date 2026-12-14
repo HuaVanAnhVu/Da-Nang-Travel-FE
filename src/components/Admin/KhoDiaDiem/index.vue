@@ -740,6 +740,7 @@
 <script>
 import api from '@/axios';
 import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import { xuatBaoCaoExcel, xuatTepGeoJson } from '@/utils/exportFile';
 import GeoapifySearch from '@/components/BanDo/GeoapifySearch/index.vue';
 
 export default {
@@ -1069,7 +1070,42 @@ export default {
             this.ds_id_dia_diem_chon = [];
         },
         xuatGeoJson() {
-            this.hienThongBao('Đang trích xuất tệp DaNang_POIs_Master_WGS84.geojson và Excel định dạng GIS...', 'info');
+            const nguon = (this.danhSachDiaDiemLoc && this.danhSachDiaDiemLoc.length > 0)
+                ? this.danhSachDiaDiemLoc
+                : this.danhSachDiaDiem;
+            if (!nguon || nguon.length === 0) {
+                this.hienThongBao('Không có dữ liệu địa điểm để xuất file!', 'warning');
+                return;
+            }
+            const features = nguon.map(p => ({
+                type: 'Feature',
+                geometry: {
+                    type: 'Point',
+                    coordinates: [Number(p.lng || p.kinh_do || 108.2022), Number(p.lat || p.vi_do || 16.0544)]
+                },
+                properties: {
+                    ma_dia_diem: p.code || p.id || '',
+                    ten_dia_diem: p.name || '',
+                    danh_muc: p.categoryName || p.category || '',
+                    dia_chi: p.address || '',
+                    gia_tham_khao: Number(p.price || 0)
+                }
+            }));
+            xuatTepGeoJson(`DaNang_POIs_Master_WGS84_${new Date().toISOString().slice(0, 10)}.geojson`, features);
+
+            const tieuDeCot = ['Mã POI', 'Tên địa điểm', 'Danh mục', 'Khu vực', 'Địa chỉ', 'Giá tham khảo (VNĐ)', 'Giờ hoạt động', 'Tọa độ WGS84'];
+            const cacDong = nguon.map(p => [
+                p.code || p.id || '',
+                p.name || '',
+                p.categoryName || p.category || '',
+                p.district || '',
+                p.address || '',
+                Number(p.price || 0),
+                p.hours || '',
+                p.toa_do || ''
+            ]);
+            xuatBaoCaoExcel(`DaNang_POIs_Master_${new Date().toISOString().slice(0, 10)}.xls`, 'Kho POI Đà Nẵng', tieuDeCot, cacDong);
+            this.hienThongBao(`Đã xuất thành công GeoJSON và Excel (${cacDong.length} địa điểm)!`, 'success');
         },
         dongBoOsm() {
             this.dang_dong_bo_osm = true;

@@ -216,10 +216,13 @@ export default {
             loading: false,
             messages: [],
             quickPrompts: [
-                'Cầu Rồng mấy giờ phun lửa?',
-                'Gợi ý lịch trình Đà Nẵng 2 ngày',
-                'Có tour Cù Lao Chàm 1 ngày nào không?',
-                'Quán hải sản ăn tối gần biển ngon'
+                'Lập lịch trình Đà Nẵng - Hội An 2 ngày ngân sách 3 triệu',
+                'Cầu Rồng mấy giờ phun lửa và xem ở đâu đẹp?',
+                'Gợi ý lịch trình Đà Nẵng 3N2Đ gia đình có trẻ nhỏ',
+                'Quán hải sản ăn tối ngon gần biển Mỹ Khê',
+                'Khách sạn gần biển Mỹ Khê giá dưới 1 triệu/đêm',
+                'Có tour Cù Lao Chàm hoặc Bà Nà Hills 1 ngày không?',
+                'Địa điểm tham quan miễn phí & check-in đẹp ở Đà Nẵng'
             ]
         };
     },

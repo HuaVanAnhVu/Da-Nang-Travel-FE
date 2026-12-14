@@ -386,115 +386,61 @@
                     </div>
 
                     <p class="field-sub mb-3">
-                        Tìm kiếm trong danh sách bên dưới hoặc <strong>click trực tiếp ghim địa điểm trên bản đồ OpenFreeMap</strong> để ghim/bỏ ghim vào lịch trình (hỗ trợ cả địa điểm tham quan và khách sạn <code>DM09</code>).
+                        Tìm kiếm hoặc <strong>click trực tiếp ghim địa điểm trên bản đồ OpenFreeMap</strong> bên phải để thêm/bỏ khỏi danh sách điểm muốn đi (hỗ trợ cả điểm tham quan, ăn uống và khách sạn <code>DM09</code>; nếu khách sạn được ghim vượt ngân sách, AI sẽ tự chọn khách sạn phù hợp ngân sách).
                     </p>
 
                     <div class="row g-3 align-items-stretch">
-                        <!-- Left: Selected ordered chips + Cascade search inputs -->
+                        <!-- Left: Read-only Selected Points List with Delete Action Only -->
                         <div class="col-12 col-xl-5 d-flex flex-column justify-content-between">
                             <div>
-                                <!-- Selected ordered chips -->
-                                <div v-if="danhSachDoiTuongDiaDiemChon.length > 0" class="mb-3 p-2-5 rounded-3" style="background: #F8FAFC; border: 1px dashed #CBD5E1;">
-                                    <div class="font-10 fw-bold text-muted text-uppercase mb-1-5">Thứ tự điểm bắt buộc đã ghim (click để định vị):</div>
-                                    <div class="d-flex flex-wrap gap-1-5">
-                                        <span
-                                            v-for="(item, sIdx) in danhSachDoiTuongDiaDiemChon"
-                                            :key="item.ma_dia_diem"
-                                            class="badge rounded-pill px-2-5 py-1 font-11 d-inline-flex align-items-center gap-1 cursor-pointer transition-all"
-                                            :style="laKhachSanPoi(item) ? { backgroundColor: '#EDE9FE', color: '#6D28D9', border: '1px solid #C4B5FD' } : { backgroundColor: '#E6F4F8', color: '#126782', border: '1px solid #BAE6FD' }"
-                                            @click="focusDiaDiemTrenBanDoChon(item)"
-                                            title="Click để định vị điểm này trên bản đồ"
-                                        >
-                                            <span class="fw-bold">#{{ sIdx + 1 }}</span>
-                                            <span class="text-truncate" style="max-width: 140px;">{{ item.ten_dia_diem }}</span>
-                                            <span v-if="laKhachSanPoi(item)" class="font-9">(KS)</span>
-                                            <i class="bx bx-x font-14" @click.stop="boChonDiaDiemTheoMa(item.ma_dia_diem)" title="Bỏ chọn"></i>
-                                        </span>
-                                    </div>
+                                <div v-if="danhSachDoiTuongDiaDiemChon.length === 0" class="p-4 rounded-3 text-center" style="background: #F8FAFC; border: 1.5px dashed #CBD5E1;">
+                                    <i class="bx bx-map-pin font-28 text-muted d-block mb-2"></i>
+                                    <div class="fw-bold font-13 text-dark mb-1">Chưa chọn địa điểm nào</div>
+                                    <p class="font-11 text-muted mb-0">
+                                        Khung này chỉ hiển thị các điểm đã chọn. Hãy tìm kiếm ở thanh công cụ bên phải hoặc click trực tiếp vào ghim trên bản đồ để chọn điểm.
+                                    </p>
                                 </div>
 
-                                <!-- Cascade Search Inputs -->
-                                <div class="d-flex flex-column gap-2" style="max-height: 315px; overflow-y: auto; padding-right: 2px;">
-                                    <div v-for="(oChon, chiSo) in danhSachOChonDiaDiem" :key="chiSo" class="poi-cascade-row position-relative">
-                                        <div class="input-group input-group-sm">
+                                <div v-else class="d-flex flex-column gap-2" style="max-height: 350px; overflow-y: auto; padding-right: 2px;">
+                                    <div
+                                        v-for="(item, sIdx) in danhSachDoiTuongDiaDiemChon"
+                                        :key="item.ma_dia_diem"
+                                        class="p-2-5 rounded-3 border bg-white d-flex align-items-center justify-content-between gap-2 cursor-pointer transition-all"
+                                        style="border-color: #E2E8F0;"
+                                        @click="focusDiaDiemTrenBanDoChon(item)"
+                                        title="Click để định vị điểm này trên bản đồ"
+                                    >
+                                        <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
                                             <span
-                                                class="input-group-text fw-bold font-11"
-                                                :style="oChon.ma_dia_diem ? { backgroundColor: '#126782', color: '#FFFFFF', borderColor: '#126782' } : { backgroundColor: '#F5FAFC', color: '#126782' }"
+                                                class="badge rounded-pill font-11 fw-bold px-2 py-1 flex-shrink-0"
+                                                :style="laKhachSanPoi(item) ? { backgroundColor: '#6D28D9', color: '#FFFFFF' } : { backgroundColor: '#126782', color: '#FFFFFF' }"
                                             >
-                                                #{{ chiSo + 1 }}
+                                                #{{ sIdx + 1 }}
                                             </span>
-                                            <input
-                                                type="text"
-                                                class="form-control font-12"
-                                                v-model="oChon.tuKhoaTim"
-                                                :placeholder="`Tìm tên, địa chỉ, danh mục (Điểm ${chiSo + 1})...`"
-                                                @focus="oChon.dangMo = true"
-                                                @input="khiNhapTimDiaDiem(chiSo)"
-                                                @blur="dongDanhSachGoiYTre(chiSo)"
-                                            />
-                                            <button
-                                                v-if="oChon.ma_dia_diem || danhSachOChonDiaDiem.length > 1"
-                                                type="button"
-                                                class="btn btn-outline-secondary"
-                                                @click="xoaOChonDiaDiem(chiSo)"
-                                                title="Xóa địa điểm này"
-                                            >
-                                                <i class="bx bx-x font-16"></i>
-                                            </button>
-                                        </div>
-
-                                        <!-- Dropdown gợi ý lọc từ Database + Bản đồ trực tuyến -->
-                                        <div v-if="oChon.dangMo" class="poi-search-dropdown shadow-lg rounded-3 bg-white border mt-1">
-                                            <div v-if="locDiaDiemChoO(chiSo).length === 0 && (goiYSlotApi[chiSo] || []).length === 0" class="p-3 text-muted font-12 text-center">
-                                                Không tìm thấy địa điểm phù hợp
+                                            <div class="min-w-0 flex-grow-1">
+                                                <div class="d-flex align-items-center gap-1 flex-wrap">
+                                                    <span class="fw-bold font-12 text-dark text-truncate" style="max-width: 190px;">{{ item.ten_dia_diem }}</span>
+                                                    <span
+                                                        class="badge rounded-pill font-9 px-1-5"
+                                                        :style="laKhachSanPoi(item) ? { backgroundColor: '#EDE9FE', color: '#6D28D9' } : { backgroundColor: '#E0F2FE', color: '#0369A1' }"
+                                                    >
+                                                        {{ laKhachSanPoi(item) ? 'Khách sạn DM09' : (item.ten_danh_muc || 'Tham quan') }}
+                                                    </span>
+                                                </div>
+                                                <div class="font-10 text-muted text-truncate">
+                                                    {{ item.dia_chi || 'Đà Nẵng' }} • {{ Number(item.gia_tham_khao || 0) > 0 ? dinhDangTienVND(item.gia_tham_khao) : 'Miễn phí' }}
+                                                </div>
                                             </div>
-                                            <button
-                                                v-for="diaDiem in locDiaDiemChoO(chiSo)"
-                                                :key="diaDiem.ma_dia_diem"
-                                                type="button"
-                                                class="poi-dropdown-item w-100 text-start border-0 bg-transparent px-3 py-2 d-flex align-items-center justify-content-between gap-2 border-bottom"
-                                                @mousedown.prevent="chonDiaDiemChoO(chiSo, diaDiem)"
-                                            >
-                                                <div class="min-w-0 flex-grow-1">
-                                                    <div class="d-flex align-items-center gap-1 flex-wrap">
-                                                        <span class="fw-bold font-12 text-dark text-truncate">{{ diaDiem.ten_dia_diem }}</span>
-                                                        <span
-                                                            class="badge rounded-pill font-9 px-1-5"
-                                                            :style="laKhachSanPoi(diaDiem) ? { backgroundColor: '#EDE9FE', color: '#6D28D9' } : { backgroundColor: '#E0F2FE', color: '#0369A1' }"
-                                                        >
-                                                            {{ diaDiem.ten_danh_muc || (laKhachSanPoi(diaDiem) ? 'Khách sạn' : 'Tham quan') }}
-                                                        </span>
-                                                    </div>
-                                                    <div class="font-10 text-muted text-truncate">
-                                                        <code>{{ diaDiem.ma_dia_diem }}</code> • {{ diaDiem.dia_chi || 'Đà Nẵng' }}
-                                                    </div>
-                                                </div>
-                                                <span class="badge bg-light text-primary border font-10 flex-shrink-0">
-                                                    {{ Number(diaDiem.gia_tham_khao || 0) > 0 ? dinhDangTienVND(diaDiem.gia_tham_khao) : 'Miễn phí' }}
-                                                </span>
-                                            </button>
-
-                                            <template v-if="(goiYSlotApi[chiSo] || []).length > 0">
-                                                <div class="px-3 py-1 font-9 fw-bold text-uppercase" style="background: #FFFBEB; color: #B45309;">
-                                                    🗺️ Gợi ý trực tiếp từ Bản đồ số
-                                                </div>
-                                                <button
-                                                    v-for="extLoc in goiYSlotApi[chiSo]"
-                                                    :key="`c-slot-ext-${extLoc.ma_dia_diem}`"
-                                                    type="button"
-                                                    class="poi-dropdown-item w-100 text-start border-0 bg-transparent px-3 py-2 d-flex align-items-center justify-content-between gap-2 border-bottom"
-                                                    @mousedown.prevent="chonDiaDiemChoO(chiSo, extLoc)"
-                                                >
-                                                    <div class="min-w-0 flex-grow-1">
-                                                        <div class="d-flex align-items-center gap-1 flex-wrap">
-                                                            <span class="fw-bold font-12 text-dark text-truncate">{{ extLoc.ten_dia_diem }}</span>
-                                                            <span class="badge rounded-pill font-9 px-1-5" style="background-color: #FEF3C7; color: #92400E;">Map API</span>
-                                                        </div>
-                                                        <div class="font-10 text-muted text-truncate">{{ extLoc.dia_chi || extLoc.label }}</div>
-                                                    </div>
-                                                </button>
-                                            </template>
                                         </div>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 font-11 fw-semibold flex-shrink-0 d-inline-flex align-items-center gap-1"
+                                            @click.stop="boChonDiaDiemTheoMa(item.ma_dia_diem)"
+                                            title="Xóa địa điểm này"
+                                        >
+                                            <i class="bx bx-trash font-13"></i>
+                                            <span>Xóa</span>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -502,19 +448,6 @@
                             <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center font-11 text-muted">
                                 <span>Kho Đà Nẵng: <strong class="text-dark">{{ danhSachDiaDiem.length }}</strong> điểm</span>
                                 <span v-if="soLuongKhachSanDb > 0">Gồm <strong style="color: #6D28D9;">{{ soLuongKhachSanDb }}</strong> khách sạn DM09</span>
-                            </div>
-
-                            <!-- Optional Preferred Hotel Selector (Đồng bộ 100% với Admin Sandbox) -->
-                            <div class="mt-2 pt-2 border-top">
-                                <label class="form-label font-10 fw-bold text-muted text-uppercase mb-1">
-                                    🏨 Khách sạn lưu trú ưu tiên (Tùy chọn)
-                                </label>
-                                <select class="form-select form-select-sm font-11 bg-white" v-model="maKhachSanChon">
-                                    <option :value="null">Để AI tự chọn khách sạn tối ưu theo ngân sách</option>
-                                    <option v-for="ks in danhSachKhachSanDb" :key="ks.ma_dia_diem" :value="ks.ma_dia_diem">
-                                        {{ ks.ten_dia_diem }} ({{ dinhDangTienVND(ks.gia_tham_khao || 0) }}/đêm)
-                                    </option>
-                                </select>
                             </div>
                         </div>
 
@@ -531,7 +464,7 @@
                                         @focus="moDropdownTimBanDo = true"
                                         @blur="dongDropdownTimBanDoTre"
                                         class="form-control font-11 border-start-0"
-                                        placeholder="🔍 Tìm địa điểm trong DB hoặc địa chỉ trực tiếp trên bản đồ..."
+                                        placeholder="🔍 Tìm địa điểm (VD: Chùa Cầu, Mỹ Khê...) để chọn lọc & ghim trên bản đồ..."
                                     />
                                     <button
                                         v-if="tuKhoaBanDoChon"
@@ -579,6 +512,9 @@
                                         </div>
                                         <span class="font-10 fw-bold text-success flex-shrink-0">
                                             {{ Number(loc.gia_tham_khao || 0) > 0 ? dinhDangTienVND(loc.gia_tham_khao) : 'Miễn phí' }}
+                                        </span>
+                                        <span class="badge rounded-pill font-9 px-2 py-0-5 flex-shrink-0" :style="viTriDiaDiemDaChon(loc.ma_dia_diem) >= 0 ? { background: '#DCFCE7', color: '#15803D' } : { background: '#E6F4F8', color: '#126782' }">
+                                            {{ viTriDiaDiemDaChon(loc.ma_dia_diem) >= 0 ? '✓ Đã ghim' : '+ Ghim' }}
                                         </span>
                                     </button>
 
@@ -896,7 +832,7 @@
                             Lộ Trình Du Lịch Đà Nẵng {{ ketQuaToiUu.so_ngay }} Ngày {{ ketQuaToiUu.so_dem > 0 ? `${ketQuaToiUu.so_dem} Đêm` : '' }} ({{ tongSoKhach }} Khách)
                         </h2>
                         <p class="hero-overview-text mb-3" style="color: #CBD5E1; font-size: 14px;">
-                            Khởi hành từ <strong>{{ ketQuaToiUu.diem_xuat_phat?.ten_dia_diem || 'Trung tâm Đà Nẵng' }}</strong>. Lộ trình gồm <strong>{{ ketQuaToiUu.tong_so_diem }} chặng</strong> ({{ ketQuaToiUu.tong_quang_duong_km }} km), phân bổ trọn ngày từ sáng đến tối kèm nghỉ trưa &amp; neo lưu trú hợp lý.
+                            Lộ trình gồm <strong>{{ ketQuaToiUu.tong_so_diem }} chặng</strong> ({{ ketQuaToiUu.tong_quang_duong_km }} km), phân bổ trọn ngày từ sáng đến tối kèm nghỉ trưa &amp; neo lưu trú hợp lý.
                         </p>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <span class="badge rounded-pill px-3 py-2 font-12" style="background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.2);">
@@ -1218,7 +1154,16 @@
                             ></div>
                         </div>
 
-                        <div v-if="chiTietChiPhi.canh_bao_ngan_sach" class="alert alert-warning py-2 px-3 rounded-3 font-12 fw-semibold mt-3 mb-0">
+                        <div v-if="chiTietChiPhi.hotel_switch_note || ketQuaToiUu?.hotel_switch_note" class="alert alert-info py-2 px-3 rounded-3 font-12 fw-semibold mt-3 mb-0">
+                            <i class="bx bx-info-circle me-1"></i>{{ chiTietChiPhi.hotel_switch_note || ketQuaToiUu?.hotel_switch_note }}
+                        </div>
+                        <div v-if="(ketQuaToiUu?.ghi_chu_diem_chon || chiTietChiPhi.ghi_chu_diem_chon || []).length > 0" class="alert alert-primary py-2 px-3 rounded-3 font-12 mt-2 mb-0" style="background: #EFF6FF; border-color: #BFDBFE; color: #1E3A8A;">
+                            <div class="fw-bold mb-1"><i class="bx bx-map-pin me-1"></i>Ghi chú khoảng cách cho các điểm bạn chọn:</div>
+                            <ul class="mb-0 ps-3">
+                                <li v-for="(note, nIdx) in (ketQuaToiUu?.ghi_chu_diem_chon || chiTietChiPhi.ghi_chu_diem_chon)" :key="nIdx">{{ note }}</li>
+                            </ul>
+                        </div>
+                        <div v-if="chiTietChiPhi.canh_bao_ngan_sach" class="alert alert-warning py-2 px-3 rounded-3 font-12 fw-semibold mt-2 mb-0">
                             <i class="bx bx-error me-1"></i>{{ chiTietChiPhi.canh_bao_ngan_sach }}
                         </div>
                     </div>
@@ -1668,7 +1613,7 @@
                             Lưu ngay vào danh sách lịch trình cá nhân của bạn để đồng bộ chỉ đường GPS, chỉnh sửa và chia sẻ với bạn bè.
                         </p>
                         <div v-if="lichTrinhDaLuu" class="mt-2 text-success fw-bold font-13">
-                            <i class="bx bx-check-circle me-1"></i>Đã lưu thành công vào hồ sơ cá nhân! (Mã: #LT-{{ lichTrinhDaLuu.ma_lich_trinh }})
+                            <i class="bx bx-check-circle me-1"></i>Đã lưu thành công vào Lịch sử kế hoạch! (Mã: #LT-{{ lichTrinhDaLuu.ma_lich_trinh }})
                         </div>
                     </div>
 
@@ -1681,7 +1626,7 @@
                         >
                             <i v-if="!dangLuuLichTrinh" class="bx bx-bookmark-alt font-20 me-2"></i>
                             <span v-else class="spinner-border spinner-border-sm me-2" role="status"></span>
-                            <span>{{ dangLuuLichTrinh ? 'ĐANG LƯU HỒ SƠ...' : (lichTrinhDaLuu ? '✓ ĐÃ LƯU VÀO LỊCH TRÌNH' : '💾 LƯU VÀO LỊCH TRÌNH TỐI ƯU') }}</span>
+                            <span>{{ dangLuuLichTrinh ? 'ĐANG LƯU KẾ HOẠCH...' : (lichTrinhDaLuu ? '✓ ĐÃ LƯU VÀO LỊCH SỬ KẾ HOẠCH' : '💾 LƯU VÀO LỊCH SỬ KẾ HOẠCH') }}</span>
                         </button>
 
                         <button
@@ -1691,7 +1636,7 @@
                             :disabled="dangLuuLichTrinh"
                         >
                             <i class="bx bx-map-alt me-1 font-16"></i>
-                            <span v-if="lichTrinhDaLuu">Xem Chi Tiết Lịch Trình (#LT-{{ lichTrinhDaLuu.ma_lich_trinh }})</span>
+                            <span v-if="lichTrinhDaLuu">Xem Chi Tiết Lịch Trình Tối Ưu</span>
                             <span v-else>Lưu &amp; Xem Chi Tiết Lịch Trình</span>
                         </button>
                     </div>
@@ -1970,14 +1915,19 @@ export default {
             return this.danhSachDiaDiem.filter(loc => this.laKhachSanPoi(loc));
         },
         goiYTimBanDoDb() {
-            const q = (this.tuKhoaBanDoChon || '').trim().toLowerCase();
+            const q = this.boDau(this.tuKhoaBanDoChon).trim();
             if (q.length < 2) return [];
+            const selectedSet = new Set(this.danhSachIdDiaDiemChon);
             return this.danhSachDiaDiem
                 .filter(loc => {
-                    const txt = `${loc.ten_dia_diem || ''} ${loc.dia_chi || ''} ${loc.ten_danh_muc || ''} ${loc.ma_dia_diem || ''}`.toLowerCase();
+                    const isHotel = this.laKhachSanPoi(loc);
+                    if (this.boLocBanDoChon === 'hotel' && !isHotel) return false;
+                    if (this.boLocBanDoChon === 'activity' && isHotel) return false;
+                    if (this.boLocBanDoChon === 'selected' && !selectedSet.has(String(loc.ma_dia_diem))) return false;
+                    const txt = this.boDau(`${loc.ten_dia_diem || ''} ${loc.dia_chi || ''} ${loc.ten_danh_muc || ''} ${loc.ma_dia_diem || ''}`);
                     return txt.includes(q);
                 })
-                .slice(0, 6);
+                .slice(0, 8);
         },
         soLuongKhachSanDb() {
             return this.danhSachDiaDiem.filter(loc => this.laKhachSanPoi(loc)).length;
@@ -2188,6 +2138,14 @@ export default {
     },
     methods: {
         // ---------------- FORMAT & HELPERS ----------------
+        boDau(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase();
+        },
         dinhDangTienVND(giaTri) {
             if (giaTri === null || giaTri === undefined || Number.isNaN(Number(giaTri))) return '0 đ';
             return new Intl.NumberFormat('vi-VN').format(Math.round(Number(giaTri))) + ' đ';
@@ -2486,7 +2444,7 @@ export default {
         // ---------------- POI SELECTION SLOTS + INTERACTIVE INPUT MAP ----------------
         locDiaDiemChoO(chiSo) {
             const oChon = this.danhSachOChonDiaDiem[chiSo];
-            const tuKhoa = (oChon?.tuKhoaTim || '').trim().toLowerCase();
+            const tuKhoa = this.boDau(oChon?.tuKhoaTim || '').trim();
             const dsIdDaChonOChonKhac = new Set(
                 this.danhSachOChonDiaDiem
                     .filter((_, chiSoKhac) => chiSoKhac !== chiSo)
@@ -2497,11 +2455,8 @@ export default {
                 .filter(diaDiem => !dsIdDaChonOChonKhac.has(String(diaDiem.ma_dia_diem)))
                 .filter(diaDiem => {
                     if (!tuKhoa) return true;
-                    const ten = (diaDiem.ten_dia_diem || '').toLowerCase();
-                    const diaChi = (diaDiem.dia_chi || '').toLowerCase();
-                    const danhMuc = (diaDiem.ten_danh_muc || '').toLowerCase();
-                    const ma = (diaDiem.ma_dia_diem || '').toLowerCase();
-                    return ten.includes(tuKhoa) || diaChi.includes(tuKhoa) || danhMuc.includes(tuKhoa) || ma.includes(tuKhoa);
+                    const hay = this.boDau(`${diaDiem.ten_dia_diem || ''} ${diaDiem.dia_chi || ''} ${diaDiem.ten_danh_muc || ''} ${diaDiem.ma_dia_diem || ''}`);
+                    return hay.includes(tuKhoa);
                 })
                 .slice(0, 15);
         },
@@ -2606,6 +2561,14 @@ export default {
             } else {
                 this.diemTamBanDo = null;
             }
+            const id = String(item.ma_dia_diem || '').trim();
+            if (id && this.viTriDiaDiemDaChon(id) < 0) {
+                // Tự động ghim địa điểm vừa tìm/lọc lên bản đồ và vào danh sách điểm đã chọn
+                this.toggleDiaDiemChon(item);
+                if (this.$toast) {
+                    this.$toast.success(`Đã ghim "${item.ten_dia_diem}" lên bản đồ!`);
+                }
+            }
             this.diemXemBanDo = item;
             this.tuKhoaBanDoChon = '';
             this.veBanDoChonDiem(false);
@@ -2615,7 +2578,7 @@ export default {
                 this.banDoKhachHang.flyTo([lat, lng], 15.5, { duration: 0.45 });
             }
             this.$nextTick(() => {
-                if (this.lopDanhDauBanDo) {
+                if (this.lopDanhDauBanDo && typeof this.lopDanhDauBanDo.eachLayer === 'function') {
                     this.lopDanhDauBanDo.eachLayer((layer) => {
                         if (layer._poiId && String(layer._poiId) === String(item.ma_dia_diem)) {
                             layer.openPopup();
@@ -2782,7 +2745,7 @@ export default {
 
             const selectedIds = this.danhSachIdDiaDiemChon;
             const selectedOrderMap = new Map(selectedIds.map((id, idx) => [id, idx + 1]));
-            const q = (this.tuKhoaBanDoChon || '').toLowerCase();
+            const q = this.boDau(this.tuKhoaBanDoChon).trim();
 
             const allPool = [...this.danhSachDiaDiem];
             const seenIds = new Set(allPool.map(d => String(d.ma_dia_diem)));
@@ -2809,7 +2772,8 @@ export default {
                     if (this.boLocBanDoChon === 'selected' && !isSelected) return false;
 
                     if (q) {
-                        const text = `${loc.ten_dia_diem || ''} ${loc.dia_chi || ''} ${loc.ten_danh_muc || ''} ${loc.ma_dia_diem || ''}`.toLowerCase();
+                        if (isSelected) return true;
+                        const text = this.boDau(`${loc.ten_dia_diem || ''} ${loc.dia_chi || ''} ${loc.ten_danh_muc || ''} ${loc.ma_dia_diem || ''}`);
                         if (!text.includes(q)) return false;
                     }
                 }
@@ -2935,7 +2899,14 @@ export default {
                 return;
             }
 
-            const maKhachSanGui = hotelOverrideId !== undefined ? hotelOverrideId : this.maKhachSanChon;
+            const isExplicitHotelOverride = Boolean(hotelOverrideId);
+            const maKhachSanGui = hotelOverrideId !== undefined ? hotelOverrideId : null;
+            if (this.banDoKetQua) {
+                this.banDoKetQua.remove();
+                this.banDoKetQua = null;
+                this.lopDanhDauKetQua = null;
+                this.duongNoiKetQua = null;
+            }
             this.dangChayThuatToan = true;
             this.lichTrinhDaLuu = null;
             this.tabKetQuaDangChon = 'all';
@@ -2985,6 +2956,7 @@ export default {
                 custom_pois: customPois,
                 ma_diem_xuat_phat: selectedIds[0] || null,
                 ma_khach_san_chon: maKhachSanGui || null,
+                force_selected_hotel: isExplicitHotelOverride,
                 the_so_thich: nhanSoThichDaChon
             };
 
@@ -3202,8 +3174,20 @@ export default {
             const el = document.getElementById('clientResultRouteMap');
             if (!el) return;
 
+            if (this.banDoKetQua) {
+                const container = typeof this.banDoKetQua.getContainer === 'function' ? this.banDoKetQua.getContainer() : null;
+                if (!container || container !== el || !document.body.contains(container)) {
+                    try {
+                        this.banDoKetQua.remove();
+                    } catch (e) { /* ignore */ }
+                    this.banDoKetQua = null;
+                    this.lopDanhDauKetQua = null;
+                    this.duongNoiKetQua = null;
+                }
+            }
+
             if (!this.banDoKetQua) {
-                this.banDoKetQua = banDoLib.map('clientResultRouteMap', {
+                this.banDoKetQua = banDoLib.map(el, {
                     zoomControl: true,
                     attributionControl: false
                 }).setView([16.0544, 108.2322], 13);
@@ -3304,7 +3288,9 @@ export default {
                 this.banDoKetQua.setView([16.0544, 108.2322], 12);
             }
 
+            const renderToken = (this._ketQuaRouteRenderId = (this._ketQuaRouteRenderId || 0) + 1);
             const realCoords = await this.layDuongDiValhallaThucTe(stops);
+            if (renderToken !== this._ketQuaRouteRenderId) return;
             if (realCoords && realCoords.length >= 2 && this.banDoKetQua) {
                 if (this.duongNoiKetQua) {
                     this.banDoKetQua.removeLayer(this.duongNoiKetQua);
@@ -3367,7 +3353,7 @@ export default {
                         params: { coords: coordStr, costing },
                         timeout: 8000
                     });
-                    if (res.data?.success && res.data.data?.coordinates?.length > 0) {
+                    if (res.data?.success && !res.data?.is_fallback && res.data.data?.coordinates?.length > 0) {
                         return res.data.data.coordinates.map(c => [c[1], c[0]]);
                     }
                 } catch (e) { /* fallback below */ }
@@ -3381,7 +3367,7 @@ export default {
             };
 
             const allCoords = [];
-            const maxChunk = 16;
+            const maxChunk = 10;
             for (let i = 0; i < deduped.length - 1; i += (maxChunk - 1)) {
                 const slice = deduped.slice(i, i + maxChunk);
                 if (slice.length < 2) break;
@@ -3410,6 +3396,12 @@ export default {
             });
         },
         async luuLichTrinhToiUu() {
+            if (this.lichTrinhDaLuu && this.lichTrinhDaLuu.ma_lich_trinh) {
+                if (this.$toast) {
+                    this.$toast.info(`Lịch trình đã được lưu vào Lịch sử kế hoạch (#LT-${this.lichTrinhDaLuu.ma_lich_trinh})!`);
+                }
+                return;
+            }
             if (!this.ketQuaToiUu || (!this.ketQuaToiUu.ds_diem_dung?.length && !this.ketQuaTheoNgay.length)) {
                 if (this.$toast) this.$toast.warning('Chưa có dữ liệu lộ trình tối ưu để lưu!');
                 return;
@@ -3486,7 +3478,7 @@ export default {
                 if (phanHoi.data && (phanHoi.data.status == 1 || phanHoi.data.status == true)) {
                     this.lichTrinhDaLuu = phanHoi.data.data;
                     if (this.$toast) {
-                        this.$toast.success(phanHoi.data.message || 'Đã lưu lịch trình thành công vào hồ sơ cá nhân!');
+                        this.$toast.success('Đã lưu thẳng lịch trình vào Lịch sử kế hoạch thành công!');
                     }
                 } else if (this.$toast) {
                     this.$toast.error(phanHoi.data?.message || 'Không thể lưu lịch trình lúc này.');

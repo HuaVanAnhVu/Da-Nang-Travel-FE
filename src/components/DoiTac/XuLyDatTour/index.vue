@@ -888,6 +888,8 @@ export default {
             dangTai: false,
             dangXuLyDonId: null,
             dangKiemTraTicket: false,
+            boDemGiuCho: null,
+            dangDongBoHetHan: false,
             tuKhoaTimKiem: '',
             locTourTuyen: '',
             locNgay: '',
@@ -1049,6 +1051,7 @@ export default {
     },
     mounted() {
         this.taiDuLieu();
+        this.khoiDongBoDemGiuCho();
         if (typeof window !== 'undefined' && window.bootstrap) {
             if (this.$refs.modalDanhSachKhach) this.hopThoaiDanhSachKhach = new window.bootstrap.Modal(this.$refs.modalDanhSachKhach);
             if (this.$refs.modalScanQR) this.hopThoaiQuetQR = new window.bootstrap.Modal(this.$refs.modalScanQR);
@@ -1056,7 +1059,37 @@ export default {
             if (this.$refs.modalTuChoi) this.hopThoaiTuChoi = new window.bootstrap.Modal(this.$refs.modalTuChoi);
         }
     },
+    beforeUnmount() {
+        if (this.boDemGiuCho) {
+            clearInterval(this.boDemGiuCho);
+            this.boDemGiuCho = null;
+        }
+    },
     methods: {
+        khoiDongBoDemGiuCho() {
+            if (this.boDemGiuCho) clearInterval(this.boDemGiuCho);
+            this.boDemGiuCho = setInterval(() => {
+                const nowMs = Date.now();
+                let coDonHetHan = false;
+                this.danhSachDon.forEach(don => {
+                    if (don.trang_thai === 'cho_xac_nhan' && don.trang_thai_hoa_don === 'chua_thanh_toan' && don.het_han_giu_cho_ms) {
+                        const giayCon = Math.max(0, Math.floor((Number(don.het_han_giu_cho_ms) - nowMs) / 1000));
+                        if (giayCon > 0) {
+                            const p = Math.floor(giayCon / 60);
+                            const s = giayCon % 60;
+                            don.dem_nguoc = `${String(p).padStart(2, '0')}:${String(s).padStart(2, '0')} còn lại`;
+                        } else {
+                            don.dem_nguoc = 'Hết hạn 10 phút — đang tự nhả chỗ...';
+                            coDonHetHan = true;
+                        }
+                    }
+                });
+                if (coDonHetHan && !this.dangDongBoHetHan) {
+                    this.dangDongBoHetHan = true;
+                    this.taiDuLieu(true);
+                }
+            }, 1000);
+        },
         hienThongBao(thongDiep, loai = 'info') {
             if (this.$toast) {
                 if (loai === 'success') this.$toast.success(thongDiep);
@@ -1066,8 +1099,10 @@ export default {
             }
         },
 
-        taiDuLieu() {
-            this.dangTai = true;
+        taiDuLieu(silent = false) {
+            if (!silent) {
+                this.dangTai = true;
+            }
             api.get('/api/doi-tac/dat-tour/get-data')
                 .then(res => {
                     if (res.data && res.data.status && res.data.data) {
@@ -1098,13 +1133,22 @@ export default {
 
                             const maDon = item.ma_dat_tour ? (String(item.ma_dat_tour).startsWith('#') ? item.ma_dat_tour : '#' + item.ma_dat_tour) : ('#DD-' + String(item.id || ''));
 
-                            // Tính thời gian đếm ngược giữ chỗ
+                            // Tính thời gian đếm ngược giữ chỗ (chuẩn 10 phút, dùng Unix ms chuẩn múi giờ)
                             let chuoiDemNguoc = null;
+                            const hetHanMs = item.het_han_giu_cho_ms ? Number(item.het_han_giu_cho_ms) : null;
                             if (trangThai === 'cho_xac_nhan') {
-                                const thoiGianTao = item.created_at ? new Date(item.created_at).getTime() : Date.now();
-                                const thoiGianHetHan = item.het_han_giu_cho ? new Date(item.het_han_giu_cho).getTime() : (thoiGianTao + 30 * 60 * 1000);
-                                const soPhutConLai = Math.max(0, Math.floor((thoiGianHetHan - Date.now()) / (1000 * 60)));
-                                chuoiDemNguoc = soPhutConLai > 0 ? `${soPhutConLai} phút còn lại` : 'Ưu tiên duyệt ngay';
+                                if (item.trang_thai_hoa_don === 'chua_thanh_toan' && hetHanMs) {
+                                    const soGiayConLai = Math.max(0, Math.floor((hetHanMs - Date.now()) / 1000));
+                                    if (soGiayConLai > 0) {
+                                        const p = Math.floor(soGiayConLai / 60);
+                                        const s = soGiayConLai % 60;
+                                        chuoiDemNguoc = `${String(p).padStart(2, '0')}:${String(s).padStart(2, '0')} còn lại`;
+                                    } else {
+                                        chuoiDemNguoc = 'Hết hạn 10 phút — đang tự nhả chỗ...';
+                                    }
+                                } else {
+                                    chuoiDemNguoc = 'Chờ duyệt xác nhận';
+                                }
                             }
 
                             // Nhãn phụ trạng thái
@@ -1154,6 +1198,8 @@ export default {
                                 lopNhanTrangThai: lopNhanTrangThai,
                                 thoi_gian_tao: item.created_at ? new Date(item.created_at).toLocaleString('vi-VN') : 'Mới cập nhật',
                                 dem_nguoc: chuoiDemNguoc,
+                                het_han_giu_cho_ms: hetHanMs,
+                                trang_thai_hoa_don: item.trang_thai_hoa_don || null,
                                 nhanPhu: nhanPhu,
                                 hinh_thuc_tt_tag: item.cong_thanh_toan || (trangThai === 'cho_doi_soat' ? 'VietQR Chuyển Khoản' : null),
                                 ghi_chu_thoi_gian_huy: (trangThai === 'yeu_cau_huy' || trangThai === 'da_huy') ? (item.ngay_huy ? 'Hủy lúc: ' + new Date(item.ngay_huy).toLocaleString('vi-VN') : 'Đã ghi nhận yêu cầu') : null,
@@ -1236,6 +1282,7 @@ export default {
                 })
                 .finally(() => {
                     this.dangTai = false;
+                    this.dangDongBoHetHan = false;
                 });
         },
 

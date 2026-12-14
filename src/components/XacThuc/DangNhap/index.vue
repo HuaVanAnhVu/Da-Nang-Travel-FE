@@ -107,19 +107,20 @@
             </div>
 
             <!-- Email & Số điện thoại -->
+            <!-- Email riêng 1 hàng -->
+            <div class="input-wrapper mb-2">
+              <label class="form-field-label">EMAIL</label>
+              <input
+                type="email"
+                v-model="dangKy.email"
+                class="custom-input"
+                placeholder="dukhach@danangtrip.vn"
+              />
+            </div>
+
+            <!-- Số điện thoại & Ngày sinh -->
             <div class="row g-2 mb-2">
-              <div class="col-7">
-                <div class="input-wrapper">
-                  <label class="form-field-label">EMAIL</label>
-                  <input
-                    type="email"
-                    v-model="dangKy.email"
-                    class="custom-input"
-                    placeholder="dukhach@danangtrip.vn"
-                  />
-                </div>
-              </div>
-              <div class="col-5">
+              <div class="col-6">
                 <div class="input-wrapper">
                   <label class="form-field-label">SỐ ĐIỆN THOẠI</label>
                   <input
@@ -127,6 +128,17 @@
                     v-model="dangKy.so_dien_thoai"
                     class="custom-input"
                     placeholder="0905 xxx xxx"
+                  />
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="input-wrapper">
+                  <label class="form-field-label">NGÀY SINH</label>
+                  <input
+                    type="date"
+                    v-model="dangKy.ngay_sinh"
+                    :max="ngayToiDa"
+                    class="custom-input"
                   />
                 </div>
               </div>
@@ -268,10 +280,12 @@ export default {
       dangKy: {
         ho_va_ten: '',
         so_dien_thoai: '',
+        ngay_sinh: '',
         email: '',
         mat_khau: '',
         xac_nhan_mk: ''
-      }
+      },
+      ngayToiDa: new Date().toISOString().split('T')[0]
     };
   },
   watch: {
@@ -478,6 +492,7 @@ export default {
         ho_va_ten: hoTen,
         email: email,
         so_dien_thoai: soDienThoai || null,
+        ngay_sinh: this.dangKy.ngay_sinh || null,
         mat_khau: matKhau,
         xac_nhan_mk: xacNhan
       })
@@ -600,8 +615,8 @@ export default {
   position: relative;
   overflow: hidden;
   width: 100%;
-  max-width: 900px;
-  min-height: 620px;
+  max-width: 920px;
+  min-height: 660px;
 }
 
 /* Form Container Chung */
@@ -618,8 +633,8 @@ export default {
 
 .form-content {
   width: 100%;
-  max-width: 360px;
-  padding: 30px 24px;
+  max-width: 380px;
+  padding: 22px 24px;
   text-align: center;
 }
 

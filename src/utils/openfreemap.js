@@ -199,14 +199,17 @@ class BanDoMapLibre {
         this._currentStyle = styleUrl
         this._styleReady = false
         this._map.setStyle(styleUrl)
-        this._map.once('idle', () => {
+        const markReady = () => {
+            if (this._styleReady) return
             this._styleReady = true
             try { if (this._map) this._map.resize() } catch (e) { /* ignore */ }
             while (this._pendingCallbacks.length > 0) {
                 const fn = this._pendingCallbacks.shift()
                 try { fn() } catch (e) { console.warn('MapLibre pending task:', e) }
             }
-        })
+        }
+        this._map.once('style.load', markReady)
+        this._map.once('idle', markReady)
         return this
     }
 
@@ -474,6 +477,13 @@ class NhomLayerMapLibre {
         return [...this._items]
     }
 
+    eachLayer(fn) {
+        if (typeof fn === 'function') {
+            this._items.forEach((layer) => fn(layer))
+        }
+        return this
+    }
+
     getBounds() {
         const b = new KhungToaDoMapLibre()
         this._items.forEach((l) => {
@@ -622,34 +632,88 @@ export function decodePolyline6(encoded) {
     return points
 }
 
+async function fetchSingleRoadChunk(locations, costing = 'auto') {
+    // 1. Thử Valhalla (giới hạn <= 10 điểm/lần)
+    try {
+        const res = await fetch('https://valhalla1.openstreetmap.de/route', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                locations,
+                costing,
+                units: 'kilometers',
+            }),
+        })
+        if (res.ok) {
+            const data = await res.json()
+            const legs = data?.trip?.legs || []
+            const coordinates = []
+            for (const leg of legs) {
+                if (!leg?.shape) continue
+                const decoded = decodePolyline6(leg.shape)
+                decoded.forEach((pt, idx) => {
+                    if (idx === 0 && coordinates.length > 0) {
+                        const last = coordinates[coordinates.length - 1]
+                        if (Math.abs(last[0] - pt[0]) < 1e-6 && Math.abs(last[1] - pt[1]) < 1e-6) return
+                    }
+                    coordinates.push(pt)
+                })
+            }
+            if (coordinates.length >= 2) {
+                const summary = data?.trip?.summary || {}
+                return {
+                    coordinates,
+                    distance: Math.round((Number(summary.length || 0) * 1000) * 10) / 10,
+                    duration: Math.round(Number(summary.time || 0) * 10) / 10,
+                }
+            }
+        }
+    } catch (e) { /* fallback to OSRM */ }
+
+    // 2. Fallback sang OSRM public router
+    try {
+        const osrmProfile = costing === 'pedestrian' ? 'foot' : (costing === 'bicycle' ? 'bike' : 'driving')
+        const osrmCoords = locations.map(l => `${l.lon},${l.lat}`).join(';')
+        const osrmRes = await fetch(`https://router.project-osrm.org/route/v1/${osrmProfile}/${osrmCoords}?overview=full&geometries=geojson`)
+        if (osrmRes.ok) {
+            const osrmData = await osrmRes.json()
+            const route = osrmData?.routes?.[0]
+            const coords = route?.geometry?.coordinates || []
+            if (coords.length >= 2) {
+                return {
+                    coordinates: coords,
+                    distance: Math.round(Number(route.distance || 0) * 10) / 10,
+                    duration: Math.round(Number(route.duration || 0) * 10) / 10,
+                }
+            }
+        }
+    } catch (e2) { /* ignore */ }
+
+    return null
+}
+
 export async function fetchValhallaDirectRoute(coordStr, costing = 'auto') {
     if (!coordStr) return null
-    const locations = coordStr.split(';').map(pair => {
+    const rawLocations = coordStr.split(';').map(pair => {
         const [lon, lat] = pair.trim().split(',').map(Number)
         return Number.isFinite(lon) && Number.isFinite(lat) ? { lon, lat } : null
     }).filter(Boolean)
 
+    const locations = []
+    for (const loc of rawLocations) {
+        const prev = locations[locations.length - 1]
+        if (!prev || Math.abs(prev.lon - loc.lon) > 1e-5 || Math.abs(prev.lat - loc.lat) > 1e-5) {
+            locations.push(loc)
+        }
+    }
+
     if (locations.length < 2) return null
 
-    const res = await fetch('https://valhalla1.openstreetmap.de/route', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            locations,
-            costing,
-            units: 'kilometers',
-        }),
-    })
-
-    if (!res.ok) return null
-    const data = await res.json()
-    const legs = data?.trip?.legs || []
     const coordinates = []
-
-    for (const leg of legs) {
-        if (!leg?.shape) continue
-        const decoded = decodePolyline6(leg.shape)
-        decoded.forEach((pt, idx) => {
+    let totalDistance = 0
+    let totalDuration = 0
+    const appendPts = (pts) => {
+        pts.forEach((pt, idx) => {
             if (idx === 0 && coordinates.length > 0) {
                 const last = coordinates[coordinates.length - 1]
                 if (Math.abs(last[0] - pt[0]) < 1e-6 && Math.abs(last[1] - pt[1]) < 1e-6) return
@@ -658,12 +722,42 @@ export async function fetchValhallaDirectRoute(coordStr, costing = 'auto') {
         })
     }
 
-    if (coordinates.length === 0) return null
-    const summary = data?.trip?.summary || {}
+    const maxChunk = 10
+    for (let i = 0; i < locations.length - 1; i += (maxChunk - 1)) {
+        const slice = locations.slice(i, i + maxChunk)
+        if (slice.length < 2) break
+
+        const chunkRes = await fetchSingleRoadChunk(slice, costing)
+        if (chunkRes && chunkRes.coordinates?.length >= 2) {
+            appendPts(chunkRes.coordinates)
+            totalDistance += chunkRes.distance
+            totalDuration += chunkRes.duration
+            continue
+        }
+
+        // Tách theo cặp để điểm ngoại tuyến (đảo/núi) không phá hỏng các chặng đường bộ khác
+        if (slice.length > 2) {
+            for (let k = 0; k < slice.length - 1; k++) {
+                const pair = [slice[k], slice[k + 1]]
+                const pairRes = await fetchSingleRoadChunk(pair, costing)
+                if (pairRes && pairRes.coordinates?.length >= 2) {
+                    appendPts(pairRes.coordinates)
+                    totalDistance += pairRes.distance
+                    totalDuration += pairRes.duration
+                } else {
+                    appendPts([[pair[0].lon, pair[0].lat], [pair[1].lon, pair[1].lat]])
+                }
+            }
+        } else {
+            appendPts([[slice[0].lon, slice[0].lat], [slice[1].lon, slice[1].lat]])
+        }
+    }
+
+    if (coordinates.length < 2) return null
     return {
         coordinates,
-        distance: Math.round((Number(summary.length || 0) * 1000) * 10) / 10,
-        duration: Math.round(Number(summary.time || 0) * 10) / 10,
+        distance: Math.round(totalDistance * 10) / 10,
+        duration: Math.round(totalDuration * 10) / 10,
     }
 }
 

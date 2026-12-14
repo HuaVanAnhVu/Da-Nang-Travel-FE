@@ -153,9 +153,16 @@
                                 >
                                     {{ don.tab_group === 'upcoming' ? '● ' : (don.tab_group === 'completed' ? '✔ ' : '✕ ') }}{{ don.trang_thai_text }}
                                 </span>
+                                <span
+                                    v-if="don.trang_thai === 'cho_xac_nhan' && don.trang_thai_thanh_toan === 'chua_thanh_toan' && conThoiGianGiuCho(don) > 0"
+                                    class="badge bg-warning-subtle text-dark border border-warning rounded-pill px-2 py-1 small fw-bold"
+                                >
+                                    <i class="bx bx-timer me-1"></i>Giữ chỗ còn: {{ dinhDangDemNguoc(conThoiGianGiuCho(don)) }}
+                                </span>
                             </div>
-                            <span class="text-teal small fw-semibold d-flex align-items-center gap-1">
-                                <i class="bx bx-check-circle"></i>{{ don.trang_thai_thanh_toan || 'Chờ xử lý' }}
+                            <span class="small fw-semibold d-flex align-items-center gap-1" :class="don.trang_thai_thanh_toan === 'chua_thanh_toan' ? 'text-warning' : (don.trang_thai_thanh_toan === 'huy' ? 'text-danger' : 'text-teal')">
+                                <i class="bx" :class="don.trang_thai_thanh_toan === 'chua_thanh_toan' ? 'bx-time-five' : (don.trang_thai_thanh_toan === 'huy' ? 'bx-x-circle' : 'bx-check-circle')"></i>
+                                {{ don.trang_thai_thanh_toan_label || don.trang_thai_thanh_toan || 'Chờ xử lý' }}
                             </span>
                         </div>
 
@@ -234,14 +241,15 @@
                         </div>
 
                         <!-- Price summary bar -->
-                        <div class="d-flex justify-content-between align-items-center p-3 rounded-4 bg-light border mb-3 flex-wrap gap-2">
-                            <div>
+                        <div class="d-flex justify-content-between align-items-start align-items-md-center p-3 rounded-4 bg-light border mb-3 flex-wrap gap-2 overflow-hidden">
+                            <div class="flex-shrink-0">
                                 <span class="text-muted small text-uppercase fw-semibold" style="font-size: 0.72rem;">Tổng Thanh Toán (VAT):</span>
                                 <div class="fw-bold text-pink fs-5">{{ dinhDangTienVnd(don.thanh_tien) }}</div>
                             </div>
-                            <span class="badge bg-teal-subtle text-teal rounded-pill px-3 py-2 small fw-semibold">
-                                <i class="bx bx-check-double me-1"></i>{{ don.bao_gom || 'Bao gồm dịch vụ theo chương trình' }}
-                            </span>
+                            <div class="included-services-pill bg-teal-subtle text-teal px-3 py-2 small fw-semibold">
+                                <i class="bx bx-check-double flex-shrink-0 mt-1"></i>
+                                <span>{{ don.bao_gom || 'Bao gồm dịch vụ theo chương trình' }}</span>
+                            </div>
                         </div>
 
                         <!-- Actions row -->
@@ -280,6 +288,16 @@
                                     <i class="bx bx-repeat"></i>
                                     <span>Đặt Lại Tour Này</span>
                                 </router-link>
+                                <button
+                                    v-if="don.tab_group === 'cancelled'"
+                                    type="button"
+                                    class="btn btn-outline-danger rounded-pill px-3 py-2 small fw-semibold d-flex align-items-center gap-1"
+                                    :disabled="dangXoaDonId === (don.ma_dat_tour || don.id)"
+                                    @click="xuLyXoaDonDaHuy(don)"
+                                >
+                                    <i class="bx bx-trash"></i>
+                                    <span>{{ dangXoaDonId === (don.ma_dat_tour || don.id) ? 'Đang xóa...' : 'Xóa Đơn' }}</span>
+                                </button>
                             </div>
                             <button
                                 v-if="don.can_cancel"
@@ -504,7 +522,113 @@
             </div>
         </div>
 
-        <div class="modal-backdrop fade show" v-if="hienModalVe || hienModalDanhGia || hienModalHuyDon" @click="dongTatCaModal"></div>
+        <!-- Modal: Xác Nhận Xóa Đơn Đã Hủy -->
+        <div class="modal fade" :class="{ show: hienModalXoaDon }" :style="{ display: hienModalXoaDon ? 'block' : 'none' }" tabindex="-1" v-if="hienModalXoaDon && donCanXoa">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 rounded-4 shadow">
+                    <div class="modal-header border-0 pb-0">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="rounded-circle bg-danger-subtle text-danger d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                <i class="bx bx-trash fs-5"></i>
+                            </span>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Xóa Đơn Đã Hủy #{{ donCanXoa.ma_dat_tour }}</h5>
+                                <small class="text-muted">Dọn dẹp khỏi danh sách đơn đặt tour của bạn</small>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" @click="hienModalXoaDon = false" :disabled="!!dangXoaDonId"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="p-3 rounded-3 bg-light border mb-3 small">
+                            <div class="fw-bold text-dark mb-1">{{ donCanXoa.ten_tour }}</div>
+                            <div class="text-secondary">Khởi hành: {{ donCanXoa.gio_khoi_hanh || '07:30' }} – {{ donCanXoa.ngay_khoi_hanh }} • {{ donCanXoa.so_nguoi }} khách</div>
+                        </div>
+                        <p class="small text-secondary mb-0">
+                            Bạn có chắc muốn xóa đơn đã hủy <strong>#{{ donCanXoa.ma_dat_tour }}</strong> khỏi danh sách quản lý? Thao tác này giúp danh sách gọn gàng hơn và không ảnh hưởng tới các đơn tour khác.
+                        </p>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4" @click="hienModalXoaDon = false" :disabled="!!dangXoaDonId">Giữ Lại</button>
+                        <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold" @click="xacNhanXoaDonDaHuy" :disabled="!!dangXoaDonId">
+                            <span v-if="dangXoaDonId" class="spinner-border spinner-border-sm me-1"></span>
+                            Xác Nhận Xóa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: Dự Báo Thời Tiết 7 Ngày Đà Nẵng -->
+        <div class="modal fade" :class="{ show: hienModalThoiTiet }" :style="{ display: hienModalThoiTiet ? 'block' : 'none' }" tabindex="-1" v-if="hienModalThoiTiet">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 rounded-4 shadow">
+                    <div class="modal-header border-0 pb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="rounded-circle bg-warning-subtle text-warning d-inline-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                                <i class="bx bx-sun fs-4"></i>
+                            </span>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Dự Báo Thời Tiết 7 Ngày — Đà Nẵng</h5>
+                                <small class="text-muted">Nguồn dữ liệu thời gian thực từ Open-Meteo</small>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" @click="hienModalThoiTiet = false"></button>
+                    </div>
+                    <div class="modal-body p-4 pt-2">
+                        <div class="p-3 rounded-4 bg-light border mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div>
+                                <div class="small text-muted fw-semibold">Hiện tại tại Đà Nẵng</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fs-4 fw-bold text-dark">{{ tomTatThoiTiet.nhietDo }}°C</span>
+                                    <span class="badge bg-teal-subtle text-teal rounded-pill px-2 py-1 small">{{ tomTatThoiTiet.nhan }}</span>
+                                </div>
+                                <div class="small text-secondary mt-1">{{ tomTatThoiTiet.loiKhuyen }}</div>
+                            </div>
+                            <div class="d-flex gap-3 small text-secondary">
+                                <span><i class="bx bx-droplet text-primary me-1"></i>Độ ẩm: <strong>{{ tomTatThoiTiet.doAm }}%</strong></span>
+                                <span><i class="bx bx-wind text-teal me-1"></i>Gió: <strong>{{ tomTatThoiTiet.gio }} km/h</strong></span>
+                            </div>
+                        </div>
+
+                        <div v-if="danhSachDuBao7Ngay.length === 0" class="text-center py-4 text-muted small">
+                            Đang tải dữ liệu dự báo thời tiết 7 ngày...
+                        </div>
+                        <div v-else class="d-flex flex-column gap-2">
+                            <div
+                                v-for="(ngay, idx) in danhSachDuBao7Ngay"
+                                :key="ngay.iso"
+                                class="d-flex align-items-center justify-content-between p-3 rounded-3 border bg-white flex-wrap gap-2"
+                                :class="{ 'border-info bg-light': idx === 0 }"
+                            >
+                                <div class="d-flex align-items-center gap-3" style="min-width: 170px;">
+                                    <i class="bx fs-3" :class="ngay.iconClass"></i>
+                                    <div>
+                                        <div class="fw-bold text-dark small">{{ ngay.thuLabel }}</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">{{ ngay.ngayHienThi }}</div>
+                                    </div>
+                                </div>
+                                <div class="small fw-semibold text-secondary">
+                                    {{ ngay.moTa }}
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="badge rounded-pill px-2 py-1 small" :class="ngay.xacSuatMua >= 60 ? 'bg-info-subtle text-primary' : 'bg-light text-secondary border'">
+                                        <i class="bx bx-cloud-rain me-1"></i>Mưa {{ ngay.xacSuatMua }}%
+                                    </span>
+                                    <span class="fw-bold text-dark small" style="min-width: 92px; text-align: right;">
+                                        {{ ngay.thapNhat }}°C – {{ ngay.caoNhat }}°C
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" @click="hienModalThoiTiet = false">Đóng</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-backdrop fade show" v-if="hienModalVe || hienModalDanhGia || hienModalHuyDon || hienModalXoaDon || hienModalThoiTiet" @click="dongTatCaModal"></div>
     </div>
 </template>
 
@@ -520,7 +644,14 @@ export default {
             hienModalVe: false,
             hienModalDanhGia: false,
             hienModalHuyDon: false,
+            hienModalXoaDon: false,
+            hienModalThoiTiet: false,
+            donCanXoa: null,
             dangHuyDon: false,
+            dangXoaDonId: null,
+            thoiGianHienTaiMs: Date.now(),
+            boDemGiuCho: null,
+            dangDongBoHetHan: false,
             lyDoHuyDon: 'Kế hoạch cá nhân thay đổi',
             donDuocChon: null,
             diemDanhGia: 5,
@@ -566,20 +697,90 @@ export default {
                 loiKhuyen = 'Trời dịu mát, rất thích hợp đi bộ Hội An và Bà Nà Hills.';
             }
             return { nhietDo, doAm, gio, nhan, loiKhuyen };
+        },
+        danhSachDuBao7Ngay() {
+            const hangNgay = this.duLieuThoiTiet && this.duLieuThoiTiet.daily;
+            if (!hangNgay || !Array.isArray(hangNgay.time)) return [];
+            const tenThu = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            return hangNgay.time.slice(0, 7).map((iso, i) => {
+                const d = new Date(`${iso}T00:00:00`);
+                const parts = String(iso).split('-');
+                const ngayHienThi = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+                const thuLabel = i === 0 ? 'Hôm nay' : (isNaN(d.getTime()) ? iso : tenThu[d.getDay()]);
+                const code = Number(hangNgay.weather_code ? hangNgay.weather_code[i] : 1);
+                const xacSuatMua = Number(hangNgay.precipitation_probability_max ? hangNgay.precipitation_probability_max[i] : 0);
+                let moTa = 'Nắng ấm';
+                let iconClass = 'bx-sun text-warning';
+                if (code >= 80 || xacSuatMua >= 70) {
+                    moTa = 'Mưa rào / Có mưa';
+                    iconClass = 'bx-cloud-rain text-primary';
+                } else if (code >= 51 || xacSuatMua >= 45) {
+                    moTa = 'Có thể có mưa nhẹ';
+                    iconClass = 'bx-cloud-drizzle text-info';
+                } else if (code >= 3) {
+                    moTa = 'Nhiều mây, dịu mát';
+                    iconClass = 'bx-cloud text-secondary';
+                }
+                return {
+                    iso,
+                    thuLabel,
+                    ngayHienThi,
+                    moTa,
+                    iconClass,
+                    xacSuatMua,
+                    thapNhat: hangNgay.temperature_2m_min ? Math.round(hangNgay.temperature_2m_min[i]) : '--',
+                    caoNhat: hangNgay.temperature_2m_max ? Math.round(hangNgay.temperature_2m_max[i]) : '--'
+                };
+            });
         }
     },
     mounted() {
         this.taiDanhSachDon();
         this.taiDanhSachPhieu();
         this.taiThoiTiet();
+        this.khoiDongBoDemGiuCho();
+    },
+    beforeUnmount() {
+        if (this.boDemGiuCho) {
+            clearInterval(this.boDemGiuCho);
+            this.boDemGiuCho = null;
+        }
     },
     methods: {
         dinhDangTienVnd(giaTri) {
             if (!giaTri) return '0 đ';
             return new Intl.NumberFormat('vi-VN').format(giaTri) + ' đ';
         },
-        taiDanhSachDon() {
-            this.dangTai = true;
+        conThoiGianGiuCho(don) {
+            if (!don || !don.het_han_giu_cho_ms) return 0;
+            return Math.max(0, Math.floor((Number(don.het_han_giu_cho_ms) - this.thoiGianHienTaiMs) / 1000));
+        },
+        dinhDangDemNguoc(soGiay) {
+            const giay = Math.max(0, Number(soGiay || 0));
+            const p = Math.floor(giay / 60);
+            const s = giay % 60;
+            return `${String(p).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        },
+        khoiDongBoDemGiuCho() {
+            if (this.boDemGiuCho) clearInterval(this.boDemGiuCho);
+            this.boDemGiuCho = setInterval(() => {
+                this.thoiGianHienTaiMs = Date.now();
+                const coDonVuaHetHan = this.danhSachDon.some(
+                    d => d.trang_thai === 'cho_xac_nhan'
+                        && d.trang_thai_thanh_toan === 'chua_thanh_toan'
+                        && d.het_han_giu_cho_ms
+                        && Number(d.het_han_giu_cho_ms) <= this.thoiGianHienTaiMs
+                );
+                if (coDonVuaHetHan && !this.dangDongBoHetHan) {
+                    this.dangDongBoHetHan = true;
+                    this.taiDanhSachDon(true);
+                }
+            }, 1000);
+        },
+        taiDanhSachDon(silent = false) {
+            if (!silent) {
+                this.dangTai = true;
+            }
             api.get('/api/khach-hang/dat-tour/danh-sach')
                 .then(res => {
                     if (res.data.status && res.data.data) {
@@ -603,6 +804,7 @@ export default {
                 })
                 .finally(() => {
                     this.dangTai = false;
+                    this.dangDongBoHetHan = false;
                 });
         },
         taiDanhSachPhieu() {
@@ -666,7 +868,12 @@ export default {
         moThanhToanVietQr(don) {
             if (!don) return;
             const maDon = don.ma_dat_tour || don.id;
-            const expiresAt = Date.now() + 5 * 60 * 1000;
+            const expiresAt = don.het_han_giu_cho_ms ? Number(don.het_han_giu_cho_ms) : (Date.now() + 10 * 60 * 1000);
+            if (expiresAt <= Date.now()) {
+                this.$toast.warning('Đơn này đã hết thời hạn giữ chỗ 10 phút, đang cập nhật trạng thái...');
+                this.taiDanhSachDon(true);
+                return;
+            }
             const storageKey = `smarttrip_qr_tx_${maDon}`;
             const phien = {
                 ma_dat_tour: maDon,
@@ -689,6 +896,33 @@ export default {
                     exp: expiresAt,
                 },
             });
+        },
+        xuLyXoaDonDaHuy(don) {
+            if (!don) return;
+            this.donCanXoa = don;
+            this.hienModalXoaDon = true;
+        },
+        xacNhanXoaDonDaHuy() {
+            if (!this.donCanXoa) return;
+            const maDon = this.donCanXoa.ma_dat_tour || this.donCanXoa.id;
+            this.dangXoaDonId = maDon;
+            api.post('/api/khach-hang/dat-tour/xoa-don', { ma_dat_tour: maDon })
+                .then(res => {
+                    if (res.data && res.data.status) {
+                        this.$toast.success(res.data.message || `Đã xóa đơn #${maDon}!`);
+                        this.hienModalXoaDon = false;
+                        this.donCanXoa = null;
+                        this.taiDanhSachDon(true);
+                    } else {
+                        this.$toast.error((res.data && res.data.message) || 'Không thể xóa đơn này.');
+                    }
+                })
+                .catch(err => {
+                    this.$toast.error((err.response && err.response.data && err.response.data.message) || 'Không thể xóa đơn này.');
+                })
+                .finally(() => {
+                    this.dangXoaDonId = null;
+                });
         },
         xacNhanHuyDon() {
             if (!this.donDuocChon) return;
@@ -716,18 +950,10 @@ export default {
             });
         },
         xuLyXemDuBao() {
-            const hangNgay = this.duLieuThoiTiet && this.duLieuThoiTiet.daily;
-            if (!hangNgay || !hangNgay.time) {
-                this.$toast.info('Đang cập nhật dữ liệu dự báo thời tiết Đà Nẵng.');
-                return;
+            if (!this.duLieuThoiTiet || !this.duLieuThoiTiet.daily) {
+                this.taiThoiTiet();
             }
-            const cacDong = hangNgay.time.slice(0, 7).map((ngay, i) => {
-                const caoNhat = hangNgay.temperature_2m_max ? Math.round(hangNgay.temperature_2m_max[i]) : '--';
-                const thapNhat = hangNgay.temperature_2m_min ? Math.round(hangNgay.temperature_2m_min[i]) : '--';
-                const xacSuatMua = hangNgay.precipitation_probability_max ? hangNgay.precipitation_probability_max[i] : 0;
-                return `${ngay}: ${thapNhat}°C–${caoNhat}°C (Mưa ${xacSuatMua}%)`;
-            });
-            this.$toast.info('Dự báo 7 ngày: ' + cacDong.slice(0, 3).join(' | '), { duration: 5000 });
+            this.hienModalThoiTiet = true;
         },
         xuLyGuiDanhGia() {
             if (!this.noiDungDanhGia.trim()) {
@@ -755,6 +981,8 @@ export default {
             this.hienModalVe = false;
             this.hienModalDanhGia = false;
             this.hienModalHuyDon = false;
+            this.hienModalXoaDon = false;
+            this.hienModalThoiTiet = false;
         }
     }
 };
@@ -1001,5 +1229,17 @@ export default {
     background-color: #FFFFFF;
     border-color: #126782 !important;
     color: #126782 !important;
+}
+.included-services-pill {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    max-width: 100%;
+    border-radius: 12px;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    text-align: left;
+    line-height: 1.45;
 }
 </style>

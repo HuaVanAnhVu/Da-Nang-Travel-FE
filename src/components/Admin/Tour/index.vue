@@ -750,6 +750,7 @@
 
 <script>
 import api from '@/axios';
+import { xuatBaoCaoExcel } from '@/utils/exportFile';
 import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 
 export default {
@@ -1179,7 +1180,7 @@ export default {
                     params: { coords: coordStr },
                     timeout: 8000
                 });
-                if (res.data?.success && res.data.data?.coordinates?.length > 0) {
+                if (res.data?.success && !res.data?.is_fallback && res.data.data?.coordinates?.length > 0) {
                     // BE trả về [lng, lat] → wrapper cần [lat, lng]
                     const coords = res.data.data.coordinates.map(c => [c[1], c[0]]);
                     this.dang_tai_valhalla = false;
@@ -1212,7 +1213,24 @@ export default {
             this.hien_modal_quy_chuan = true;
         },
         xuatDanhSach() {
-            this.hienThongBao(`Đang trích xuất danh sách ${this.danhSachTour.length} tour du lịch trong hệ thống...`, 'info');
+            const nguon = (this.danhSachTourLoc && this.danhSachTourLoc.length > 0) ? this.danhSachTourLoc : this.danhSachTour;
+            if (!nguon || nguon.length === 0) {
+                this.hienThongBao('Không có dữ liệu tour để xuất Excel!', 'warning');
+                return;
+            }
+            const tieuDeCot = ['Mã hiển thị', 'Mã tour', 'Tên tour', 'Đối tác cung cấp', 'Số ngày', 'Giá người lớn (VNĐ)', 'Điểm tập trung', 'Trạng thái duyệt'];
+            const cacDong = nguon.map(t => [
+                t.code || '',
+                t.ma_tour || t.id || '',
+                t.name || '',
+                t.ten_doi_tac || '',
+                Number(t.so_ngay || 1),
+                Number(t.gia_nguoi_lon || 0),
+                t.district || t.diem_tap_trung || '',
+                t.nhan_trang_thai || t.trang_thai_duyet || ''
+            ]);
+            xuatBaoCaoExcel(`danh_sach_tour_he_thong_${new Date().toISOString().slice(0, 10)}.xls`, 'Danh sách Tour', tieuDeCot, cacDong);
+            this.hienThongBao(`Đã xuất file Excel (${cacDong.length} tour) thành công!`, 'success');
         },
         duyetNhanhHangLoat() {
             this.hienThongBao('Đã xác nhận tự động các tour đạt chuẩn hồ sơ!', 'success');

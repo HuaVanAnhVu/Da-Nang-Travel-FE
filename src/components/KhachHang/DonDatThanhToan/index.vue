@@ -536,12 +536,19 @@
                         <button 
                             type="button" 
                             class="btn btn-confirm-booking w-100 rounded-pill py-3 fw-bold text-white shadow-sm mb-2 d-flex align-items-center justify-content-center gap-2"
-                            :disabled="!dongYDieuKhoan"
+                            :disabled="!dongYDieuKhoan || dangGuiDon || daTaoDonThanhCong"
                             @click="xuLyXacNhanThanhToan"
                         >
-                            <i class="bx bx-shield-alt-2 fs-5"></i>
-                            <span v-if="phuongThucThanhToan === 'tien_mat'">XÁC NHẬN THANH TOÁN KHI DI CHUYỂN ({{ dinhDangVnd(tongThanhToan) }})</span>
-                            <span v-else>XÁC NHẬN ĐẶT TOUR &amp; THANH TOÁN ({{ dinhDangVnd(tongThanhToan) }})</span>
+                            <template v-if="dangGuiDon || daTaoDonThanhCong">
+                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                <span v-if="phuongThucThanhToan === 'tien_mat'">ĐANG XÁC NHẬN ĐƠN ĐẶT TOUR...</span>
+                                <span v-else>ĐANG TẠO ĐƠN &amp; CHUYỂN SANG THANH TOÁN...</span>
+                            </template>
+                            <template v-else>
+                                <i class="bx bx-shield-alt-2 fs-5"></i>
+                                <span v-if="phuongThucThanhToan === 'tien_mat'">XÁC NHẬN THANH TOÁN KHI DI CHUYỂN ({{ dinhDangVnd(tongThanhToan) }})</span>
+                                <span v-else>XÁC NHẬN ĐẶT TOUR &amp; THANH TOÁN ({{ dinhDangVnd(tongThanhToan) }})</span>
+                            </template>
                         </button>
                         <div class="text-center text-muted" style="font-size: 0.72rem;">
                             <i class="bx bx-check-shield text-teal me-1"></i>Xử lý vé tức thời &amp; gửi vé điện tử qua Email/Zalo
@@ -668,7 +675,7 @@
                         <div class="success-icon-wrap rounded-circle bg-success text-white mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px; font-size: 32px;">
                             <i class="bx bx-check"></i>
                         </div>
-                        <h4 class="fw-bold text-dark mb-1">Xác Nhận Đặt Tour Thành Công!</h4>
+                        <h4 class="fw-bold text-dark mb-1">Đã Gửi Yêu Cầu Đặt Tour - Chờ Đối Tác Xác Nhận!</h4>
                         <p class="text-secondary small mb-3">
                             Mã đặt tour: <strong class="text-pink font-monospace">#{{ donHangDaTao ? donHangDaTao.ma_dat_tour : '' }}</strong>
                             <span v-if="donHangDaTao && donHangDaTao.thanh_tien"> • {{ dinhDangVnd(donHangDaTao.thanh_tien) }}</span>
@@ -805,7 +812,7 @@
 
 <script>
 import api from '@/axios';
-import banDoLib, { createOpenFreeMapLayer } from '@/utils/openfreemap';
+import banDoLib, { createOpenFreeMapLayer, fetchValhallaDirectRoute } from '@/utils/openfreemap';
 
 export default {
     name: 'DonDatThanhToanComponent',
@@ -837,12 +844,15 @@ export default {
             dongYDieuKhoan: true,
             ghiChuDacBiet: '',
             dangGuiDon: false,
+            daTaoDonThanhCong: false,
+            maYeuCauDatDon: `REQ_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
             hienModalThanhCong: false,
             hienModalLichKhoiHanh: false,
             hienModalVoucher: false,
             hienModalChiTietTour: false,
             chinhSachHoanHuy: [],
             banDoChiTietTour: null,
+            banDoModalChiTietTour: null,
             thongTinKhachHang: {
                 ho_ten: '',
                 so_dien_thoai: ''
@@ -1143,16 +1153,18 @@ export default {
         moModalChiTietTour() {
             this.hienModalChiTietTour = true;
             this.$nextTick(() => {
-                setTimeout(() => this.veBanDoChiTietTour(), 120);
+                setTimeout(() => this.veBanDoChiTietTour('bookingTourDetailMap'), 140);
             });
         },
-        veBanDoChiTietTour() {
-            const phanTu = document.getElementById('inlineTourDetailMap');
+        veBanDoChiTietTour(containerId = 'inlineTourDetailMap') {
+            const phanTu = document.getElementById(containerId);
             if (!phanTu || !this.duLieuTour) return;
 
-            if (this.banDoChiTietTour) {
-                try { this.banDoChiTietTour.remove(); } catch (e) {}
-                this.banDoChiTietTour = null;
+            const isModal = containerId === 'bookingTourDetailMap';
+            const mapKey = isModal ? 'banDoModalChiTietTour' : 'banDoChiTietTour';
+            if (this[mapKey]) {
+                try { this[mapKey].remove(); } catch (e) {}
+                this[mapKey] = null;
             }
 
             const danhSachDiem = (this.duLieuTour.tuyen_diem || []).filter(s => s.vi_do && s.kinh_do);
@@ -1194,15 +1206,27 @@ export default {
                     }).addTo(banDo);
 
                     const chuoiToaDo = danhSachDiem.map(c => `${c.kinh_do},${c.vi_do}`).join(';');
-                    api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 5000 })
+                    const veTuyenTour = (coords) => {
+                        if (!coords || coords.length < 2 || !this[mapKey]) return;
+                        banDo.removeLayer(duongNoiDuPhong);
+                        const toaDoDuong = coords.map(c => [c[1], c[0]]);
+                        banDoLib.polyline(toaDoDuong, { color: '#126782', weight: 3.5, opacity: 0.95 }).addTo(banDo);
+                    };
+                    api.get('/api/thoi-tiet/valhalla-route', { params: { coords: chuoiToaDo }, timeout: 6000 })
                         .then(res => {
-                            if (res.data?.success && res.data.data?.coordinates?.length > 0 && this.banDoChiTietTour) {
-                                banDo.removeLayer(duongNoiDuPhong);
-                                const toaDoDuong = res.data.data.coordinates.map(c => [c[1], c[0]]);
-                                banDoLib.polyline(toaDoDuong, { color: '#126782', weight: 3.5, opacity: 0.95 }).addTo(banDo);
+                            if (res.data?.success && !res.data?.is_fallback && res.data.data?.coordinates?.length > 0) {
+                                veTuyenTour(res.data.data.coordinates);
+                                return;
                             }
+                            return fetchValhallaDirectRoute(chuoiToaDo).then(d => {
+                                if (d?.coordinates?.length > 0) veTuyenTour(d.coordinates);
+                            });
                         })
-                        .catch(() => {});
+                        .catch(() => {
+                            fetchValhallaDirectRoute(chuoiToaDo).then(d => {
+                                if (d?.coordinates?.length > 0) veTuyenTour(d.coordinates);
+                            }).catch(() => {});
+                        });
                 }
 
                 try {
@@ -1210,7 +1234,7 @@ export default {
                 } catch (e) {}
             }
 
-            this.banDoChiTietTour = banDo;
+            this[mapKey] = banDo;
             setTimeout(() => {
                 try { banDo.invalidateSize(); } catch (e) {}
             }, 150);
@@ -1274,7 +1298,7 @@ export default {
                     bank_name: this.donHangDaTao.ngan_hang_ten || 'MB Bank',
                     bank_account: this.donHangDaTao.ngan_hang_so_tk || '0762841204',
                     tour_name: this.donHangDaTao.tour_name || (this.duLieuTour && this.duLieuTour.ten_tour) || '',
-                    expiresAt: Date.now() + 5 * 60 * 1000
+                    expiresAt: Date.now() + 10 * 60 * 1000
                 };
             } else {
                 phien = {
@@ -1311,6 +1335,9 @@ export default {
             });
         },
         xuLyXacNhanThanhToan() {
+            if (this.dangGuiDon || this.daTaoDonThanhCong) {
+                return;
+            }
             if (!this.dongYDieuKhoan) {
                 this.$toast.warning('Vui lòng đồng ý với Điều Khoản Dịch Vụ và Chính Sách Bảo Mật trước khi tiếp tục!');
                 return;
@@ -1344,33 +1371,35 @@ export default {
                 danh_sach_khach: danhSachKhach,
                 phuong_thuc_thanh_toan: this.phuongThucThanhToan,
                 ma_voucher: this.idVoucherDaApDung,
-                ghi_chu: this.ghiChuDacBiet ? `${nhanDiemDon} | ${this.ghiChuDacBiet}` : nhanDiemDon
+                ghi_chu: this.ghiChuDacBiet ? `${nhanDiemDon} | ${this.ghiChuDacBiet}` : nhanDiemDon,
+                idempotency_key: this.maYeuCauDatDon
             };
 
             this.dangGuiDon = true;
             api.post('/api/khach-hang/dat-tour/dat-cho', duLieuGui)
                 .then(res => {
                     if (res.data.status) {
+                        this.daTaoDonThanhCong = true;
                         this.donHangDaTao = res.data.data || {};
                         if (this.phuongThucThanhToan === 'banking') {
                             this.moTabGiaoDichVietQr();
                         } else {
+                            this.dangGuiDon = false;
                             this.hienModalThanhCong = true;
                         }
                     } else {
+                        this.dangGuiDon = false;
                         this.$toast.error(res.data.message || 'Có lỗi xảy ra khi tạo đơn đặt tour.');
                     }
                 })
                 .catch(err => {
+                    this.dangGuiDon = false;
                     const status = err?.response?.status;
                     const serverMsg = err?.response?.data?.message;
                     const thongBao = serverMsg || (status === 401
                         ? 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại!'
                         : 'Không thể kết nối đến máy chủ để tạo đơn đặt tour. Vui lòng thử lại!');
                     this.$toast.error(thongBao);
-                })
-                .finally(() => {
-                    this.dangGuiDon = false;
                 });
         }
     }

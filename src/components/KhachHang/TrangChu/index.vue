@@ -608,15 +608,21 @@
                 </p>
             </div>
 
-            <!-- Double-deck Continuous Marquee Container (Chạy 2 chiều đối xứng) -->
-            <div class="reviews-marquee-section" v-if="danhGias && danhGias.length > 0">
+            <!-- Double-deck Continuous Marquee Container (Chạy 2 chiều đối xứng, tốc độ chậm cố định 28px/s) -->
+            <div class="reviews-marquee-section" ref="marqueeSectionRef" v-if="danhGias && danhGias.length > 0">
                 <!-- Hàng trên: Chạy từ Trái sang Phải (LTR) -->
                 <div class="marquee-row-wrapper" title="Rê chuột để dừng đọc đánh giá">
-                    <div class="marquee-track marquee-track-ltr">
-                        <template v-for="lanLap in 4" :key="'top-dup-' + lanLap">
+                    <div
+                        class="marquee-track marquee-track-ltr"
+                        :style="{
+                            animationDuration: thoiLuongMarqueeTren + 's',
+                            animationPlayState: marqueeDangHienThi ? 'running' : 'paused'
+                        }"
+                    >
+                        <template v-for="lanLap in 2" :key="'top-dup-' + lanLap">
                             <div 
-                                v-for="(danhGia, chiSo) in danhGiaHangTren" 
-                                :key="'top-' + lanLap + '-' + (danhGia.ma_danh_gia || chiSo)" 
+                                v-for="(danhGia, chiSo) in danhGiaHangTrenHienThi" 
+                                :key="'top-' + lanLap + '-' + chiSo + '-' + (danhGia.ma_danh_gia || chiSo)" 
                                 class="marquee-review-card"
                             >
                                 <div class="review-stars-row">
@@ -652,11 +658,17 @@
 
                 <!-- Hàng dưới: Chạy từ Phải sang Trái (RTL - Chiều ngược lại) -->
                 <div class="marquee-row-wrapper mt-3" title="Rê chuột để dừng đọc đánh giá">
-                    <div class="marquee-track marquee-track-rtl">
-                        <template v-for="lanLap in 4" :key="'bot-dup-' + lanLap">
+                    <div
+                        class="marquee-track marquee-track-rtl"
+                        :style="{
+                            animationDuration: thoiLuongMarqueeDuoi + 's',
+                            animationPlayState: marqueeDangHienThi ? 'running' : 'paused'
+                        }"
+                    >
+                        <template v-for="lanLap in 2" :key="'bot-dup-' + lanLap">
                             <div 
-                                v-for="(danhGia, chiSo) in danhGiaHangDuoi" 
-                                :key="'bot-' + lanLap + '-' + (danhGia.ma_danh_gia || chiSo)" 
+                                v-for="(danhGia, chiSo) in danhGiaHangDuoiHienThi" 
+                                :key="'bot-' + lanLap + '-' + chiSo + '-' + (danhGia.ma_danh_gia || chiSo)" 
                                 class="marquee-review-card"
                             >
                                 <div class="review-stars-row">
@@ -1025,8 +1037,10 @@ export default {
             diemDenDuocChon: null,
             doiTuongThongBao: null,
 
-            // Observer cho animation 2 bên chạy vào
-            quanSatHienThi: null
+            // Observer cho animation 2 bên chạy vào & tạm dừng marquee khi khuất màn hình để không gây lag
+            quanSatHienThi: null,
+            quanSatMarquee: null,
+            marqueeDangHienThi: true
         };
     },
     computed: {
@@ -1049,7 +1063,34 @@ export default {
         danhGiaHangDuoi() {
             if (!this.danhGias || this.danhGias.length === 0) return [];
             const giua = Math.ceil(this.danhGias.length / 2);
-            return this.danhGias.slice(giua);
+            const phanDuoi = this.danhGias.slice(giua);
+            return phanDuoi.length > 0 ? phanDuoi : this.danhGiaHangTren;
+        },
+        // Đảm bảo tối thiểu 6 thẻ/hàng để vòng lặp liền mạch mà không nhân dư DOM
+        danhGiaHangTrenHienThi() {
+            const goc = this.danhGiaHangTren;
+            if (!goc.length) return [];
+            const soLan = goc.length < 6 ? Math.ceil(6 / goc.length) : 1;
+            const ketQua = [];
+            for (let i = 0; i < soLan; i++) ketQua.push(...goc);
+            return ketQua;
+        },
+        danhGiaHangDuoiHienThi() {
+            const goc = this.danhGiaHangDuoi;
+            if (!goc.length) return [];
+            const soLan = goc.length < 6 ? Math.ceil(6 / goc.length) : 1;
+            const ketQua = [];
+            for (let i = 0; i < soLan; i++) ketQua.push(...goc);
+            return ketQua;
+        },
+        // Giữ tốc độ chạy CHẬM CỐ ĐỊNH (~28 px/giây) bất kể thêm hay bớt số lượng bình luận
+        thoiLuongMarqueeTren() {
+            const soThe = Math.max(1, this.danhGiaHangTrenHienThi.length);
+            return Number(((soThe * 404) / 28).toFixed(1));
+        },
+        thoiLuongMarqueeDuoi() {
+            const soThe = Math.max(1, this.danhGiaHangDuoiHienThi.length);
+            return Number(((soThe * 404) / 28).toFixed(1));
         },
         danhSachSlideHienTai() {
             if (this.sliderDiaDiems && this.sliderDiaDiems.length > 0) {
@@ -1098,8 +1139,30 @@ export default {
             this.quanSatHienThi.disconnect();
             this.quanSatHienThi = null;
         }
+        if (this.quanSatMarquee) {
+            this.quanSatMarquee.disconnect();
+            this.quanSatMarquee = null;
+        }
     },
     methods: {
+        khoiTaoQuanSatMarquee() {
+            if (typeof IntersectionObserver === 'undefined') return;
+            if (this.quanSatMarquee) {
+                this.quanSatMarquee.disconnect();
+                this.quanSatMarquee = null;
+            }
+            const el = this.$refs.marqueeSectionRef;
+            if (!el) return;
+            this.quanSatMarquee = new IntersectionObserver(
+                entries => {
+                    if (entries[0]) {
+                        this.marqueeDangHienThi = entries[0].isIntersecting;
+                    }
+                },
+                { rootMargin: '120px 0px' }
+            );
+            this.quanSatMarquee.observe(el);
+        },
         taiDuLieuTrangChu() {
             api.get('/api/trang-chu/get-data')
                 .then(res => {
@@ -1116,6 +1179,7 @@ export default {
 
                         this.$nextTick(() => {
                             this.khoiTaoHieuUngCuon();
+                            this.khoiTaoQuanSatMarquee();
                         });
                     }
                 })
@@ -2753,6 +2817,7 @@ export default {
     overflow: hidden;
     position: relative;
     padding: 10px 0;
+    contain: layout style;
 }
 
 .marquee-row-wrapper {
@@ -2761,9 +2826,6 @@ export default {
     display: flex;
     position: relative;
     padding: 8px 0;
-    /* Hiệu ứng mờ biên hai mép sang trọng */
-    mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
 }
 
 .marquee-track {
@@ -2771,6 +2833,7 @@ export default {
     gap: 24px;
     width: max-content;
     will-change: transform;
+    backface-visibility: hidden;
 }
 
 /* Rê chuột để dừng đọc bất cứ đánh giá nào */
@@ -2778,31 +2841,37 @@ export default {
     animation-play-state: paused !important;
 }
 
-/* Hàng trên: Chạy từ Trái sang Phải (LTR) */
+/* Hàng trên: Chạy từ Trái sang Phải (LTR) - thời lượng tính động theo số thẻ để giữ vận tốc cố định ~28px/s */
 .marquee-track-ltr {
-    animation: marquee-scroll-ltr 50s linear infinite;
+    animation-name: marquee-scroll-ltr;
+    animation-duration: 120s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
 }
 
 /* Hàng dưới: Chạy từ Phải sang Trái (RTL - Chiều ngược lại) */
 .marquee-track-rtl {
-    animation: marquee-scroll-rtl 50s linear infinite;
+    animation-name: marquee-scroll-rtl;
+    animation-duration: 120s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
 }
 
 @keyframes marquee-scroll-ltr {
     0% {
-        transform: translateX(-50%);
+        transform: translate3d(-50%, 0, 0);
     }
     100% {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
     }
 }
 
 @keyframes marquee-scroll-rtl {
     0% {
-        transform: translateX(0);
+        transform: translate3d(0, 0, 0);
     }
     100% {
-        transform: translateX(-50%);
+        transform: translate3d(-50%, 0, 0);
     }
 }
 
@@ -2815,7 +2884,7 @@ export default {
     border: 1.5px solid #E2EEF5;
     border-radius: 24px;
     padding: 26px 26px 22px 26px;
-    box-shadow: 0 4px 18px rgba(23, 50, 77, 0.04);
+    box-shadow: 0 4px 12px rgba(23, 50, 77, 0.04);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -2823,6 +2892,7 @@ export default {
     cursor: default;
     user-select: none;
     flex-shrink: 0;
+    contain: layout style;
 }
 
 .marquee-review-card:hover {
