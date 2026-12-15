@@ -248,3 +248,70 @@ html body .v-toast .v-toast__item,
     margin: 0 !important;
     line-height: 1 !important;
 }
+
+/* Phân trang tối giản 2 nút cho mọi màn hình & mobile: ← Trang trước   11 / 25   Trang sau → */
+.compact-pager {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    max-width: 100%;
+    flex-wrap: nowrap;
+}
+
+.compact-pager-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #D2E5EE;
+    background: #FFFFFF;
+    color: #17324D;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.compact-pager-btn:hover:not(:disabled) {
+    background: #126782;
+    border-color: #126782;
+    color: #FFFFFF;
+}
+
+.compact-pager-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.compact-pager-indicator {
+    font-size: 13px;
+    font-weight: 700;
+    color: #17324D;
+    white-space: nowrap;
+    min-width: 56px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+    .compact-pager {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .compact-pager-btn {
+        padding: 7px 11px;
+        font-size: 12px;
+    }
+
+    .compact-pager-indicator {
+        font-size: 12px;
+        min-width: 44px;
+    }
+}

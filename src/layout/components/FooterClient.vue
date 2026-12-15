@@ -17,10 +17,10 @@
                         Nền tảng hỗ trợ lập kế hoạch du lịch cá nhân hóa tại Đà Nẵng ứng dụng thuật toán di truyền (GA) và ma trận khoảng cách OpenFreeMap, giúp du khách tối ưu thời gian di chuyển và ngân sách.
                     </p>
                     <div class="d-flex gap-2">
-                        <a href="javascript:;" class="social-circle-btn" title="Facebook"><i class="bx bxl-facebook"></i></a>
-                        <a href="javascript:;" class="social-circle-btn" title="Instagram"><i class="bx bxl-instagram"></i></a>
-                        <a href="javascript:;" class="social-circle-btn" title="TikTok"><i class="bx bxl-tiktok"></i></a>
-                        <a href="javascript:;" class="social-circle-btn" title="YouTube"><i class="bx bxl-youtube"></i></a>
+                        <a href="https://www.facebook.com/danangfantasticity" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="Facebook Du lịch Đà Nẵng"><i class="bx bxl-facebook"></i></a>
+                        <a href="https://www.instagram.com/danang_fantasticity" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="Instagram Du lịch Đà Nẵng"><i class="bx bxl-instagram"></i></a>
+                        <a href="https://www.tiktok.com/@danangfantasticity" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="TikTok Du lịch Đà Nẵng"><i class="bx bxl-tiktok"></i></a>
+                        <a href="https://www.youtube.com/@DanangFantastiCity" target="_blank" rel="noopener noreferrer" class="social-circle-btn" title="YouTube Du lịch Đà Nẵng"><i class="bx bxl-youtube"></i></a>
                     </div>
                 </div>
 

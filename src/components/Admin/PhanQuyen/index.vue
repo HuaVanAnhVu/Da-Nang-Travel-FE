@@ -266,21 +266,17 @@
                             Hiển thị <b>{{ (trang_hien_tai_kd - 1) * so_muc_moi_trang + 1 }} – {{ Math.min(trang_hien_tai_kd * so_muc_moi_trang, danhSachKhaDungLoc.length) }}</b> / <b>{{ danhSachKhaDungLoc.length }}</b>
                         </div>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="btn btn-sm btn-icon-round text-muted" :disabled="trang_hien_tai_kd === 1" @click="trang_hien_tai_kd--">
-                                <i class="bx bx-chevron-left font-16"></i>
-                            </button>
-                            <button 
-                                v-for="page in dsTrangHienThiKD" 
-                                :key="page" 
-                                class="btn btn-sm pagination-circle-btn" 
-                                :class="{ 'active': trang_hien_tai_kd === page }"
-                                @click="trang_hien_tai_kd = page"
-                            >
-                                {{ page }}
-                            </button>
-                            <button class="btn btn-sm btn-icon-round text-muted" :disabled="trang_hien_tai_kd >= tongSoTrangKD" @click="trang_hien_tai_kd++">
-                                <i class="bx bx-chevron-right font-16"></i>
-                            </button>
+                            <div class="compact-pager">
+                                <button type="button" class="compact-pager-btn" :disabled="trang_hien_tai_kd <= 1" @click="trang_hien_tai_kd--">
+                                    <i class="bx bx-left-arrow-alt"></i>
+                                    <span>Trang trước</span>
+                                </button>
+                                <span class="compact-pager-indicator">{{ trang_hien_tai_kd }} / {{ tongSoTrangKD }}</span>
+                                <button type="button" class="compact-pager-btn" :disabled="trang_hien_tai_kd >= tongSoTrangKD" @click="trang_hien_tai_kd++">
+                                    <span>Trang sau</span>
+                                    <i class="bx bx-right-arrow-alt"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -460,21 +456,17 @@
                             Hiển thị <b>{{ (trang_hien_tai_dc - 1) * so_muc_moi_trang + 1 }} – {{ Math.min(trang_hien_tai_dc * so_muc_moi_trang, danhSachDaCapLoc.length) }}</b> / <b>{{ danhSachDaCapLoc.length }}</b>
                         </div>
                         <div class="d-flex align-items-center gap-1">
-                            <button class="btn btn-sm btn-icon-round text-muted" :disabled="trang_hien_tai_dc === 1" @click="trang_hien_tai_dc--">
-                                <i class="bx bx-chevron-left font-16"></i>
-                            </button>
-                            <button 
-                                v-for="page in dsTrangHienThiDC" 
-                                :key="page" 
-                                class="btn btn-sm pagination-circle-btn" 
-                                :class="{ 'active': trang_hien_tai_dc === page }"
-                                @click="trang_hien_tai_dc = page"
-                            >
-                                {{ page }}
-                            </button>
-                            <button class="btn btn-sm btn-icon-round text-muted" :disabled="trang_hien_tai_dc >= tongSoTrangDC" @click="trang_hien_tai_dc++">
-                                <i class="bx bx-chevron-right font-16"></i>
-                            </button>
+                            <div class="compact-pager">
+                                <button type="button" class="compact-pager-btn" :disabled="trang_hien_tai_dc <= 1" @click="trang_hien_tai_dc--">
+                                    <i class="bx bx-left-arrow-alt"></i>
+                                    <span>Trang trước</span>
+                                </button>
+                                <span class="compact-pager-indicator">{{ trang_hien_tai_dc }} / {{ tongSoTrangDC }}</span>
+                                <button type="button" class="compact-pager-btn" :disabled="trang_hien_tai_dc >= tongSoTrangDC" @click="trang_hien_tai_dc++">
+                                    <span>Trang sau</span>
+                                    <i class="bx bx-right-arrow-alt"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 

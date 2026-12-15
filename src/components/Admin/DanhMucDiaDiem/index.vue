@@ -666,19 +666,8 @@ export default {
                 mo_ta: ''
             },
 
-            // Danh sách danh mục khởi tạo
-            dsDanhMuc: [
-                { id: 1, ma_danh_muc: 'CAT_DN_001', ten_danh_muc: 'Danh lam thắng cảnh', tongDiaDiem: 0, bieuTuong: 'bx bx-landscape', mauNen: '#126782', trangThai: 'active', trongSoAi: 0.90, danhMucCon: [], mo_ta: 'Các danh lam thắng cảnh tự nhiên nổi tiếng của Đà Nẵng.' },
-                { id: 2, ma_danh_muc: 'CAT_DN_002', ten_danh_muc: 'Di tích lịch sử & Văn hóa', tongDiaDiem: 0, bieuTuong: 'bx bx-landmark', mauNen: '#102A43', trangThai: 'active', trongSoAi: 0.85, danhMucCon: [], mo_ta: 'Các bảo tàng, di tích lịch sử và văn hóa truyền thống.' },
-                { id: 3, ma_danh_muc: 'CAT_DN_003', ten_danh_muc: 'Điểm vui chơi & Check-in', tongDiaDiem: 0, bieuTuong: 'bx bx-camera', mauNen: '#1D4ED8', trangThai: 'active', trongSoAi: 0.88, danhMucCon: [], mo_ta: 'Công viên giải trí, điểm check-in hấp dẫn.' },
-                { id: 4, ma_danh_muc: 'CAT_DN_004', ten_danh_muc: 'Ẩm thực & Đặc sản địa phương', tongDiaDiem: 0, bieuTuong: 'bx bx-restaurant', mauNen: '#FFB454', trangThai: 'active', trongSoAi: 0.95, danhMucCon: [], mo_ta: 'Địa điểm ăn uống, ẩm thực đặc sản Đà Thành.' },
-                { id: 5, ma_danh_muc: 'CAT_DN_005', ten_danh_muc: 'Khu du lịch sinh thái', tongDiaDiem: 0, bieuTuong: 'bx bx-leaf', mauNen: '#15803D', trangThai: 'active', trongSoAi: 0.86, danhMucCon: [], mo_ta: 'Khu du lịch sinh thái, tắm suối khoáng nóng.' },
-                { id: 6, ma_danh_muc: 'CAT_DN_006', ten_danh_muc: 'Bãi biển & Thể thao nước', tongDiaDiem: 0, bieuTuong: 'bx bx-water', mauNen: '#17BEBB', trangThai: 'active', trongSoAi: 0.89, danhMucCon: [], mo_ta: 'Bãi tắm công cộng, chèo SUP, lặn biển.' },
-                { id: 7, ma_danh_muc: 'CAT_DN_007', ten_danh_muc: 'Điểm tâm linh & Chùa chiền', tongDiaDiem: 0, bieuTuong: 'bx bx-sun', mauNen: '#B45309', trangThai: 'active', trongSoAi: 0.84, danhMucCon: [], mo_ta: 'Chùa chiền cổ kính, địa điểm du lịch tâm linh.' },
-                { id: 8, ma_danh_muc: 'CAT_DN_008', ten_danh_muc: 'Chợ đêm & Phố đi bộ', tongDiaDiem: 0, bieuTuong: 'bx bx-store', mauNen: '#8B5CF6', trangThai: 'active', trongSoAi: 0.85, danhMucCon: [], mo_ta: 'Chợ đêm, phố đi bộ và mua sắm sầm uất.' },
-                { id: 9, ma_danh_muc: 'CAT_DN_009', ten_danh_muc: 'Khách sạn & Resort nghỉ dưỡng', tongDiaDiem: 0, bieuTuong: 'bx bx-hotel', mauNen: '#0369A1', trangThai: 'active', trongSoAi: 0.80, danhMucCon: [], mo_ta: 'Hệ thống nghỉ dưỡng, resort cao cấp.' },
-                { id: 10, ma_danh_muc: 'CAT_DN_010', ten_danh_muc: 'Bảo tàng & Không gian nghệ thuật', tongDiaDiem: 0, bieuTuong: 'bx bx-palette', mauNen: '#EC4899', trangThai: 'active', trongSoAi: 0.82, danhMucCon: [], mo_ta: 'Bảo tàng mỹ thuật và triển lãm nghệ thuật.' }
-            ],
+            // Danh sách danh mục tải trực tiếp từ API Database
+            dsDanhMuc: [],
             tatCaDiaDiem: [],
 
             // Active Selected Category
@@ -736,9 +725,41 @@ export default {
                     this.tatCaDiaDiem = res.data.dia_diems || [];
 
                     if (dsDanhMucDb.length > 0) {
+                        const mapFaToBoxicon = {
+                            'fa-mountain-sun': 'bx bx-landscape',
+                            'fa-landmark': 'bx bx-buildings',
+                            'fa-camera-retro': 'bx bx-camera',
+                            'fa-utensils': 'bx bx-restaurant',
+                            'fa-tree': 'bx bx-leaf',
+                            'fa-umbrella-beach': 'bx bx-water',
+                            'fa-place-of-worship': 'bx bx-sun',
+                            'fa-bag-shopping': 'bx bx-store',
+                            'fa-hotel': 'bx bx-hotel',
+                            'fa-palette': 'bx bx-palette',
+                        };
+                        const mapMauMacDinh = {
+                            DM01: '#126782',
+                            DM02: '#102A43',
+                            DM03: '#1D4ED8',
+                            DM04: '#EA580C',
+                            DM05: '#15803D',
+                            DM06: '#0891B2',
+                            DM07: '#B45309',
+                            DM08: '#7C3AED',
+                            DM09: '#0369A1',
+                            DM10: '#0F766E',
+                        };
                         this.dsDanhMuc = dsDanhMucDb.map((dmDb, chiSo) => {
-                            const hienTai = this.dsDanhMuc.find(dm => dm.id === dmDb.ma_danh_muc) || {};
+                            const hienTai = this.dsDanhMuc.find(
+                                dm => String(dm.id) === String(dmDb.ma_danh_muc) || dm.ten_danh_muc === dmDb.ten_danh_muc
+                            ) || {};
                             const diaDiemCuaDanhMuc = this.tatCaDiaDiem.filter(d => String(d.ma_danh_muc) === String(dmDb.ma_danh_muc));
+                            const rawIcon = (dmDb.bieu_tuong || '').trim();
+                            const resolvedIcon =
+                                mapFaToBoxicon[rawIcon] ||
+                                hienTai.bieuTuong ||
+                                (rawIcon.startsWith('bx ') ? rawIcon : (rawIcon.startsWith('bx-') ? `bx ${rawIcon}` : 'bx bx-map-pin'));
+                            const iconShortName = resolvedIcon.replace(/^bx\s+bx-/, '');
                             return {
                                 id: dmDb.ma_danh_muc,
                                 maHienThi: `cat_danang_00${dmDb.ma_danh_muc}`,
@@ -746,9 +767,9 @@ export default {
                                 ma_danh_muc: `CAT_DN_00${dmDb.ma_danh_muc}`,
                                 ten_danh_muc: dmDb.ten_danh_muc,
                                 bieu_tuong: dmDb.bieu_tuong,
-                                bieuTuong: hienTai.bieuTuong || (dmDb.bieu_tuong ? (dmDb.bieu_tuong.startsWith('fa-') ? `bx bx-${dmDb.bieu_tuong.replace('fa-', '')}` : dmDb.bieu_tuong) : 'bx bx-landscape'),
-                                maBieuTuong: hienTai.maBieuTuong || 'landscape',
-                                mauNen: hienTai.mauNen || '#126782',
+                                bieuTuong: resolvedIcon,
+                                maBieuTuong: iconShortName,
+                                mauNen: mapMauMacDinh[dmDb.ma_danh_muc] || hienTai.mauNen || '#126782',
                                 mau_chu: hienTai.mau_chu || '#FFFFFF',
                                 trangThai: hienTai.trangThai || 'active',
                                 tongDiaDiem: dmDb.total_poi !== undefined ? Number(dmDb.total_poi) : diaDiemCuaDanhMuc.length,

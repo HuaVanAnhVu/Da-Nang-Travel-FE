@@ -56,10 +56,76 @@
 
                 <!-- Right Action Buttons -->
                 <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button
+                        v-if="!hoSoDoiTac"
+                        type="button"
+                        class="btn btn-partner-register rounded-pill px-3 py-2 fw-semibold d-flex align-items-center gap-2"
+                        @click="moModalDangKyDoiTac"
+                    >
+                        <i class="bx bx-buildings font-18"></i>
+                        <span>Đăng Ký Đối Tác</span>
+                    </button>
+                    <button
+                        v-else-if="trangThaiDoiTacChuan === 'da_duyet'"
+                        type="button"
+                        class="btn btn-partner-register rounded-pill px-3 py-2 fw-semibold d-flex align-items-center gap-2"
+                        @click="$router.push('/doitac/thong-ke')"
+                    >
+                        <i class="bx bx-store-alt font-18"></i>
+                        <span>Vào Kênh Đối Tác</span>
+                    </button>
+                    <button
+                        v-else-if="trangThaiDoiTacChuan === 'cho_bo_sung' || trangThaiDoiTacChuan === 'tu_choi'"
+                        type="button"
+                        class="btn btn-warning text-dark rounded-pill px-3 py-2 fw-semibold d-flex align-items-center gap-2"
+                        @click="moModalDangKyDoiTac"
+                    >
+                        <i class="bx bx-edit-alt font-18"></i>
+                        <span>Bổ Sung &amp; Gửi Duyệt Lại</span>
+                    </button>
+                    <span
+                        v-else
+                        class="badge rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1"
+                        style="background: #E0F2FE; color: #0369A1; font-size: 0.84rem;"
+                    >
+                        <i class="bx bx-time-five font-16"></i>
+                        <span>Hồ sơ Đối tác đang chờ duyệt</span>
+                    </span>
+
                     <button type="button" class="btn btn-edit-profile rounded-pill px-3 py-2 fw-semibold d-flex align-items-center gap-2" @click="moModalChiTietHoSo">
                         <i class="bx bx-show font-18"></i>
                         <span>Xem Chi Tiết</span>
                     </button>
+                </div>
+            </div>
+
+            <!-- PARTNER ONBOARDING STATUS BANNER -->
+            <div
+                v-if="hoSoDoiTac"
+                class="mt-3 p-3 rounded-4 border d-flex flex-wrap align-items-center justify-content-between gap-3"
+                :style="styleBannerDoiTac"
+            >
+                <div class="d-flex align-items-start gap-3">
+                    <div
+                        class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                        style="width: 40px; height: 40px; background: rgba(18, 103, 130, 0.12); color: #126782;"
+                    >
+                        <i class="bx bx-briefcase font-22"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="fw-bold text-dark">{{ hoSoDoiTac.ten_cong_ty }}</span>
+                            <span class="badge rounded-pill" :class="badgeTrangThaiDoiTac.cls">
+                                {{ badgeTrangThaiDoiTac.text }}
+                            </span>
+                        </div>
+                        <div class="small text-muted mt-1">
+                            MST: <strong>{{ hoSoDoiTac.ma_so_thue }}</strong> • Email: {{ hoSoDoiTac.email_lien_he }} • SĐT: {{ hoSoDoiTac.so_dien_thoai }}
+                        </div>
+                        <div v-if="hoSoDoiTac.ly_do_tu_choi && (trangThaiDoiTacChuan === 'cho_bo_sung' || trangThaiDoiTacChuan === 'tu_choi')" class="small text-danger mt-1 fw-medium">
+                            <i class="bx bx-info-circle me-1"></i>Phản hồi từ Quản trị viên: {{ hoSoDoiTac.ly_do_tu_choi }}
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -494,6 +560,98 @@
                 </div>
             </div>
         </div>
+
+        <!-- MODAL ĐĂNG KÝ TRỞ THÀNH ĐỐI TÁC (GỬI DUYỆT ADMIN) -->
+        <div class="modal fade" id="modalDangKyDoiTac" tabindex="-1" aria-hidden="true" ref="hopThoaiDangKyDoiTacRef">
+            <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                <div class="modal-content border-0 rounded-4 shadow-lg">
+                    <div class="modal-header border-0 pb-2">
+                        <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+                            <i class="bx bx-buildings text-primary font-22"></i>
+                            <span>{{ hoSoDoiTac ? 'Bổ Sung & Gửi Duyệt Lại Hồ Sơ Đối Tác' : 'Đăng Ký Trở Thành Đối Tác Doanh Nghiệp' }}</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+                    <div class="modal-body pt-2">
+                        <div class="alert border-0 rounded-3 small mb-3" style="background: #F0F9FF; color: #0C4A6E;">
+                            <i class="bx bx-info-circle me-1"></i>
+                            Sau khi gửi hồ sơ, <strong>Ban Quản Trị</strong> sẽ kiểm duyệt thông tin pháp lý tại trang <strong>Quản lý Đối tác</strong>. Khi được phê duyệt, tài khoản của bạn sẽ tự động được cấp quyền truy cập <strong>Kênh Đối Tác</strong> để đăng bán tour &amp; quản lý đơn đặt.
+                        </div>
+
+                        <div v-if="hoSoDoiTac && hoSoDoiTac.ly_do_tu_choi" class="alert alert-warning border-0 rounded-3 small mb-3">
+                            <strong><i class="bx bx-error-circle me-1"></i>Lý do cần bổ sung từ Admin:</strong> {{ hoSoDoiTac.ly_do_tu_choi }}
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-md-7">
+                                <label class="form-label small fw-bold text-secondary">TÊN CÔNG TY / DOANH NGHIỆP <span class="text-danger">*</span></label>
+                                <input v-model="bieuMauDoiTac.ten_cong_ty" type="text" class="form-control rounded-3" placeholder="VD: Công ty TNHH Du Lịch Biển Xanh Đà Nẵng">
+                            </div>
+                            <div class="col-12 col-md-5">
+                                <label class="form-label small fw-bold text-secondary">MÃ SỐ THUẾ <span class="text-danger">*</span></label>
+                                <input v-model="bieuMauDoiTac.ma_so_thue" type="text" class="form-control rounded-3" placeholder="VD: 0401987654">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-bold text-secondary">EMAIL LIÊN HỆ DOANH NGHIỆP <span class="text-danger">*</span></label>
+                                <input v-model="bieuMauDoiTac.email_lien_he" type="email" class="form-control rounded-3" placeholder="lienhe@doanhnghiep.vn">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-bold text-secondary">SỐ ĐIỆN THOẠI DOANH NGHIỆP <span class="text-danger">*</span></label>
+                                <input v-model="bieuMauDoiTac.so_dien_thoai" type="text" class="form-control rounded-3" placeholder="0905xxxxxx">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-secondary">ĐỊA CHỈ TRỤ SỞ <span class="text-danger">*</span></label>
+                                <input v-model="bieuMauDoiTac.dia_chi" type="text" class="form-control rounded-3" placeholder="VD: 120 Bạch Đằng, Quận Hải Châu, TP. Đà Nẵng">
+                            </div>
+
+                            <div class="col-12">
+                                <div class="fw-bold small text-primary text-uppercase border-bottom pb-1 mt-1">Thông tin ngân hàng đối soát</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-bold text-secondary">NGÂN HÀNG</label>
+                                <input v-model="bieuMauDoiTac.ngan_hang_ten" type="text" class="form-control rounded-3" placeholder="VD: MB Bank, Vietcombank...">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-bold text-secondary">SỐ TÀI KHOẢN</label>
+                                <input v-model="bieuMauDoiTac.ngan_hang_so_tk" type="text" class="form-control rounded-3" placeholder="Nhập số tài khoản nhận thanh toán">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-bold text-secondary">CHỦ TÀI KHOẢN</label>
+                                <input v-model="bieuMauDoiTac.ngan_hang_chu_tk" type="text" class="form-control rounded-3" placeholder="VD: CONG TY TNHH DU LICH BIEN XANH">
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label small fw-bold text-secondary">CHI NHÁNH</label>
+                                <input v-model="bieuMauDoiTac.ngan_hang_chi_nhanh" type="text" class="form-control rounded-3" placeholder="VD: Chi nhánh Đà Nẵng">
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-secondary">GIẤY PHÉP KINH DOANH / LỮ HÀNH (PDF, JPG, PNG, WEBP ≤ 5MB)</label>
+                                <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" class="form-control rounded-3" @change="chonTepGiayPhep">
+                                <div v-if="tepGiayPhepDoiTac" class="small text-success mt-1">
+                                    <i class="bx bx-file me-1"></i>Đã chọn: {{ tepGiayPhepDoiTac.name }}
+                                </div>
+                                <div v-else-if="hoSoDoiTac && hoSoDoiTac.giay_phep_kinh_doanh_url" class="small text-muted mt-1">
+                                    Hồ sơ hiện có: <a :href="hoSoDoiTac.giay_phep_kinh_doanh_url" target="_blank" class="text-primary">Xem file đã nộp</a>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-secondary">GIỚI THIỆU NGẮN VỀ DOANH NGHIỆP</label>
+                                <textarea v-model="bieuMauDoiTac.gioi_thieu" rows="2" class="form-control rounded-3" placeholder="Mô tả lĩnh vực tour, dịch vụ lữ hành, kinh nghiệm phục vụ du khách..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-2">
+                        <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal" :disabled="dangGuiDoiTac">Hủy</button>
+                        <button type="button" class="btn btn-save-pref text-white rounded-pill px-4 fw-bold d-flex align-items-center gap-2" @click="guiHoSoDoiTac" :disabled="dangGuiDoiTac">
+                            <span v-if="dangGuiDoiTac" class="spinner-border spinner-border-sm"></span>
+                            <i v-else class="bx bx-send"></i>
+                            <span>{{ dangGuiDoiTac ? 'Đang gửi duyệt...' : 'Gửi Hồ Sơ Xét Duyệt' }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -514,6 +672,22 @@ export default {
             dangLuuHoSo: false,
             cheDoChinhSua: false,
             doiTuongModal: null,
+            doiTuongModalDoiTac: null,
+            dangGuiDoiTac: false,
+            hoSoDoiTac: null,
+            tepGiayPhepDoiTac: null,
+            bieuMauDoiTac: {
+                ten_cong_ty: '',
+                ma_so_thue: '',
+                email_lien_he: '',
+                so_dien_thoai: '',
+                dia_chi: '',
+                ngan_hang_ten: 'MB Bank',
+                ngan_hang_so_tk: '',
+                ngan_hang_chu_tk: '',
+                ngan_hang_chi_nhanh: 'Chi nhánh Đà Nẵng',
+                gioi_thieu: ''
+            },
             tepAnhDaiDienMoi: null,
             anhXemTruocTam: '',
             yeuCauXoaAnhDaiDien: false,
@@ -573,6 +747,26 @@ export default {
             if (this.anhXemTruocTam) return this.anhXemTruocTam;
             if (this.yeuCauXoaAnhDaiDien) return '';
             return this.hoSo.anhDaiDien || '';
+        },
+        trangThaiDoiTacChuan() {
+            const raw = String(this.hoSoDoiTac?.trang_thai_duyet || '').toLowerCase();
+            if (raw === 'da_duyet' || raw === 'daduyet') return 'da_duyet';
+            if (raw === 'cho_bo_sung' || raw === 'can_bo_sung' || raw === 'chobosung') return 'cho_bo_sung';
+            if (raw === 'tu_choi' || raw === 'tuchoi') return 'tu_choi';
+            return 'cho_duyet';
+        },
+        badgeTrangThaiDoiTac() {
+            const st = this.trangThaiDoiTacChuan;
+            if (st === 'da_duyet') return { text: 'Đã phê duyệt Đối tác', cls: 'bg-success text-white' };
+            if (st === 'cho_bo_sung') return { text: 'Cần bổ sung hồ sơ', cls: 'bg-warning text-dark' };
+            if (st === 'tu_choi') return { text: 'Bị từ chối', cls: 'bg-danger text-white' };
+            return { text: 'Đang chờ Admin duyệt', cls: 'bg-info text-dark' };
+        },
+        styleBannerDoiTac() {
+            const st = this.trangThaiDoiTacChuan;
+            if (st === 'da_duyet') return { background: '#F0FDF4', borderColor: '#BBF7D0' };
+            if (st === 'cho_bo_sung' || st === 'tu_choi') return { background: '#FFFBEB', borderColor: '#FDE68A' };
+            return { background: '#F0F9FF', borderColor: '#BAE6FD' };
         }
     },
     beforeUnmount() {
@@ -584,7 +778,11 @@ export default {
         if (window.bootstrap && this.$refs.hopThoaiSuaHoSoRef) {
             this.doiTuongModal = new window.bootstrap.Modal(this.$refs.hopThoaiSuaHoSoRef);
         }
+        if (window.bootstrap && this.$refs.hopThoaiDangKyDoiTacRef) {
+            this.doiTuongModalDoiTac = new window.bootstrap.Modal(this.$refs.hopThoaiDangKyDoiTacRef);
+        }
         this.taiDuLieuSoThich();
+        this.taiTrangThaiDoiTac();
     },
     methods: {
         taiDuLieuSoThich() {
@@ -816,6 +1014,91 @@ export default {
         huanLuyenLaiAi() {
             this.luuSoThich('AI đã nạp lại ma trận sở thích và cập nhật mô hình đề xuất cá nhân!');
         },
+        taiTrangThaiDoiTac() {
+            api.get('/api/khach-hang/dang-ky-doi-tac/trang-thai')
+                .then(res => {
+                    if (res.data && res.data.status) {
+                        this.hoSoDoiTac = res.data.data || null;
+                    }
+                })
+                .catch(() => {});
+        },
+        moModalDangKyDoiTac() {
+            this.tepGiayPhepDoiTac = null;
+            const cur = this.hoSoDoiTac;
+            this.bieuMauDoiTac = {
+                ten_cong_ty: cur?.ten_cong_ty || '',
+                ma_so_thue: cur?.ma_so_thue || '',
+                email_lien_he: cur?.email_lien_he || this.hoSo.email || '',
+                so_dien_thoai: cur?.so_dien_thoai || (this.hoSo.so_dien_thoai !== 'Chưa cập nhật' ? this.hoSo.so_dien_thoai : ''),
+                dia_chi: cur?.dia_chi || (this.hoSo.dia_chi !== 'Chưa cập nhật' ? this.hoSo.dia_chi : ''),
+                ngan_hang_ten: cur?.ngan_hang_ten || 'MB Bank',
+                ngan_hang_so_tk: cur?.ngan_hang_so_tk || '',
+                ngan_hang_chu_tk: cur?.ngan_hang_chu_tk || '',
+                ngan_hang_chi_nhanh: cur?.ngan_hang_chi_nhanh || 'Chi nhánh Đà Nẵng',
+                gioi_thieu: cur?.gioi_thieu || ''
+            };
+            if (!this.doiTuongModalDoiTac && window.bootstrap && this.$refs.hopThoaiDangKyDoiTacRef) {
+                this.doiTuongModalDoiTac = new window.bootstrap.Modal(this.$refs.hopThoaiDangKyDoiTacRef);
+            }
+            if (this.doiTuongModalDoiTac) {
+                this.doiTuongModalDoiTac.show();
+            }
+        },
+        chonTepGiayPhep(e) {
+            const file = e.target.files?.[0];
+            if (!file) {
+                this.tepGiayPhepDoiTac = null;
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                if (this.$toast) this.$toast.warning('File giấy phép kinh doanh không được vượt quá 5MB.');
+                e.target.value = '';
+                this.tepGiayPhepDoiTac = null;
+                return;
+            }
+            this.tepGiayPhepDoiTac = file;
+        },
+        guiHoSoDoiTac() {
+            const f = this.bieuMauDoiTac;
+            if (!f.ten_cong_ty.trim() || !f.ma_so_thue.trim() || !f.email_lien_he.trim() || !f.so_dien_thoai.trim() || !f.dia_chi.trim()) {
+                if (this.$toast) this.$toast.warning('Vui lòng điền đầy đủ các trường bắt buộc (*).');
+                return;
+            }
+
+            this.dangGuiDoiTac = true;
+            const formData = new FormData();
+            Object.entries(f).forEach(([k, v]) => {
+                if (v !== null && v !== undefined && String(v).trim() !== '') {
+                    formData.append(k, String(v).trim());
+                }
+            });
+            if (this.tepGiayPhepDoiTac) {
+                formData.append('giay_phep_kinh_doanh', this.tepGiayPhepDoiTac);
+            }
+
+            api.post('/api/khach-hang/dang-ky-doi-tac/gui-duyet', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            })
+                .then(res => {
+                    if (res.data && res.data.status) {
+                        this.hoSoDoiTac = res.data.data || this.hoSoDoiTac;
+                        if (this.$toast) this.$toast.success(res.data.message || 'Gửi hồ sơ đăng ký đối tác thành công!');
+                        if (this.doiTuongModalDoiTac) this.doiTuongModalDoiTac.hide();
+                    } else {
+                        if (this.$toast) this.$toast.error(res.data?.message || 'Không thể gửi hồ sơ đối tác.');
+                    }
+                })
+                .catch(err => {
+                    const errors = err?.response?.data?.errors;
+                    const firstErr = errors ? Object.values(errors).flat()[0] : null;
+                    const msg = firstErr || err?.response?.data?.message || 'Lỗi kết nối máy chủ khi gửi hồ sơ!';
+                    if (this.$toast) this.$toast.error(msg);
+                })
+                .finally(() => {
+                    this.dangGuiDoiTac = false;
+                });
+        },
         luuSoThich(thongBaoTuyChinh = null) {
             this.dangLuu = true;
 
@@ -884,6 +1167,17 @@ export default {
 .ho-so-so-thich-page .form-control:focus {
     border-color: #126782;
     box-shadow: 0 0 0 0.2rem rgba(18, 103, 130, 0.16);
+}
+.btn-partner-register {
+    background: linear-gradient(135deg, #126782, #17BEBB);
+    color: #FFFFFF;
+    border: none;
+    transition: all 0.2s ease;
+}
+.btn-partner-register:hover {
+    filter: brightness(1.06);
+    color: #FFFFFF;
+    transform: translateY(-1px);
 }
 
 /* ==========================================================================

@@ -448,38 +448,25 @@
                     <div class="font-12 text-muted">
                         Hiển thị <strong>{{ viTriBatDau }} – {{ viTriKetThuc }}</strong> trên tổng số <strong>{{ danhSachDonLoc.length }}</strong> đơn đặt tour
                     </div>
-                    <div class="pagination-pills d-flex align-items-center gap-1" v-if="tongSoTrang > 1">
+                    <div class="compact-pager" v-if="tongSoTrang > 1">
                         <button 
-                            class="btn-page-nav" 
+                            class="compact-pager-btn" 
                             type="button" 
                             :disabled="trangHienTai <= 1" 
                             @click="chuyenTrang(trangHienTai - 1)"
-                            title="Trang trước"
                         >
-                            <i class="bx bx-chevron-left font-16"></i>
+                            <i class="bx bx-left-arrow-alt"></i>
+                            <span>Trang trước</span>
                         </button>
-
-                        <template v-for="(p, pIdx) in danhSachTrangHienThi" :key="pIdx">
-                            <span v-if="p === '...'" class="px-2 text-muted font-12 fw-bold user-select-none">...</span>
-                            <button 
-                                v-else
-                                class="btn-page-nav" 
-                                :class="{ 'active': trangHienTai === p }"
-                                type="button" 
-                                @click="chuyenTrang(p)"
-                            >
-                                {{ p }}
-                            </button>
-                        </template>
-
+                        <span class="compact-pager-indicator">{{ trangHienTai }} / {{ tongSoTrang }}</span>
                         <button 
-                            class="btn-page-nav" 
+                            class="compact-pager-btn" 
                             type="button" 
                             :disabled="trangHienTai >= tongSoTrang" 
                             @click="chuyenTrang(trangHienTai + 1)"
-                            title="Trang sau"
                         >
-                            <i class="bx bx-chevron-right font-16"></i>
+                            <span>Trang sau</span>
+                            <i class="bx bx-right-arrow-alt"></i>
                         </button>
                     </div>
                 </div>

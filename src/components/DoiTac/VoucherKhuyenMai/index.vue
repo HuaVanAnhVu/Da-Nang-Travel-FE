@@ -336,21 +336,15 @@
                     <div>
                         Hiển thị <strong>{{ viTriBatDau }} – {{ viTriKetThuc }}</strong> trên tổng số <strong>{{ danhSachVoucherLoc.length }}</strong> mã khuyến mãi
                     </div>
-                    <div class="d-flex align-items-center gap-1" v-if="tongSoTrang > 1">
-                        <button class="btn btn-sm btn-page-nav" :disabled="trangHienTai === 1" @click="chuyenTrang(trangHienTai - 1)">
-                            <i class="bx bx-chevron-left"></i>
+                    <div class="compact-pager" v-if="tongSoTrang > 1">
+                        <button type="button" class="compact-pager-btn" :disabled="trangHienTai <= 1" @click="chuyenTrang(trangHienTai - 1)">
+                            <i class="bx bx-left-arrow-alt"></i>
+                            <span>Trang trước</span>
                         </button>
-                        <button 
-                            v-for="p in tongSoTrang" 
-                            :key="p" 
-                            class="btn btn-sm btn-page-nav" 
-                            :class="{ 'btn-page-active': p === trangHienTai }" 
-                            @click="chuyenTrang(p)"
-                        >
-                            {{ p }}
-                        </button>
-                        <button class="btn btn-sm btn-page-nav" :disabled="trangHienTai === tongSoTrang" @click="chuyenTrang(trangHienTai + 1)">
-                            <i class="bx bx-chevron-right"></i>
+                        <span class="compact-pager-indicator">{{ trangHienTai }} / {{ tongSoTrang }}</span>
+                        <button type="button" class="compact-pager-btn" :disabled="trangHienTai >= tongSoTrang" @click="chuyenTrang(trangHienTai + 1)">
+                            <span>Trang sau</span>
+                            <i class="bx bx-right-arrow-alt"></i>
                         </button>
                     </div>
                 </div>

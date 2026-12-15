@@ -295,22 +295,15 @@
                         <span class="font-12 text-muted">
                             Hiển thị <strong>{{ viTriBatDau }} – {{ viTriKetThuc }}</strong> trên tổng số <strong>{{ danhSachKhachHangDaLoc.length }}</strong> khách hàng
                         </span>
-                        <div class="pagination-pills d-flex align-items-center gap-1" v-if="tongSoTrang > 1">
-                            <button class="btn-page-nav" type="button" :disabled="trangHienTai <= 1" @click="trangHienTai--">
-                                <i class="bx bx-chevron-left"></i>
+                        <div class="compact-pager" v-if="tongSoTrang > 1">
+                            <button class="compact-pager-btn" type="button" :disabled="trangHienTai <= 1" @click="trangHienTai--">
+                                <i class="bx bx-left-arrow-alt"></i>
+                                <span>Trang trước</span>
                             </button>
-                            <button 
-                                v-for="trang in tongSoTrang" 
-                                :key="trang"
-                                class="btn-page-nav" 
-                                :class="{ 'active': trangHienTai === trang }"
-                                type="button" 
-                                @click="trangHienTai = trang"
-                            >
-                                {{ trang }}
-                            </button>
-                            <button class="btn-page-nav" type="button" :disabled="trangHienTai >= tongSoTrang" @click="trangHienTai++">
-                                <i class="bx bx-chevron-right"></i>
+                            <span class="compact-pager-indicator">{{ trangHienTai }} / {{ tongSoTrang }}</span>
+                            <button class="compact-pager-btn" type="button" :disabled="trangHienTai >= tongSoTrang" @click="trangHienTai++">
+                                <span>Trang sau</span>
+                                <i class="bx bx-right-arrow-alt"></i>
                             </button>
                         </div>
                     </div>

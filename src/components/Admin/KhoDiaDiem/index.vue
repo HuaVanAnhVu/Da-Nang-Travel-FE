@@ -348,21 +348,17 @@
 
                 <!-- Pagination Controls -->
                 <div class="d-flex align-items-center gap-1">
-                    <button class="btn btn-sm btn-icon-round text-muted" :disabled="trang_hien_tai === 1" @click="trang_hien_tai--">
-                        <i class="bx bx-chevron-left font-18"></i>
-                    </button>
-                    <button 
-                        v-for="page in dsTrangHienThi" 
-                        :key="page" 
-                        class="btn btn-sm pagination-circle-btn" 
-                        :class="{ 'active': trang_hien_tai === page }"
-                        @click="trang_hien_tai = page"
-                    >
-                        {{ page }}
-                    </button>
-                    <button class="btn btn-sm btn-icon-round text-muted" :disabled="trang_hien_tai >= tongSoTrang" @click="trang_hien_tai++">
-                        <i class="bx bx-chevron-right font-18"></i>
-                    </button>
+                    <div class="compact-pager">
+                        <button type="button" class="compact-pager-btn" :disabled="trang_hien_tai <= 1" @click="trang_hien_tai--">
+                            <i class="bx bx-left-arrow-alt"></i>
+                            <span>Trang trước</span>
+                        </button>
+                        <span class="compact-pager-indicator">{{ trang_hien_tai }} / {{ tongSoTrang }}</span>
+                        <button type="button" class="compact-pager-btn" :disabled="trang_hien_tai >= tongSoTrang" @click="trang_hien_tai++">
+                            <span>Trang sau</span>
+                            <i class="bx bx-right-arrow-alt"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

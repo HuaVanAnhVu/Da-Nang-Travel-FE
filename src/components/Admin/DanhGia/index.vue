@@ -376,21 +376,17 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-1">
-                            <button class="btn btn-sm btn-icon-round text-muted" :disabled="trangHienTai === 1" @click="trangHienTai--">
-                                <i class="bx bx-chevron-left font-18"></i>
-                            </button>
-                            <button 
-                                v-for="trang in dsTrangHienThi" 
-                                :key="trang" 
-                                class="btn btn-sm pagination-circle-btn" 
-                                :class="{ 'active': trangHienTai === trang }"
-                                @click="trangHienTai = trang"
-                            >
-                                {{ trang }}
-                            </button>
-                            <button class="btn btn-sm btn-icon-round text-muted" :disabled="trangHienTai >= tongSoTrang" @click="trangHienTai++">
-                                <i class="bx bx-chevron-right font-18"></i>
-                            </button>
+                            <div class="compact-pager">
+                                <button type="button" class="compact-pager-btn" :disabled="trangHienTai <= 1" @click="trangHienTai--">
+                                    <i class="bx bx-left-arrow-alt"></i>
+                                    <span>Trang trước</span>
+                                </button>
+                                <span class="compact-pager-indicator">{{ trangHienTai }} / {{ tongSoTrang }}</span>
+                                <button type="button" class="compact-pager-btn" :disabled="trangHienTai >= tongSoTrang" @click="trangHienTai++">
+                                    <span>Trang sau</span>
+                                    <i class="bx bx-right-arrow-alt"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

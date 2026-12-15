@@ -263,24 +263,17 @@
                 <!-- Pagination Footer -->
                 <div class="results-pagination-bar">
                     <div class="pagination-info">
-                        Trang {{ trangHienTai }} / {{ tongSoTrang }} ({{ danhSachDiaDiemDaLoc.length }} địa danh)
+                        Tổng {{ danhSachDiaDiemDaLoc.length }} địa danh
                     </div>
-                    <div class="pagination-controls">
-                        <button type="button" class="btn-page-nav" :disabled="trangHienTai === 1" @click="trangHienTai--">
-                            <i class="bx bx-chevron-left"></i>
+                    <div class="compact-pager">
+                        <button type="button" class="compact-pager-btn" :disabled="trangHienTai <= 1" @click="trangHienTai--">
+                            <i class="bx bx-left-arrow-alt"></i>
+                            <span>Trang trước</span>
                         </button>
-                        <button 
-                            v-for="trang in tongSoTrang" 
-                            :key="trang" 
-                            type="button" 
-                            class="btn-page-num" 
-                            :class="{ active: trangHienTai === trang }"
-                            @click="trangHienTai = trang"
-                        >
-                            {{ trang }}
-                        </button>
-                        <button type="button" class="btn-page-nav" :disabled="trangHienTai === tongSoTrang" @click="trangHienTai++">
-                            <i class="bx bx-chevron-right"></i>
+                        <span class="compact-pager-indicator">{{ trangHienTai }} / {{ tongSoTrang }}</span>
+                        <button type="button" class="compact-pager-btn" :disabled="trangHienTai >= tongSoTrang" @click="trangHienTai++">
+                            <span>Trang sau</span>
+                            <i class="bx bx-right-arrow-alt"></i>
                         </button>
                     </div>
                 </div>

@@ -112,9 +112,9 @@
                     <button type="button" class="btn-poster-primary" @click="chuyenDenTrangLapKeHoachAi">
                         Bắt đầu hành trình
                     </button>
-                    <a href="#kham-pha-dia-diem" class="btn-poster-secondary">
+                    <router-link to="/client/kham-pha-dia-diem" class="btn-poster-secondary">
                         Khám phá ngay
-                    </a>
+                    </router-link>
                 </div>
 
                 <!-- Floating Glassmorphic Search / Capsule Bar (5 Ô Nhập Liệu Chuẩn Chỉnh) -->
@@ -416,7 +416,7 @@
                                     </p>
                                     
                                     <div class="dest-showcase-buttons">
-                                        <button type="button" class="btn-learn-more" @click="moModalDiemDen(muc)">
+                                        <button type="button" class="btn-learn-more" @click="chuyenDenChiTietDanhGia(muc)">
                                             Tìm hiểu thêm
                                         </button>
                                     </div>
@@ -1265,6 +1265,15 @@ export default {
                 return this.bieuMauKeHoach.soKhachTuyChinh.trim();
             }
             return this.bieuMauKeHoach.soKhach;
+        },
+
+        // Điều hướng thẳng đến trang Chi tiết & Đánh giá địa điểm
+        chuyenDenChiTietDanhGia(muc) {
+            const ma = muc?.ma_dia_diem || muc?.id || 'POI01';
+            this.$router.push({
+                path: '/client/chi-tiet-danh-gia',
+                query: { id: ma }
+            });
         },
 
         // Destination Modal
